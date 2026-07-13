@@ -40,13 +40,13 @@ Kubelet - Agent na worker node, który komunikuje się z API Serverem
 
 KubeCTL - CLI do zarządzania clusterem
 
-Kube Proxy - Routing and Filterind rules for Ingress (incomming). Kieruje ruch do podów. Kube Proxy kieruje ruchem, Network Policy decyduje, kto może z kim rozmawiać.
+Kube Proxy - Routing and Filterind rules for Ingress (incomming). Kieruje ruch do podów. Kieruje ruchem.
 
 Node - VM. Worker lub Control Plane
 
 Namespace - Izolacja zasobów. `kubectl get namespaces`. Są: cluster-wide objects, multi-namespace i single-namespace.
 
-Network Policy - Firewall na poziomie namespace i podu, który decyduje, czy ruch między podami/namespace'ami jest dozwolony. Kube Proxy kieruje ruchem, Network Policy decyduje, kto może z kim rozmawiać.
+Network Policy - Firewall na poziomie namespace i podu, który decyduje, czy ruch między podami/namespace'ami jest dozwolony. Decyduje, kto może z kim rozmawiać.
 
 Pod - Najmniejsza jednostka w Kubernetes, zawiera jeden lub więcej containerów. Containers wewnątrz poda działają na localhost i komunikują się między sobą przez porty. Volume jest podłączony do poda więc wszystkie containers mogą z niego korzystać. `kubectl get pod -o wide`
 
