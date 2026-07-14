@@ -10,15 +10,18 @@ Microservices - Isolated and stateless, można podmieniać.
 
 Kubernetes - Deployment, scaling and management of containerized applications.
 
+Do poprawy:
 Kolejność uruchamiania - Deployment > ReplicaSet > Pod
 
 In-Tree - wbudowane w kod Kubernetes, 
 
 Out-Of-Tree - zewnętrzne wtyczki.
 
-Endpoints - Lista adresów IP i portów, do których kierować ruch (np. do podów). Service > Endpoints > Pods.
+Endpoints - Lista adresów IP i portów, do których Service kieruje ruch. Service > Endpoints > Pods. Slices = 100 pods.
 
 ## Components
+
+Annotations - arbitrary, non-identifying metadata
 
 API Server - Control Plane. Endpoint dla zapytań (kubectl, HTTP requests) do cluster. Implementacja: kube-apiserver. Wszystko musi iść przez API Server. Dostęp przez UI, API, CLI (kubectl).
 
@@ -30,17 +33,35 @@ ConfigMap - Konfiguracja środowiska jako key-value pairs, non-confidential
 
 Controller Manager - Brain, zarządza stanem clustera
 
-Deployment (Controler) - Manages ReplicaSets i Pods, definuje ich porządany stan. Provides rolling updates. Blueprint/Template for pods. Domyślny może być zastąpiony przez: ArgoCD, FluxCD, JenkinsX. Deployment > Flux > ReplicaSet > Pod
 
-Headless Service - Zwraca adresy IP wszystkich podów z ReplicaSet. Niezbędny żeby StatefulSet mógł działać poprawnie.
+### Deployment vs Deployment Controller
+
+Deployment - obiekt API Kubernetes, który deklaratywnie opisuje pożądany stan aplikacji bezstanowej, zarządza wersjami jej wdrożenia oraz utrzymuje określoną liczbę identycznych replik Podów poprzez tworzenie i kontrolowanie ReplicaSetów. Blueprint/Template for pods.
+
+Deployment Controller - komponent Kubernetes działający w ramach kube-controller-manager, który obserwuje obiekty Deployment i doprowadza rzeczywisty stan klastra do stanu zadeklarowanego w Deployment. Może być zastąpiony przez: ArgoCD, FluxCD, JenkinsX. Deployment > Flux > ReplicaSet > Pod
+
+Deployment Controller wykonuje polecenia zapisane w Deployment.
+|                 | Deployment                     | Deployment Controller       |
+| --------------- | ------------------------------ | --------------------------- |
+| Czym jest?      | Obiekt Kubernetes (dane w API) | Proces kontrolujący         |
+| Gdzie istnieje? | w `etcd` przez API Server      | w `kube-controller-manager` |
+| Kto go tworzy?  | użytkownik / Helm / GitOps     | jest częścią Kubernetes     |
+| Rola            | deklaruje stan                 | realizuje stan              |
+
+----
+
+
+Headless Service — nie zapewnia jednego adresu IP ani load balancingu, lecz udostępnia adresy poszczególnych Podów, aby klient mógł połączyć się z wybraną instancją. W połączeniu ze StatefulSet zapewnia dostęp do konkretnych replik, np. db-0, db-1, db-2.
 
 Ingress - Endpoint dla zewnętrznych zapytań (load balancing, networking)
+
+Jobs and CronJobs - Uruchamiają zadania jednorazowe lub cykliczne.
 
 Kubelet - Agent na worker node, który komunikuje się z API Serverem
 
 KubeCTL - CLI do zarządzania clusterem
 
-Kube Proxy - Routing and Filterind rules for Ingress (incomming). Kieruje ruch do podów. Kieruje ruchem.
+Kube Proxy - Routing and Filtering rules for Ingress (incomming). Kieruje ruch do podów. Kieruje ruchem.
 
 Node - VM. Worker lub Control Plane
 
@@ -48,19 +69,57 @@ Namespace - Izolacja zasobów. `kubectl get namespaces`. Są: cluster-wide objec
 
 Network Policy - Firewall na poziomie namespace i podu, który decyduje, czy ruch między podami/namespace'ami jest dozwolony. Decyduje, kto może z kim rozmawiać.
 
-Pod - Najmniejsza jednostka w Kubernetes, zawiera jeden lub więcej containerów. Containers wewnątrz poda działają na localhost i komunikują się między sobą przez porty. Volume jest podłączony do poda więc wszystkie containers mogą z niego korzystać. `kubectl get pod -o wide`
+Pod - Najmniejsza jednostka w Kubernetes, zawiera jeden lub więcej containerów. Containers wewnątrz poda działają na localhost i komunikują się między sobą przez porty. Volume jest podłączony do poda więc wszystkie containers mogą z niego korzystać. `kubectl get pod -o wide`. Raczej nie używany samodzielnie, zamiastego używam Deployment.
 
-ReplicaSet - Stateless. Nie ma stanu, można uruchomić wiele kopii. Ensures a specified number of pod replica pods are running on Worker Node.
 
 Scheduler - Stawia pody na workerach ale potem ich nie przenosi
 
 Secret - Przechowuje passwords, tokens, keys. Per Namespace.
 
+Selectors - mechanizm służący do wybierania obiektów na podstawie ich labels.
+
+- Label selector - po label
+    ```yaml
+    Pod:
+    labels:
+    app: nginx
+    env: prod
+
+    Service:
+    spec:
+    selector:
+        app: nginx
+
+- Field selector - wybiera po wbudowanych polach obiektu, np. status.phase=Running
+
+    `kubectl get pods --field-selector=status.phase=Running`
+
+- Node selector - wybiera po node
+    ```yaml
+    spec:
+      nodeSelector:
+        disktype: ssd
+
 Service - Obiekt API Kubernetes, który zapewnia stabilny punkt dostępu do dynamicznie zmieniającego się zbioru Podów. Definiowany za pomocą selektora etykiet (selector). Jest abstrakcją sieciową, która udostępnia stały adres IP, nazwę DNS, port i load balancing dla grupy Podów, niezależnie od tego, jakie adresy IP mają te Pody i ile ich aktualnie działa.
 
-StatefulSet - Ma stan, np. baza danych. Dane muszą być wysysłane do konkretnego pod'a. Volume podłączony na sztywno. Uruchamiane po kolei i zatrzymywane w odwrotnej kolejności.
-
 Volume - Persistent storage for pods, local or remote \
+
+### ReplicaSet i StatefulSet
+
+ReplicaSet - Stateless. Nie ma stanu, można uruchomić wiele kopii. Ensures a specified number of pod replica pods are running on Worker Node. Deployment > ReplicaSet > Pods
+
+StatefulSet - Ma stan, np. baza danych. Dane muszą być wysysłane do konkretnego pod'a. Volume podłączony na sztywno. Uruchamiane po kolei i zatrzymywane w odwrotnej kolejności. StatefulSet > Pods.
+
+|                     | Deployment       | StatefulSet            |
+| ------------------- | ---------------- | ---------------------- |
+| Zarządza przez      | ReplicaSet       | StatefulSet Controller |
+| Typ aplikacji       | Stateless        | Stateful               |
+| Nazwy Podów         | losowe           | stałe                  |
+| Tożsamość instancji | brak             | jest                   |
+| Typowy Service      | zwykły ClusterIP | często Headless        |
+| Przykład            | nginx, API       | PostgreSQL, Kafka      |
+
+---
 
 ## Manifest Files
 

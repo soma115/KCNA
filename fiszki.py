@@ -103,18 +103,22 @@ def parse_notatki(path):
 
 
 def main():
-    path = Path("notatki.md")
-    if not path.exists():
-        print("Nie znaleziono pliku notatki.md")
+    source_path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("notatki.md")
+    if not source_path.exists():
+        print(f"Nie znaleziono pliku {source_path}")
         sys.exit(1)
 
-    cards = parse_notatki(path)
+    cards = parse_notatki(source_path)
     if not cards:
         print("Brak fiszek do nauki.")
         sys.exit(0)
 
-    progress_path = Path("progress.json")
-    progress = load_progress(progress_path)
+    progress_path = source_path.parent / f"progress_{source_path.stem}.json"
+    # Zachowaj zgodność ze starym progress.json dla domyślnych notatek
+    if source_path.name == "notatki.md" and not progress_path.exists() and Path("progress.json").exists():
+        progress = load_progress(Path("progress.json"))
+    else:
+        progress = load_progress(progress_path)
 
     due_cards = get_due_cards(cards, progress)
     if not due_cards:
