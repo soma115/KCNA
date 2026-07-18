@@ -5,7 +5,7 @@ import re
 import random
 import sys
 from collections import deque
-from datetime import date, timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 
 
@@ -62,8 +62,8 @@ def prune_orphaned_progress(progress, cards):
 
 
 def get_due_cards(cards, progress):
-    """Zwraca fiszki, których data powtórzenia <= dzisiaj."""
-    today = str(date.today())
+    """Zwraca fiszki, których termin powtórzenia <= teraz."""
+    now = datetime.now()
     due = []
     for question, answer in cards:
         cid = card_id(question, answer)
@@ -71,8 +71,12 @@ def get_due_cards(cards, progress):
         if entry is None:
             due.append((question, answer))
         else:
-            next_due = entry.get("next", today)
-            if next_due <= today:
+            next_due = entry.get("next", "1970-01-01")
+            try:
+                next_dt = datetime.fromisoformat(next_due)
+            except (ValueError, TypeError):
+                next_dt = now
+            if next_dt <= now:
                 due.append((question, answer))
     return due
 
@@ -153,12 +157,15 @@ def main():
             break
 
         print(f"\n{label_back}: {back}\n\n")
-        print("Ocena: 1 = nie umiem (dzisiaj), 2 = znam, q = wyjście")
+        print("Ocena: 1 = nie umiem, 2 = umiem, q = wyjście")
 
         cid = card_id(question, answer)
-        today = date.today()
-        entry = progress.get(cid, {"next": str(today), "streak": 0})
+        now = datetime.now()
+        entry = progress.get(cid, {"next": str(now), "streak": 0})
         streak = entry.get("streak", 0)
+
+        # Poziomy odległości czasowych w godzinach (od razu, 1h, 2h, 4h, 8h, 16h, 32h, 64h, 128h, 256h, 512h, 1024h, 2048h)
+        INTERVALS = [0, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048]
 
         while True:
             rating = get_key()
@@ -168,13 +175,15 @@ def main():
                 print("Do zobaczenia!")
                 return
             if rating == "1":
-                progress[cid] = {"next": str(today), "streak": 0}
+                new_streak = 0
+                hours = INTERVALS[new_streak]
                 queue.append((question, answer))
+                progress[cid] = {"next": str(now + timedelta(hours=hours)), "streak": new_streak}
                 break
             if rating == "2":
-                new_streak = streak + 1
-                days = 2 ** new_streak
-                progress[cid] = {"next": str(today + timedelta(days=days)), "streak": new_streak}
+                new_streak = min(streak + 1, len(INTERVALS) - 1)
+                hours = INTERVALS[new_streak]
+                progress[cid] = {"next": str(now + timedelta(hours=hours)), "streak": new_streak}
                 break
 
         save_progress(progress_path, progress)

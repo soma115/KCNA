@@ -10,14 +10,23 @@ Microservices - Isolated and stateless, można podmieniać.
 
 Kubernetes - Deployment, scaling and management of containerized applications.
 
-Do poprawy:
-Kolejność uruchamiania - Deployment > ReplicaSet > Pod
+In-Tree - Wbudowane w kod Kubernetes
 
-In-Tree - wbudowane w kod Kubernetes, 
-
-Out-Of-Tree - zewnętrzne wtyczki.
+Out-Of-Tree - Zewnętrzne wtyczki
 
 Endpoints - Lista adresów IP i portów, do których Service kieruje ruch. Service > Endpoints > Pods. Slices = 100 pods.
+
+Dystrybucje K8s - minikube, k3s, k3d, kind, microk8s
+
+Managed Kubernetes Providers - GKE (Google), EKS (Amazon), AKS (Azure), IBM Cloud Kubernetes Service, Oracle Container Engine for Kubernetes, DOKS (DigitalOcean), CIVO (tani)
+
+Management Layers - Weave Kubernetes Platform, Rafay, VMWare Tanzu, Azure Arc (multi-cluster management), Google Anthos (multi-cloud management), Platform9, Red Hat OpenShift, Rancher Kubernetes Engine (RKE)
+
+CNCF Certified Kubernetes Distribution - dystrybucja Kubernetes, która przeszła testy zgodności prowadzone przez Cloud Native Computing Foundation (CNCF) i zachowuje zgodność ze standardowym Kubernetes.
+
+Container Runtime Interface (CRI) - Odpowiada za uruchamianie kontenerów. 
+API Server > kubelet > CRI > Container Runtime (containerd / CRI-O) > Containers.
+CRI jest standardowym interfejsem, dzięki któremu kubelet komunikuje się z runtime kontenerów. Dzięki CRI Kubernetes jest niezależny od konkretnego runtime.
 
 ## Components
 
@@ -50,16 +59,16 @@ Deployment Controller wykonuje polecenia zapisane w Deployment.
 
 ----
 
-
 Headless Service — nie zapewnia jednego adresu IP ani load balancingu, lecz udostępnia adresy poszczególnych Podów, aby klient mógł połączyć się z wybraną instancją. W połączeniu ze StatefulSet zapewnia dostęp do konkretnych replik, np. db-0, db-1, db-2.
 
 Ingress - Endpoint dla zewnętrznych zapytań (load balancing, networking)
 
 Jobs and CronJobs - Uruchamiają zadania jednorazowe lub cykliczne.
 
-Kubelet - Agent na worker node, który komunikuje się z API Serverem
+Kubelet - Agent na control i worker node, który komunikuje się z API Serverem
 
 KubeCTL - CLI do zarządzania clusterem
+https://kubernetes.io/docs/reference/generated/kubectl/kubectl-commands
 
 Kube Proxy - Routing and Filtering rules for Ingress (incomming). Kieruje ruch do podów. Kieruje ruchem.
 
@@ -69,8 +78,7 @@ Namespace - Izolacja zasobów. `kubectl get namespaces`. Są: cluster-wide objec
 
 Network Policy - Firewall na poziomie namespace i podu, który decyduje, czy ruch między podami/namespace'ami jest dozwolony. Decyduje, kto może z kim rozmawiać.
 
-Pod - Najmniejsza jednostka w Kubernetes, zawiera jeden lub więcej containerów. Containers wewnątrz poda działają na localhost i komunikują się między sobą przez porty. Volume jest podłączony do poda więc wszystkie containers mogą z niego korzystać. `kubectl get pod -o wide`. Raczej nie używany samodzielnie, zamiastego używam Deployment.
-
+Pod - Najmniejsza jednostka w Kubernetes, zawiera jeden lub więcej containerów. Containers wewnątrz poda działają na localhost i komunikują się między sobą przez porty. Volume jest podłączony do poda więc wszystkie containers mogą z niego korzystać. `kubectl get pod -o wide`. Raczej nie używany samodzielnie, zamiast tego używam Deployment.
 
 Scheduler - Stawia pody na workerach ale potem ich nie przenosi
 
