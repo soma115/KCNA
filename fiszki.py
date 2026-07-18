@@ -178,12 +178,12 @@ def main():
                 new_streak = 0
                 hours = INTERVALS[new_streak]
                 queue.append((question, answer))
-                progress[cid] = {"next": str(now + timedelta(hours=hours)), "streak": new_streak}
+                progress[cid] = {"next": str(now + timedelta(hours=hours)), "streak": new_streak, "question": question}
                 break
             if rating == "2":
                 new_streak = min(streak + 1, len(INTERVALS) - 1)
                 hours = INTERVALS[new_streak]
-                progress[cid] = {"next": str(now + timedelta(hours=hours)), "streak": new_streak}
+                progress[cid] = {"next": str(now + timedelta(hours=hours)), "streak": new_streak, "question": question}
                 break
 
         save_progress(progress_path, progress)
