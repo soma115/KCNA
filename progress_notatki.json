@@ -8,8 +8,9 @@
     "streak": 1
   },
   "f8ffbc9ce95e093e123620bb313d10d1": {
-    "next": "2026-07-18 17:50:50.883528",
-    "streak": 2
+    "next": "2026-07-19 02:43:23.406422",
+    "streak": 3,
+    "question": "Service"
   },
   "d8784d5ea8917e8981c3f0a8caf6b96d": {
     "next": "2026-07-18 15:56:17.830493",
@@ -37,8 +38,9 @@
     "streak": 2
   },
   "2cdb0641abca2c5d955a083c17b6052e": {
-    "next": "2026-07-19",
-    "streak": 2
+    "next": "2026-07-19 17:52:10.124626",
+    "streak": 3,
+    "question": "KubeCTL"
   },
   "5f4eca2fad1a8f0bb6cba1c8f69c8c14": {
     "next": "2026-07-19",
@@ -83,12 +85,14 @@
     "streak": 1
   },
   "031254b3611091514c591ace108dd11b": {
-    "next": "2026-07-18 16:49:08.496472",
-    "streak": 1
+    "next": "2026-07-19 00:33:45.027749",
+    "streak": 2,
+    "question": "Selectors"
   },
   "bef476e8eab2e9ff274b5b0357e08b73": {
-    "next": "2026-07-18 17:36:33.185598",
-    "streak": 2
+    "next": "2026-07-18 22:54:43.265792",
+    "streak": 0,
+    "question": "Label selector"
   },
   "f9d360a528ca09f7f59d12255fbc3847": {
     "next": "2026-07-18 16:43:40.427469",
@@ -99,8 +103,9 @@
     "streak": 2
   },
   "856205431310b05e1e88cd4a84a8e54e": {
-    "next": "2026-07-18 15:53:54.168165",
-    "streak": 0
+    "next": "2026-07-18 22:34:55.968970",
+    "streak": 0,
+    "question": "Kube Proxy"
   },
   "850854deb8798122e2316529bf8e2405": {
     "next": "2026-07-21",
@@ -115,8 +120,9 @@
     "streak": 2
   },
   "d547bc0dc06b39d71b56a45c550bc430": {
-    "next": "2026-07-18 15:53:47.416066",
-    "streak": 0
+    "next": "2026-07-18 22:42:22.023446",
+    "streak": 0,
+    "question": "Field selector"
   },
   "4f1e3a372529af8d9f4f8d009df3f1af": {
     "next": "2026-07-18 16:48:38.559121",
@@ -140,42 +146,37 @@
     "streak": 2
   },
   "e8bd97390332db65b1ed10996bf83752": {
-    "next": "2026-07-18 16:47:25.562831",
-    "streak": 1
+    "next": "2026-07-18 22:40:08.874256",
+    "streak": 0,
+    "question": "CNCF Certified Kubernetes Distribution"
   },
   "51feaecefd456b1770feb3d195d03e69": {
-    "next": "2026-07-18 16:41:35.407044",
-    "streak": 1
+    "next": "2026-07-19 00:34:44.750080",
+    "streak": 2,
+    "question": "Kubelet"
   },
   "b636c7e73fe7a7b9d33ef3e0aa357ca1": {
     "next": "2026-07-18 16:53:09.099990",
     "streak": 1
   },
   "671b34574fefebb18871c9261dc54465": {
-    "next": "2026-07-18 16:51:54.196315",
-    "streak": 1
-  },
-  "3c933228682f619fdb4de117d6b858b4": {
-    "next": "2026-07-18 16:57:31.439544",
-    "streak": 1,
-    "question": "Container Runtime Interface (CRI)"
+    "next": "2026-07-18 22:57:22.982318",
+    "streak": 0,
+    "question": "Deployment"
   },
   "36475c6aa48d8fe1fa83ad635e539cae": {
-    "next": "2026-07-18 16:43:27.478541",
-    "streak": 1
+    "next": "2026-07-18 22:54:12.491073",
+    "streak": 0,
+    "question": "Persistent Volume Claim"
   },
   "1e05857366c7c9db31f2d1186949f260": {
     "next": "2026-07-18 16:47:40.916593",
     "streak": 1
   },
-  "9a4fc1a1be0d74f9a4ce7e55add014a6": {
-    "next": "2026-07-18 15:56:58.176694",
-    "streak": 0,
-    "question": "Management Layers"
-  },
   "30c3f8b7e55da5276322c5b783fb3740": {
-    "next": "2026-07-18 16:51:38.922970",
-    "streak": 1
+    "next": "2026-07-18 22:54:29.738089",
+    "streak": 0,
+    "question": "API Server"
   },
   "a8c390b7d316f8da5c5b5b78fdf0a472": {
     "next": "2026-07-18 15:57:18.445120",

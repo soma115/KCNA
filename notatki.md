@@ -20,11 +20,11 @@ Dystrybucje K8s - minikube, k3s, k3d, kind, microk8s
 
 Managed Kubernetes Providers - GKE (Google), EKS (Amazon), AKS (Azure), IBM Cloud Kubernetes Service, Oracle Container Engine for Kubernetes, DOKS (DigitalOcean), CIVO (tani)
 
-Management Layers - Weave Kubernetes Platform, Rafay, VMWare Tanzu, Azure Arc (multi-cluster management), Google Anthos (multi-cloud management), Platform9, Red Hat OpenShift, Rancher Kubernetes Engine (RKE)
+Management Layers - Centralne zarządzanie wieloma klustrami. Red Hat OpenShift, Weave Kubernetes Platform, Rafay, VMWare Tanzu, Azure Arc (multi-cluster management), Google Anthos (multi-cloud management), Platform9, Rancher Kubernetes Engine (RKE)
 
 CNCF Certified Kubernetes Distribution - dystrybucja Kubernetes, która przeszła testy zgodności prowadzone przez Cloud Native Computing Foundation (CNCF) i zachowuje zgodność ze standardowym Kubernetes.
 
-Container Runtime Interface (CRI) - Odpowiada za uruchamianie kontenerów. API Server > kubelet > CRI > Container Runtime (containerd / CRI-O) > Containers. CRI jest standardowym interfejsem, dzięki któremu kubelet komunikuje się z runtime kontenerów. Dzięki CRI Kubernetes jest niezależny od konkretnego runtime.
+Container Runtime Interface (CRI) - Standard interfejsu, który umożliwia kubeletowi komunikację z różnymi runtime'ami kontenerów w jednolity sposób. API Server > kubelet > XXX > xxxxx xxxxx (containerd / XXX-O) > Containers. Dzięki XXX Kubernetes jest niezależny od konkretnego runtime.
 
 ## Components
 
