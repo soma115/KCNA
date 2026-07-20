@@ -26,6 +26,33 @@ CNCF Certified Kubernetes Distribution - dystrybucja Kubernetes, która przeszł
 
 Container Runtime Interface (CRI) - Standard interfejsu, który umożliwia kubeletowi komunikację z różnymi runtime'ami kontenerów w jednolity sposób. API Server > kubelet > XXX > xxxxx xxxxx (containerd / XXX-O) > Containers. Dzięki XXX Kubernetes jest niezależny od konkretnego runtime.
 
+## Kuberntes Services
+
+ClusterIP - wirtualny, wewnętrzny adres IP przypisany do Service, który umożliwia komunikację z grupą Podów wyłącznie z poziomu klastra Kubernetes.
+
+Headless — wysyła ruch do jednego specyficznego IP/Pod np. db-0, db-1. Używany z StatefulSet.
+
+NodePort - Exposes service on each Node's IP at a static port. Umożliwia dostęp do usługi z zewnątrz klastra przez adres IP węzła i port.
+
+LoadBalancer - Exposes service externally using cloud provider's load balancer. Umożliwia dostęp do usługi z zewnątrz klastra przez adres IP węzła i port.
+
+ExternalName - Maps a service to a DNS name, not using a selector.
+
+### Traffic Policies
+
+External Traffic Policy: Cluster - route external traffic to all ready Endpoint
+External Traffic Policy: Local - only route to local ready Endpoint
+Internal Traffic Policy: Cluster - route internal traffic to all ready Endpoint
+Internal Traffic Policy: Local - only route to local ready Endpoint
+
+|              | External Traffic Policy                  | Internal Traffic Policy                            |
+|--------------|------------------------------------------|----------------------------------------------------|
+| Źródło ruchu | spoza klastra                            | z klastra (z Podów)                                |
+| `Cluster`    | może kierować do Podów na dowolnym Node  | może kierować do Podów na dowolnym Node            |
+| `Local`      | tylko lokalne Pody; zachowuje IP klienta | tylko lokalne Pody; ogranicza ruch między Node'ami |
+
+
+
 ## Components
 
 Annotations - arbitrary, non-identifying metadata
@@ -57,7 +84,6 @@ Deployment Controller wykonuje polecenia zapisane w Deployment.
 
 ----
 
-Headless Service — nie zapewnia jednego adresu IP ani load balancingu, lecz udostępnia adresy poszczególnych Podów, aby klient mógł połączyć się z wybraną instancją. W połączeniu ze StatefulSet zapewnia dostęp do konkretnych replik, np. db-0, db-1, db-2.
 
 Ingress - Endpoint dla zewnętrznych zapytań (load balancing, networking)
 
@@ -68,7 +94,7 @@ Kubelet - Agent na control i worker node, który komunikuje się z API Serverem 
 KubeCTL - CLI do zarządzania clusterem
 https://kubernetes.io/docs/reference/generated/kubectl/kubectl-commands
 
-Kube Proxy - Routing and Filtering rules for Ingress (incomming). Kieruje ruch do podów. Kieruje ruchem.
+Kube Proxy - Routing and Filtering rules for Ingress (incomming). Kieruje ruch do podów. Kieruje ruchem. Implementuje to co jest zapisane w External Traffic Policy.
 
 Node - VM. Worker lub Control Plane
 

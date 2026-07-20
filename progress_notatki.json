@@ -13,29 +13,64 @@
     "question": "Service"
   },
   "d8784d5ea8917e8981c3f0a8caf6b96d": {
-    "next": "2026-07-18 15:56:17.830493",
-    "streak": 0,
-    "question": "Controller Manager"
+    "next": "2026-07-20 17:17:15.196161",
+    "streak": 2,
+    "question": "Controller Manager",
+    "history": [
+      {
+        "time": "2026-07-19 14:10:10.014509",
+        "rating": "2",
+        "streak_before": 0
+      },
+      {
+        "time": "2026-07-20 15:17:15.196161",
+        "rating": "2",
+        "streak_before": 1
+      }
+    ]
   },
   "6f0ee11456a3fe9767c6c1eb6cc7ca12": {
     "next": "2026-07-19",
     "streak": 2
   },
   "8597d47dae3058b4ec424adabe74f6ed": {
-    "next": "2026-07-18 18:49:55.826189",
-    "streak": 3
+    "next": "2026-07-19 22:01:57.376682",
+    "streak": 4,
+    "question": "Monolitic"
   },
   "8ef6b188be23d609657e10212b8f9d59": {
-    "next": "2026-07-18 18:54:25.688244",
-    "streak": 3
+    "next": "2026-07-21 07:16:16.675756",
+    "streak": 5,
+    "question": "kubectl apply -f resources.yaml`",
+    "history": [
+      {
+        "time": "2026-07-19 14:08:57.543481",
+        "rating": "2",
+        "streak_before": 3
+      },
+      {
+        "time": "2026-07-20 15:16:16.675756",
+        "rating": "2",
+        "streak_before": 4
+      }
+    ]
   },
   "746342ff518ea8b9a80b649500a191a5": {
-    "next": "2026-07-19",
-    "streak": 2
+    "next": "2026-07-19 14:10:03.835477",
+    "streak": 0,
+    "question": "Docker",
+    "history": [
+      {
+        "time": "2026-07-19 14:10:03.835477",
+        "rating": "1",
+        "streak_before": 2
+      }
+    ]
   },
   "f652601969547eeb0c107f2b944b53fa": {
-    "next": "2026-07-19",
-    "streak": 2
+    "next": "2026-07-19 18:02:08.874178",
+    "streak": 3,
+    "question": "Scheduler"
   },
   "2cdb0641abca2c5d955a083c17b6052e": {
     "next": "2026-07-19 17:52:10.124626",
@@ -55,13 +90,13 @@
     "streak": 2
   },
   "57cb98aefdc607ef607ab50eb11506bc": {
-    "next": "2026-07-18 15:56:34.168711",
+    "next": "2026-07-19 14:00:58.024767",
     "streak": 0,
     "question": "Microservices"
   },
   "72aed2e58507c92fa479a7d8787bb9f1": {
-    "next": "2026-07-18 17:56:08.980692",
-    "streak": 2,
+    "next": "2026-07-19 18:02:02.143386",
+    "streak": 3,
     "question": "---`"
   },
   "431d46b386616cff5ed5c4d4b5954771": {
@@ -77,12 +112,14 @@
     "streak": 2
   },
   "f14a65a4f0f5e9d9e6099389c5b6c227": {
-    "next": "2026-07-18 16:48:01.972834",
-    "streak": 1
+    "next": "2026-07-19 16:01:36.523984",
+    "streak": 2,
+    "question": "Network Policy"
   },
   "792e28aeee6807d6232458a9e5d71b2f": {
-    "next": "2026-07-18 16:36:46.318443",
-    "streak": 1
+    "next": "2026-07-19 15:53:22.632217",
+    "streak": 2,
+    "question": "Jobs and CronJobs"
   },
   "031254b3611091514c591ace108dd11b": {
     "next": "2026-07-19 00:33:45.027749",
@@ -90,30 +127,34 @@
     "question": "Selectors"
   },
   "bef476e8eab2e9ff274b5b0357e08b73": {
-    "next": "2026-07-18 22:54:43.265792",
-    "streak": 0,
-    "question": "Label selector"
+    "next": "2026-07-20 17:16:03.984741",
+    "streak": 2,
+    "question": "Label selector",
+    "history": [
+      {
+        "time": "2026-07-20 15:16:03.984741",
+        "rating": "2",
+        "streak_before": 1
+      }
+    ]
   },
   "f9d360a528ca09f7f59d12255fbc3847": {
     "next": "2026-07-18 16:43:40.427469",
     "streak": 1
   },
   "1db81c735222e2382a906dc611811934": {
-    "next": "2026-07-18 16:52:36.098226",
-    "streak": 2
-  },
-  "856205431310b05e1e88cd4a84a8e54e": {
-    "next": "2026-07-18 22:34:55.968970",
-    "streak": 0,
-    "question": "Kube Proxy"
+    "next": "2026-07-19 18:01:51.429323",
+    "streak": 3,
+    "question": "Node selector"
   },
   "850854deb8798122e2316529bf8e2405": {
     "next": "2026-07-21",
     "streak": 2
   },
   "81707a240868646f58228072e9d129f3": {
-    "next": "2026-07-18 16:51:09.160211",
-    "streak": 1
+    "next": "2026-07-19 13:54:44.069596",
+    "streak": 0,
+    "question": "Deployment Controller"
   },
   "3c2e4688892b62164ff236ffca0a9f0b": {
     "next": "2026-07-21",
@@ -125,12 +166,28 @@
     "question": "Field selector"
   },
   "4f1e3a372529af8d9f4f8d009df3f1af": {
-    "next": "2026-07-18 16:48:38.559121",
-    "streak": 1
+    "next": "2026-07-19 16:10:30.722698",
+    "streak": 2,
+    "question": "Out-Of-Tree",
+    "history": [
+      {
+        "time": "2026-07-19 14:10:30.722698",
+        "rating": "2",
+        "streak_before": 1
+      }
+    ]
   },
   "a9afa510c7e21962b13ada716785685e": {
-    "next": "2026-07-18 16:45:11.060454",
-    "streak": 1
+    "next": "2026-07-19 16:11:54.616402",
+    "streak": 2,
+    "question": "In-Tree",
+    "history": [
+      {
+        "time": "2026-07-19 14:11:54.616402",
+        "rating": "2",
+        "streak_before": 1
+      }
+    ]
   },
   "b5e60ddeb5c8120c6abdaf9dbc3c1b20": {
     "next": "2026-07-18 15:56:40.674845",
@@ -142,32 +199,84 @@
     "streak": 2
   },
   "06d351b3205ee9696597970134eca364": {
-    "next": "2026-07-18 17:45:51.166701",
-    "streak": 2
+    "next": "2026-07-19 18:11:42.260190",
+    "streak": 3,
+    "question": "Pod",
+    "history": [
+      {
+        "time": "2026-07-19 14:11:42.260190",
+        "rating": "2",
+        "streak_before": 2
+      }
+    ]
   },
   "e8bd97390332db65b1ed10996bf83752": {
-    "next": "2026-07-18 22:40:08.874256",
+    "next": "2026-07-20 15:17:38.851474",
     "streak": 0,
-    "question": "CNCF Certified Kubernetes Distribution"
+    "question": "CNCF Certified Kubernetes Distribution",
+    "history": [
+      {
+        "time": "2026-07-19 14:10:59.685983",
+        "rating": "1",
+        "streak_before": 0
+      },
+      {
+        "time": "2026-07-20 15:17:38.851474",
+        "rating": "1",
+        "streak_before": 0
+      }
+    ]
   },
   "51feaecefd456b1770feb3d195d03e69": {
-    "next": "2026-07-19 00:34:44.750080",
-    "streak": 2,
-    "question": "Kubelet"
+    "next": "2026-07-19 14:11:28.348441",
+    "streak": 0,
+    "question": "Kubelet",
+    "history": [
+      {
+        "time": "2026-07-19 14:11:28.348441",
+        "rating": "1",
+        "streak_before": 2
+      }
+    ]
   },
   "b636c7e73fe7a7b9d33ef3e0aa357ca1": {
-    "next": "2026-07-18 16:53:09.099990",
-    "streak": 1
+    "next": "2026-07-19 13:55:05.287441",
+    "streak": 0,
+    "question": "Persistent Volume"
   },
   "671b34574fefebb18871c9261dc54465": {
-    "next": "2026-07-18 22:57:22.982318",
+    "next": "2026-07-20 15:17:44.404228",
     "streak": 0,
-    "question": "Deployment"
+    "question": "Deployment",
+    "history": [
+      {
+        "time": "2026-07-19 14:11:58.776991",
+        "rating": "1",
+        "streak_before": 0
+      },
+      {
+        "time": "2026-07-20 15:17:44.404228",
+        "rating": "1",
+        "streak_before": 0
+      }
+    ]
   },
   "36475c6aa48d8fe1fa83ad635e539cae": {
-    "next": "2026-07-18 22:54:12.491073",
+    "next": "2026-07-20 15:17:22.768727",
     "streak": 0,
-    "question": "Persistent Volume Claim"
+    "question": "Persistent Volume Claim",
+    "history": [
+      {
+        "time": "2026-07-19 14:10:22.105461",
+        "rating": "1",
+        "streak_before": 0
+      },
+      {
+        "time": "2026-07-20 15:17:22.768727",
+        "rating": "1",
+        "streak_before": 0
+      }
+    ]
   },
   "1e05857366c7c9db31f2d1186949f260": {
     "next": "2026-07-18 16:47:40.916593",
@@ -179,8 +288,61 @@
     "question": "API Server"
   },
   "a8c390b7d316f8da5c5b5b78fdf0a472": {
-    "next": "2026-07-18 15:57:18.445120",
+    "next": "2026-07-19 14:01:14.704385",
     "streak": 0,
     "question": "Endpoints"
+  },
+  "7f6496b820b36f9f3d26e9a80731b910": {
+    "next": "2026-07-19 15:08:46.599533",
+    "streak": 1,
+    "question": "Management Layers",
+    "history": [
+      {
+        "time": "2026-07-19 14:08:46.599533",
+        "rating": "2",
+        "streak_before": 0
+      }
+    ]
+  },
+  "57d05fa8c717c89003e3622d25276df3": {
+    "next": "2026-07-20 16:16:46.942188",
+    "streak": 1,
+    "question": "Container Runtime Interface (CRI)",
+    "history": [
+      {
+        "time": "2026-07-19 14:09:51.693675",
+        "rating": "1",
+        "streak_before": 0
+      },
+      {
+        "time": "2026-07-20 15:16:46.942188",
+        "rating": "2",
+        "streak_before": 0
+      }
+    ]
+  },
+  "ae6551dac8b6ff1468b7246eff7ed45b": {
+    "next": "2026-07-20 15:16:24.541645",
+    "streak": 0,
+    "question": "LoadBalancer",
+    "history": [
+      {
+        "time": "2026-07-20 15:16:24.541645",
+        "rating": "1",
+        "streak_before": 0
+      }
+    ]
+  },
+  "1898dba7ea0aefe83ac473e02993d832": {
+    "next": "2026-07-20 15:17:28.696378",
+    "streak": 0,
+    "question": "Internal Traffic Policy: Cluster",
+    "history": [
+      {
+        "time": "2026-07-20 15:17:28.696378",
+        "rating": "1",
+        "streak_before": 0
+      }
+    ]
   }
 }

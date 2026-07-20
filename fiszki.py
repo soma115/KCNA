@@ -81,6 +81,60 @@ def get_due_cards(cards, progress):
     return due
 
 
+def show_stats(source_path):
+    """Wyświetla statystyki nauki i krzywą zapominania."""
+    cards = parse_notatki(source_path)
+    progress_path = source_path.parent / f"progress_{source_path.stem}.json"
+    if source_path.name == "notatki.md" and not progress_path.exists() and Path("progress.json").exists():
+        progress = load_progress(Path("progress.json"))
+    else:
+        progress = load_progress(progress_path)
+
+    due_cards = get_due_cards(cards, progress)
+
+    streak_counts = {}
+    for entry in progress.values():
+        s = entry.get("streak", 0)
+        streak_counts[s] = streak_counts.get(s, 0) + 1
+
+    level_stats = {}
+    total_reviews = 0
+    rating_counts = {"1": 0, "2": 0}
+    for entry in progress.values():
+        for h in entry.get("history", []):
+            total_reviews += 1
+            r = h.get("rating")
+            if r in rating_counts:
+                rating_counts[r] += 1
+            sb = h.get("streak_before", 0)
+            if sb not in level_stats:
+                level_stats[sb] = {"1": 0, "2": 0}
+            if r in ("1", "2"):
+                level_stats[sb][r] += 1
+
+    print(f"\nStatystyki dla: {source_path}")
+    print(f"Fiszki w notatkach: {len(cards)}")
+    print(f"Fiszki z postępem: {len(progress)}")
+    print(f"Fiszki do powtórzenia teraz: {len(due_cards)}")
+    if streak_counts:
+        print("\nRozkład poziomów (streak):")
+        for s in sorted(streak_counts):
+            print(f"  poziom {s}: {streak_counts[s]}")
+    if total_reviews:
+        print(f"\nŁączna liczba powtórek: {total_reviews}")
+        print(f"  ocena 1 (nie umiem): {rating_counts['1']}")
+        print(f"  ocena 2 (umiem): {rating_counts['2']}")
+    if level_stats:
+        print("\nSkuteczność na poziomach (krzywa zapominania):")
+        for s in sorted(level_stats):
+            counts = level_stats[s]
+            total = counts["1"] + counts["2"]
+            if total:
+                pct = counts["2"] / total * 100
+                print(f"  poziom {s}: {pct:.0f}% ({counts['2']}/{total})")
+    print()
+
+
 def parse_notatki(path):
     """Parsuje notatki.md na listę fiszek (pytanie, odpowiedź)."""
     cards = []
@@ -107,7 +161,12 @@ def parse_notatki(path):
 
 
 def main():
-    source_path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("notatki.md")
+    stats_mode = "--stats" in sys.argv
+    args = [a for a in sys.argv[1:] if a != "--stats"]
+    source_path = Path(args[0]) if args else Path("notatki.md")
+    if stats_mode:
+        show_stats(source_path)
+        return
     if not source_path.exists():
         print(f"Nie znaleziono pliku {source_path}")
         sys.exit(1)
@@ -161,8 +220,9 @@ def main():
 
         cid = card_id(question, answer)
         now = datetime.now()
-        entry = progress.get(cid, {"next": str(now), "streak": 0})
+        entry = progress.get(cid, {"next": str(now), "streak": 0, "history": []})
         streak = entry.get("streak", 0)
+        history = entry.get("history", [])
 
         # Poziomy odległości czasowych w godzinach (od razu, 1h, 2h, 4h, 8h, 16h, 32h, 64h, 128h, 256h, 512h, 1024h, 2048h)
         INTERVALS = [0, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048]
@@ -178,12 +238,14 @@ def main():
                 new_streak = 0
                 hours = INTERVALS[new_streak]
                 queue.append((question, answer))
-                progress[cid] = {"next": str(now + timedelta(hours=hours)), "streak": new_streak, "question": question}
+                history.append({"time": str(now), "rating": rating, "streak_before": streak})
+                progress[cid] = {"next": str(now + timedelta(hours=hours)), "streak": new_streak, "question": question, "history": history}
                 break
             if rating == "2":
                 new_streak = min(streak + 1, len(INTERVALS) - 1)
                 hours = INTERVALS[new_streak]
-                progress[cid] = {"next": str(now + timedelta(hours=hours)), "streak": new_streak, "question": question}
+                history.append({"time": str(now), "rating": rating, "streak_before": streak})
+                progress[cid] = {"next": str(now + timedelta(hours=hours)), "streak": new_streak, "question": question, "history": history}
                 break
 
         save_progress(progress_path, progress)
