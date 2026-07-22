@@ -1,187 +1,270 @@
-CNCF - Cloud Native Computing Foundation
+# KCNA — Kubernetes and Cloud Native Associate
 
-K&CNA - Kubernetes and Cloud Native Associate
+## 1. Cloud Native Fundamentals
 
-Docker - Pozwala na lepsze wykorzystanie zasobów.
+- **Cloud Native Computing Foundation** — CNCF. Organization that hosts cloud native projects, including Kubernetes.
+- **Kubernetes and Cloud Native Associate** — KCNA. Entry-level CNCF certification covering Kubernetes and cloud native architecture.
 
-Monolitic - Jedna wielka aplikacja, wiele usług w jednym.
+### Application Architecture
 
-Microservices - Isolated and stateless, można podmieniać.
+- **Monolithic** -  A single large application containing all services; harder to scale and replace.
+- **Microservices** - Small, independent, stateless services that can be deployed and scaled separately.
 
-Kubernetes - Deployment, scaling and management of containerized applications.
+### Containers
 
-In-Tree - Wbudowane w kod Kubernetes
+- **Docker** — platform for building, distributing, and running containers; enables better server resource utilization.
+- **Kubernetes** — platform for automated deployment, scaling, and management of containerized applications.
 
-Out-Of-Tree - Zewnętrzne wtyczki
+### Plugin Model
 
-Endpoints - Lista adresów IP i portów, do których Service kieruje ruch. Service > XXXXXX > Pods. Slices = 100 pods.
+- **In-Tree** - Functionality built directly into the Kubernetes source code.
+- **Out-of-Tree** - Functionality implemented by external plugins (e.g. CSI, CNI, cloud provider controllers).
 
-Dystrybucje K8s - minikube, k3s, k3d, kind, microk8s
+### Kubernetes Distributions and Providers
 
-Managed Kubernetes Providers - GKE (Google), EKS (Amazon), AKS (Azure), IBM Cloud Kubernetes Service, Oracle Container Engine for Kubernetes, DOKS (DigitalOcean), CIVO (tani)
-
-Management Layers - Centralne zarządzanie wieloma klustrami. Red Hat OpenShift, Weave Kubernetes Platform, Rafay, VMWare Tanzu, Azure Arc (multi-cluster management), Google Anthos (multi-cloud management), Platform9, Rancher Kubernetes Engine (RKE)
-
-CNCF Certified Kubernetes Distribution - dystrybucja Kubernetes, która przeszła testy zgodności prowadzone przez Cloud Native Computing Foundation (CNCF) i zachowuje zgodność ze standardowym Kubernetes.
-
-Container Runtime Interface (CRI) - Standard interfejsu, który umożliwia kubeletowi komunikację z różnymi runtime'ami kontenerów w jednolity sposób. API Server > kubelet > XXX > xxxxx xxxxx (containerd / XXX-O) > Containers. Dzięki XXX Kubernetes jest niezależny od konkretnego runtime.
-
-## Kuberntes Services
-
-ClusterIP - wirtualny, wewnętrzny adres IP przypisany do Service, który umożliwia komunikację z grupą Podów wyłącznie z poziomu klastra Kubernetes.
-
-Headless — wysyła ruch do jednego specyficznego IP/Pod np. db-0, db-1. Używany z StatefulSet.
-
-NodePort - Exposes service on each Node's IP at a static port. Umożliwia dostęp do usługi z zewnątrz klastra przez adres IP węzła i port.
-
-LoadBalancer - Exposes service externally using cloud provider's load balancer. Umożliwia dostęp do usługi z zewnątrz klastra przez adres IP węzła i port.
-
-ExternalName - Maps a service to a DNS name, not using a selector.
-
-### Traffic Policies
-
-External Traffic Policy: Cluster - route external traffic to all ready Endpoint
-External Traffic Policy: Local - only route to local ready Endpoint
-Internal Traffic Policy: Cluster - route internal traffic to all ready Endpoint
-Internal Traffic Policy: Local - only route to local ready Endpoint
-
-|              | External Traffic Policy                  | Internal Traffic Policy                            |
-|--------------|------------------------------------------|----------------------------------------------------|
-| Źródło ruchu | spoza klastra                            | z klastra (z Podów)                                |
-| `Cluster`    | może kierować do Podów na dowolnym Node  | może kierować do Podów na dowolnym Node            |
-| `Local`      | tylko lokalne Pody; zachowuje IP klienta | tylko lokalne Pody; ogranicza ruch między Node'ami |
-
-
-
-## Components
-
-Annotations - arbitrary, non-identifying metadata
-
-API Server - Control Plane. Endpoint dla zapytań (kubectl, HTTP requests) do cluster. Implementacja: kube-apiserver. Wszystko musi iść przez niego. Dostęp przez UI, API, CLI (kubectl).
-
-Cluster - Grupa node'ów
-
-Cloud Controller Manager - Integruje cluster z dostawcą chmury (AWS, Azure, GCP)
-
-ConfigMap - Konfiguracja środowiska jako key-value pairs, non-confidential. Wszystko związane z aplikcają: zmienne, pvc, Deployment, Service, IngressRoute.
-
-Controller Manager - Brain, zarządza stanem clustera
-
-
-### Deployment vs Deployment Controller
-
-Deployment - obiekt API Kubernetes, który deklaratywnie opisuje pożądany stan aplikacji bezstanowej, zarządza wersjami jej wdrożenia oraz utrzymuje określoną liczbę identycznych replik Podów poprzez tworzenie i kontrolowanie ReplicaSetów. Blueprint/Template for pods. Nazwa poda, image, secrets, resources, volumeMounts, pvc, ports, livenessProbe, replicas.
-
-Deployment Controller - komponent Kubernetes działający w ramach kube-controller-manager, który obserwuje obiekty Deployment i doprowadza rzeczywisty stan klastra do stanu zadeklarowanego w Deployment. Może być zastąpiony przez: ArgoCD, FluxCD, JenkinsX. Deployment > Flux > ReplicaSet > Pod
-
-Deployment Controller wykonuje polecenia zapisane w Deployment.
-|                 | Deployment                     | Deployment Controller       |
-| --------------- | ------------------------------ | --------------------------- |
-| Czym jest?      | Obiekt Kubernetes (dane w API) | Proces kontrolujący         |
-| Gdzie istnieje? | w `etcd` przez API Server      | w `kube-controller-manager` |
-| Kto go tworzy?  | użytkownik / Helm / GitOps     | jest częścią Kubernetes     |
-| Rola            | deklaruje stan                 | realizuje stan              |
-
-----
-
-
-Ingress - Endpoint dla zewnętrznych zapytań (load balancing, networking)
-
-Jobs and CronJobs - Uruchamiają zadania jednorazowe lub cykliczne.
-
-Kubelet - Agent na control i worker node, który komunikuje się z API Serverem i dba o to, aby kontenery opisane w Podach były uruchomione i działały zgodnie z ich specyfikacją.
-
-KubeCTL - CLI do zarządzania clusterem
-https://kubernetes.io/docs/reference/generated/kubectl/kubectl-commands
-
-Kube Proxy - Routing and Filtering rules for Ingress (incomming). Kieruje ruch do podów. Kieruje ruchem. Implementuje to co jest zapisane w External Traffic Policy.
-
-Node - VM. Worker lub Control Plane
-
-Namespace - Izolacja zasobów. `kubectl get namespaces`. Są: cluster-wide objects, multi-namespace i single-namespace.
-
-Network Policy - Firewall na poziomie namespace i podu, który decyduje, czy ruch między podami/namespace'ami jest dozwolony. Decyduje, kto może z kim rozmawiać.
-
-Persistent Volume - Persistent storage for pods, local or remote
-
-Persistent Volume Claim - Allows decoupling of storage and pod.
-
-Pod - Najmniejsza jednostka w Kubernetes, zawiera jeden lub więcej containerów. Containers wewnątrz poda działają na localhost i komunikują się między sobą przez porty. Volume jest podłączony do poda więc wszystkie containers mogą z niego korzystać. `kubectl get pod -o wide`. Raczej nie używany samodzielnie, zamiast tego używam Deployment.
-
-Scheduler - Stawia pody na workerach ale potem ich nie przenosi
-
-Secret - Przechowuje passwords, tokens, keys. Per Namespace.
-
-Selectors - mechanizm służący do wybierania obiektów na podstawie ich labels.
-
-Label selector - po label
-    ```yaml
-    Pod:
-    labels:
-    app: nginx
-    env: prod
-
-    Service:
-    spec:
-    selector:
-        app: nginx
-
-Field selector - wybiera po wbudowanych polach obiektu, np. status.phase=Running
-
-    `kubectl get pods --field-selector=status.phase=Running`
-
-Node selector - wybiera po node
-    ```yaml
-    spec:
-      nodeSelector:
-        disktype: ssd
-
-Service - Obiekt API Kubernetes, który zapewnia stabilny punkt dostępu do dynamicznie zmieniającego się zbioru Podów. Definiowany za pomocą selektora etykiet (selector). Jest abstrakcją sieciową, która udostępnia stały adres IP, nazwę DNS, port i load balancing dla grupy Podów, niezależnie od tego, jakie adresy IP mają te Pody i ile ich aktualnie działa.
-
-### ReplicaSet i StatefulSet
-
-ReplicaSet - Stateless. Nie ma stanu, można uruchomić wiele kopii. Ensures a specified number of pod replica pods are running on Worker Node. Deployment > ReplicaSet > Pods
-
-StatefulSet - Ma stan, np. baza danych. Dane muszą być wysysłane do konkretnego pod'a. Volume podłączony na sztywno. Uruchamiane po kolei i zatrzymywane w odwrotnej kolejności. StatefulSet > Pods.
-
-|                     | Deployment       | StatefulSet            |
-| ------------------- | ---------------- | ---------------------- |
-| Zarządza przez      | ReplicaSet       | StatefulSet Controller |
-| Typ aplikacji       | Stateless        | Stateful               |
-| Nazwy Podów         | losowe           | stałe                  |
-| Tożsamość instancji | brak             | jest                   |
-| Typowy Service      | zwykły ClusterIP | często Headless        |
-| Przykład            | nginx, API       | PostgreSQL, Kafka      |
+- **Local / lightweight distributions:** `minikube`, `kind`, `k3s`, `k3d`, `microk8s`.
+- **Managed Kubernetes:** GKE (Google), EKS (AWS), AKS (Azure), OKE (Oracle), IKS (IBM), DOKS (DigitalOcean), CIVO.
+- **Multi-cluster management platforms:** Red Hat OpenShift, Rancher, VMware Tanzu, Platform9, Azure Arc, Google Anthos, Rafay, Weave Kubernetes Platform.
+- **CNCF Certified Kubernetes Distribution** — a Kubernetes distribution that passed CNCF conformance tests and is compliant with upstream Kubernetes.
 
 ---
 
-## Manifest Files
+## 2. Kubernetes Architecture
 
-`---` - rozdziela komponenty w jednym pliku.
+### Control Plane
 
-`kubectl apply -f resources.yaml` - apply manifest file.
-
-## Control Plane vs. Worker Nodes
-
-### Control Plane Nodes - Zarządzany przez API za pomocą kubectl > Kubelet.
-
-- API Server
-- Kubelet
-- Scheduler
-- Controller Manager
-- etcd
+- **API Server (`kube-apiserver`)** - Central endpoint for `kubectl`, UIs, and HTTP/REST requests; the only component that talks directly to `etcd`.
+- **etcd** - Distributed key-value store for the entire cluster state.
+- **Scheduler** - Assigns new Pods to Nodes based on resources, affinity, taints/tolerations; does not move already running Pods.
+- **Controller Manager** - The "brain" that drives actual cluster state toward desired state; includes Deployment, ReplicaSet, Node controllers, etc.
+- **Cloud Controller Manager** - Integrates the cluster with the cloud provider (AWS, Azure, GCP); handles LoadBalancers, volumes, and routes.
 
 ### Worker Nodes
 
-Kierunek rozmowy dwukierunkowej:
-- API Server
-- Kubelet
-- Container Runtime
-- Pod > Container
-albo
-- API Server
-- Proxy
-- iptables
-- Pod > Container
+- **Kubelet** - Agent on every Node; talks to the API Server and ensures Pod containers are running and healthy.
+- **Container Runtime** - Runs containers (e.g. `containerd`, `CRI-O`).
+- **Kube Proxy** - Manages network rules (e.g. `iptables`/`ipvs`) and routes traffic to Pods; implements `externalTrafficPolicy`/`internalTrafficPolicy`.
 
-## Pod
+### Container Runtime Interface (CRI)
+
+- **CRI** - standard API interface that lets **Kubelet** talk to any container runtime (`containerd`, `CRI-O`) in a uniform way.
+- CRI Path - **API Server → Kubelet → CRI → Container Runtime → Containers**.
+- CRI assures that - assures that Kubernetes remains independent of the specific runtime.
+
+### Namespace
+
+- Resource isolation scope in a cluster.
+- Command: `kubectl get namespaces`.
+- Object scopes: `cluster-wide`, `multi-namespace`, `single-namespace`.
+
+### Metadata
+
+- **Labels** — identifying metadata used by selectors.
+- **Annotations** — non-identifying, arbitrary metadata (e.g. for external tools).
+
+---
+
+## 3. Workloads
+
+### Pod
+
+- **Pod** — the smallest deployable unit in Kubernetes; contains one or more containers.
+- Containers inside a Pod:
+  - share `localhost` and can communicate via ports,
+  - share Volumes,
+  - share the network namespace (same IP).
+- Pods are almost always managed indirectly through Controllers (Deployment, StatefulSet, etc.).
+- Command: `kubectl get pod -o wide`.
+
+### Deployment vs ReplicaSet vs StatefulSet
+
+| Aspect                  | Deployment            | ReplicaSet         | StatefulSet                                |
+|-------------------------|-----------------------|--------------------|--------------------------------------------|
+| **Application type**    | stateless             | stateless          | stateful                                   |
+| **Manages**             | ReplicaSets           | Pods               | Pods directly                              |
+| **Pod names**           | random (hash)         | random             | stable, ordered (`db-0`, `db-1`)           |
+| **Identity**            | none                  | none               | persistent                                 |
+| **Storage**             | optional, shared      | optional           | `volumeClaimTemplates` — one volume per Pod |
+| **Create / delete**     | parallel              | parallel           | ordered / reverse order                    |
+| **Typical Service**     | `ClusterIP`           | `ClusterIP`        | `Headless`                                 |
+| **Examples**            | nginx, API            | middle layer       | PostgreSQL, Kafka, ZooKeeper               |
+
+- **Deployment** — declarative template for a stateless application; manages revisions and maintains the desired number of replicas through ReplicaSets.
+- **Deployment Controller** — component inside `kube-controller-manager` that reconciles the declared Deployment state. May be complemented/replaced by GitOps tools (ArgoCD, FluxCD).
+- Hierarchy: **Deployment → ReplicaSet → Pod** or **Deployment → (GitOps) → ReplicaSet → Pod**.
+
+| What is it?    | Deployment                 | Deployment Controller     |
+|----------------|----------------------------|---------------------------|
+| Kind           | Kubernetes API object      | Control process           |
+| Location       | `etcd` (via API Server)    | `kube-controller-manager` |
+| Created by     | user / Helm / GitOps       | part of Kubernetes        |
+| Role           | declares desired state     | reconciles actual state   |
+
+### Jobs and CronJobs
+
+- **Job** — runs a one-time task to completion.
+- **CronJob** — runs Jobs periodically on a `cron` schedule.
+
+### DaemonSet
+
+- **DaemonSet** — ensures that exactly one copy of a Pod runs on every (or selected) Node.
+- Examples: log collector, monitoring agent, CNI plugin.
+
+---
+
+## 4. Services and Networking
+
+### Service Types
+
+| Type                              | Scope           | Usage                                                                 |
+|-----------------------------------|-----------------|-----------------------------------------------------------------------|
+| **ClusterIP**                     | internal cluster | Default; stable virtual IP and DNS for a group of Pods.              |
+| **NodePort**                      | external        | Exposes the service on a static port (30000-32767) of each Node.     |
+| **LoadBalancer**                  | external        | Exposes the service via the cloud provider's load balancer.          |
+| **ExternalName**                  | DNS             | Maps a Service to a DNS name without using a selector.               |
+| **Headless** (`clusterIP: None`)  | internal        | Returns individual Pod IPs; commonly used with StatefulSet.          |
+
+### Service Definition
+
+- API object that provides a **stable access point** to a dynamic set of Pods.
+- Works via a **label selector**; provides stable IP, DNS name, port, and load balancing.
+
+### Endpoints and EndpointSlices
+
+- **Endpoints** — object holding the list of Pod IPs and ports selected by a Service.
+- **EndpointSlices** — newer scalable version of Endpoints; splits endpoints into smaller chunks (default up to 100 addresses per slice).
+
+### Traffic Policies
+
+| Traffic type            | `Cluster`                                                  | `Local`                                                                          |
+|-------------------------|------------------------------------------------------------|----------------------------------------------------------------------------------|
+| **externalTrafficPolicy** | External traffic can reach Pods on any Node.              | Traffic reaches only Pods on the Node that received the request; preserves client IP. |
+| **internalTrafficPolicy** | Internal traffic can reach Pods on any Node.              | Internal traffic reaches only local Pods; reduces cross-Node traffic.            |
+
+### Ingress
+
+- **Ingress** — resource defining HTTP/HTTPS routing rules from outside the cluster to internal Services.
+- Requires an **Ingress Controller** (e.g. NGINX Ingress Controller, Traefik).
+
+### Network Policy
+
+- **NetworkPolicy** — Pod/namespace-level firewall that decides which traffic between Pods/namespaces is allowed.
+- Works only when the CNI plugin supports it.
+
+---
+
+## 5. Storage
+
+- **PersistentVolume (PV)** - Physical or remote storage resource in the cluster.
+- **PersistentVolumeClaim (PVC)** - Storage request by a user/Pod; decouples storage configuration from the Pod.
+- **StorageClass** - Defines storage tiers (e.g. `fast-ssd`, `standard`) and enables dynamic provisioning.
+
+### StatefulSet and Storage
+
+- `volumeClaimTemplates` - creates a separate PVC for each Pod.
+- Volume is permanently bound to a specific replica (`db-0` → `pvc-db-0`).
+
+---
+
+## 6. Configuration and Security
+
+### ConfigMap and Secret
+
+- **ConfigMap** - Non-confidential configuration data (key-value). Can be mounted as env vars or files.
+- **Secret** - Passwords, tokens, keys. Namespace-scoped; base64 encoded but not encrypted by default in `etcd`.
+
+### Selectors
+
+- **Label selector** — selects objects by labels.
+
+  ```yaml
+  # Pod
+  metadata:
+    labels:
+      app: nginx
+      env: prod
+  ---
+  # Service
+  spec:
+    selector:
+      app: nginx
+  ```
+
+- **Field selector** — selects by built-in object fields, e.g. `status.phase=Running`.
+
+  ```bash
+  kubectl get pods --field-selector=status.phase=Running
+  ```
+
+- **Node selector** — assigns a Pod to Nodes with specific labels.
+
+  ```yaml
+  spec:
+    nodeSelector:
+      disktype: ssd
+  ```
+
+---
+
+## 7. Manifests and kubectl
+
+### Common Commands
+
+```bash
+kubectl apply -f resources.yaml              # apply a manifest
+kubectl get pods -o wide                     # detailed Pod information
+kubectl get namespaces                       # list Namespaces
+kubectl get pods --field-selector=status.phase=Running
+kubectl logs <pod>                           # container logs
+kubectl describe <resource> <name>           # details and events
+```
+
+### YAML Manifest
+
+- `---` in a single YAML file separates multiple resources.
+- Each manifest usually contains: `apiVersion`, `kind`, `metadata`, `spec`.
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx
+  labels:
+    app: nginx
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:1.25
+        ports:
+        - containerPort: 80
+```
+
+---
+
+## 8. Additional KCNA Concepts
+
+### GitOps and Application Delivery
+
+- **GitOps** — declarative management of infrastructure/applications from a Git repository.
+- **ArgoCD / FluxCD** — GitOps tools that sync cluster state with a repository.
+- **Helm** — package manager for Kubernetes; uses manifest templates called charts.
+
+### Observability
+
+- **Metrics** — Prometheus, Kubernetes Metrics Server.
+- **Logs** — collected from containers (`kubectl logs`, Fluentd, Fluent Bit).
+- **Traces** — Jaeger, OpenTelemetry.
+
+### Service Mesh
+
+- **Service Mesh** — communication layer between microservices providing TLS, retries, circuit breakers.
+- Examples: Istio, Linkerd.

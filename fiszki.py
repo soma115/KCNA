@@ -139,23 +139,36 @@ def parse_notatki(path):
     """Parsuje notatki.md na listę fiszek (pytanie, odpowiedź)."""
     cards = []
     text = Path(path).read_text(encoding="utf-8")
+    in_code = False
 
-    for line in text.splitlines():
-        line = line.strip()
-        if not line or line.startswith("#"):
+    for raw_line in text.splitlines():
+        stripped = raw_line.strip()
+
+        if stripped.startswith("```"):
+            in_code = not in_code
+            continue
+        if in_code or not stripped or stripped.startswith("#"):
             continue
 
-        # Usuń markdown list prefix i backticks
-        line = re.sub(r"^[-*]\s+", "", line)
-        line = line.strip("`")
-
-        # Szukamy pary "termin - definicja" (zwykłe lub półpauza)
-        if " - " in line:
-            q, a = line.split(" - ", 1)
-            cards.append((q.strip(), a.strip()))
-        elif " – " in line:
-            q, a = line.split(" – ", 1)
-            cards.append((q.strip(), a.strip()))
+        # Główna pozycja listy: - **Termin** — Definicja
+        if raw_line.startswith("- ") or raw_line.startswith("* "):
+            content = re.sub(r"^[-*]\s+", "", raw_line).strip()
+            # Format: **Termin** —/–/-/:/. Definicja
+            match = re.match(r"\*\*(.+?)\*\*\s*([—–\-:.])\s*(.*)", content)
+            if match:
+                term = match.group(1).strip()
+                definition = match.group(3).strip()
+                if term and definition:
+                    cards.append((term, definition))
+                continue
+            # Stary format: Termin - Definicja
+            if " - " in content or " – " in content:
+                for sep in (" - ", " – "):
+                    if sep in content:
+                        q, a = content.split(sep, 1)
+                        if q.strip() and a.strip():
+                            cards.append((q.strip(), a.strip()))
+                        break
 
     return cards
 
