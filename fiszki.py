@@ -238,7 +238,7 @@ def main():
         history = entry.get("history", [])
 
         # Poziomy odległości czasowych w godzinach (od razu, 1h, 2h, 4h, 8h, 16h, 32h, 64h, 128h, 256h, 512h, 1024h, 2048h)
-        INTERVALS = [0, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048]
+        INTERVALS = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048]
 
         while True:
             rating = get_key()

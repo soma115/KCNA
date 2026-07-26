@@ -84,7 +84,7 @@
 | **Manages**             | ReplicaSets           | Pods               | Pods directly                              |
 | **Pod names**           | random (hash)         | random             | stable, ordered (`db-0`, `db-1`)           |
 | **Identity**            | none                  | none               | persistent                                 |
-| **Storage**             | optional, shared      | optional           | `volumeClaimTemplates` — one volume per Pod |
+| **Storage**            | optional, shared      | optional           | `volumeClaimTemplates` — one volume per Pod |
 | **Create / delete**     | parallel              | parallel           | ordered / reverse order                    |
 | **Typical Service**     | `ClusterIP`           | `ClusterIP`        | `Headless`                                 |
 | **Examples**            | nginx, API            | middle layer       | PostgreSQL, Kafka, ZooKeeper               |
