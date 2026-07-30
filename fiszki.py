@@ -81,6 +81,36 @@ def get_due_cards(cards, progress):
     return due
 
 
+def humanize_duration(td):
+    """Zwraca czytelny opis pozostałego czasu w języku polskim."""
+    total_seconds = int(td.total_seconds())
+    if total_seconds <= 0:
+        return "teraz"
+    days = total_seconds // 86400
+    hours = (total_seconds % 86400) // 3600
+    minutes = (total_seconds % 3600) // 60
+    parts = []
+    if days == 1:
+        parts.append("1 dzień")
+    elif days:
+        parts.append(f"{days} dni")
+    if hours == 1:
+        parts.append("1 godzinę")
+    elif hours in (2, 3, 4):
+        parts.append(f"{hours} godziny")
+    elif hours:
+        parts.append(f"{hours} godzin")
+    if minutes == 1:
+        parts.append("1 minutę")
+    elif minutes in (2, 3, 4):
+        parts.append(f"{minutes} minuty")
+    elif minutes:
+        parts.append(f"{minutes} minut")
+    if not parts:
+        return "mniej niż minutę"
+    return " ".join(parts)
+
+
 def show_stats(source_path):
     """Wyświetla statystyki nauki i krzywą zapominania."""
     cards = parse_notatki(source_path)
@@ -116,6 +146,40 @@ def show_stats(source_path):
     print(f"Fiszki w notatkach: {len(cards)}")
     print(f"Fiszki z postępem: {len(progress)}")
     print(f"Fiszki do powtórzenia teraz: {len(due_cards)}")
+
+    now = datetime.now()
+    future_due = []
+    for question, answer in cards:
+        cid = card_id(question, answer)
+        entry = progress.get(cid)
+        if entry:
+            next_due = entry.get("next", "1970-01-01")
+            try:
+                next_dt = datetime.fromisoformat(next_due)
+            except (ValueError, TypeError):
+                next_dt = now
+            if next_dt > now:
+                future_due.append(next_dt)
+
+    due_now = len(due_cards)
+    future_sorted = sorted(future_due)
+
+    if not cards:
+        print("Następna sesja (5 fiszek): brak fiszek")
+    elif due_now >= 5:
+        print("Następna sesja (5 fiszek): teraz")
+    elif due_now + len(future_sorted) < 5:
+        if future_sorted:
+            last_due = future_sorted[-1]
+            until = last_due - now
+            print(f"Następna sesja (max {due_now + len(future_sorted)} fiszek): {last_due.strftime('%Y-%m-%d %H:%M')} (za {humanize_duration(until)})")
+        else:
+            print("Następna sesja (5 fiszek): teraz")
+    else:
+        needed = 5 - due_now
+        target_due = future_sorted[needed - 1]
+        until = target_due - now
+        print(f"Następna sesja (5 fiszek): {target_due.strftime('%Y-%m-%d %H:%M')} (za {humanize_duration(until)})")
     if streak_counts:
         print("\nRozkład poziomów (streak):")
         for s in sorted(streak_counts):
@@ -200,7 +264,7 @@ def main():
     if not due_cards:
         prune_orphaned_progress(progress, cards)
         save_progress(progress_path, progress)
-        print("Brak fiszek do powtórzenia na dziś. Do zobaczenia!")
+        print("Brak fiszek do powtórzenia na teraz. Do zobaczenia!")
         sys.exit(0)
 
     random.shuffle(due_cards)
@@ -238,7 +302,7 @@ def main():
         history = entry.get("history", [])
 
         # Poziomy odległości czasowych w godzinach (od razu, 1h, 2h, 4h, 8h, 16h, 32h, 64h, 128h, 256h, 512h, 1024h, 2048h)
-        INTERVALS = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048]
+        INTERVALS = [0, 0.5, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024]
 
         while True:
             rating = get_key()

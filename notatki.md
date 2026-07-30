@@ -43,7 +43,7 @@
 
 - **Kubelet** - Agent on every Node; talks to the API Server and ensures Pod containers are running and healthy.
 - **Container Runtime** - Runs containers (e.g. `containerd`, `CRI-O`).
-- **Kube Proxy** - Manages network rules (e.g. `iptables`/`ipvs`) and routes traffic to Pods; implements `externalTrafficPolicy`/`internalTrafficPolicy`.
+- **Kube Proxy** - Recepcjonista. Manages network rules (e.g. `iptables`/`ipvs`) and routes traffic to Pods; implements `externalTrafficPolicy`/`internalTrafficPolicy`.
 
 ### Container Runtime Interface (CRI)
 
@@ -114,15 +114,17 @@
 
 ## 4. Services and Networking
 
+- **Service** - persists IP's, DNS, load balancing
+
 ### Service Types
 
-| Type                              | Scope           | Usage                                                                 |
-|-----------------------------------|-----------------|-----------------------------------------------------------------------|
-| **ClusterIP**                     | internal cluster | Default; stable virtual IP and DNS for a group of Pods.              |
-| **NodePort**                      | external        | Exposes the service on a static port (30000-32767) of each Node.     |
-| **LoadBalancer**                  | external        | Exposes the service via the cloud provider's load balancer.          |
-| **ExternalName**                  | DNS             | Maps a Service to a DNS name without using a selector.               |
-| **Headless** (`clusterIP: None`)  | internal        | Returns individual Pod IPs; commonly used with StatefulSet.          |
+| Type                            | Scope           | Usage                                                           |
+|---------------------------------|-----------------|-----------------------------------------------------------------|
+| **ClusterIP**                   | internal cluster| Default; stable virtual IP and DNS for a group of Pods.         |
+| **NodePort**                    | external        | Exposes the service on a static port (30000-32767) of each Node.|
+| **LoadBalancer**                | external        | Exposes the service via the cloud provider's load balancer.     |
+| **ExternalName**                | DNS             | Maps a Service to a DNS name without using a selector.          |
+| **Headless** (`clusterIP: None`)| internal        | Returns individual Pod IPs; commonly used with StatefulSet.     |
 
 ### Service Definition
 
@@ -136,10 +138,10 @@
 
 ### Traffic Policies
 
-| Traffic type            | `Cluster`                                                  | `Local`                                                                          |
-|-------------------------|------------------------------------------------------------|----------------------------------------------------------------------------------|
-| **externalTrafficPolicy** | External traffic can reach Pods on any Node.              | Traffic reaches only Pods on the Node that received the request; preserves client IP. |
-| **internalTrafficPolicy** | Internal traffic can reach Pods on any Node.              | Internal traffic reaches only local Pods; reduces cross-Node traffic.            |
+| Traffic type              | `Cluster`                                   | `Local`                                                                              |
+|---------------------------|---------------------------------------------|--------------------------------------------------------------------------------------|
+| **externalTrafficPolicy** | External traffic can reach Pods on any Node.| Traffic reaches only Pods on the Node that received the request; preserves client IP.|
+| **internalTrafficPolicy** | Internal traffic can reach Pods on any Node.| Internal traffic reaches only local Pods; reduces cross-Node traffic.                |
 
 ### Ingress
 
@@ -148,7 +150,7 @@
 
 ### Network Policy
 
-- **NetworkPolicy** — Pod/namespace-level firewall that decides which traffic between Pods/namespaces is allowed.
+- **NetworkPolicy** — Ochroniarz. Pod/namespace-level firewall that decides which traffic between Pods/namespaces is allowed.
 - Works only when the CNI plugin supports it.
 
 ---
@@ -268,3 +270,5 @@ spec:
 
 - **Service Mesh** — communication layer between microservices providing TLS, retries, circuit breakers.
 - Examples: Istio, Linkerd.
+
+
