@@ -38,6 +38,7 @@
 - **Scheduler** - Assigns new Pods to Nodes based on resources, affinity, taints/tolerations; does not move already running Pods.
 - **Controller Manager** - The "brain" that drives actual cluster state toward desired state; includes Deployment, ReplicaSet, Node controllers, etc.
 - **Cloud Controller Manager** - Integrates the cluster with the cloud provider (AWS, Azure, GCP); handles LoadBalancers, volumes, and routes.
+- **CoreDNS** - Cluster DNS server (`coredns`) running in the `kube-system` namespace; provides service discovery via DNS names for Services and Pods.
 
 ### Worker Nodes
 
@@ -76,29 +77,65 @@
 - Pods are almost always managed indirectly through Controllers (Deployment, StatefulSet, etc.).
 - Command: `kubectl get pod -o wide`.
 
+### Probes
+
+- **Probes** — diagnostic checks performed by the `Kubelet` on a container to determine its health and availability.
+- **Liveness Probe** — checks if the container is still running; if it fails, the container is restarted.
+- **Readiness Probe** — checks if the container is ready to accept traffic; if it fails, the Pod is removed from Service endpoints.
+- **Startup Probe** — checks whether the application has started successfully; disables Liveness and Readiness checks until the application starts, useful for slow-starting containers.
+
 ### Deployment vs ReplicaSet vs StatefulSet
 
-| Aspect                  | Deployment            | ReplicaSet         | StatefulSet                                |
-|-------------------------|-----------------------|--------------------|--------------------------------------------|
-| **Application type**    | stateless             | stateless          | stateful                                   |
-| **Manages**             | ReplicaSets           | Pods               | Pods directly                              |
-| **Pod names**           | random (hash)         | random             | stable, ordered (`db-0`, `db-1`)           |
-| **Identity**            | none                  | none               | persistent                                 |
-| **Storage**            | optional, shared      | optional           | `volumeClaimTemplates` — one volume per Pod |
-| **Create / delete**     | parallel              | parallel           | ordered / reverse order                    |
-| **Typical Service**     | `ClusterIP`           | `ClusterIP`        | `Headless`                                 |
-| **Examples**            | nginx, API            | middle layer       | PostgreSQL, Kafka, ZooKeeper               |
+#### Deployment
+
+- **Deployment: application type** — `stateless` applications that can be scaled horizontally and replaced without keeping identity or persistent storage.
+- **Deployment: manages** — `ReplicaSets`, which in turn create and manage the actual Pods.
+- **Deployment: pod names** — `random hash` suffixes (e.g. `nginx-7d8f9b-xyz12`) that change every time a Pod is recreated.
+- **Deployment: identity** — `none`; individual Pods are interchangeable and can be replaced at any time.
+- **Deployment: storage** — `optional and shared`; when used, it is typically a `ReadWriteMany` volume shared by all replicas.
+- **Deployment: create / delete** — `parallel`; all Pods are created and removed at the same time.
+- **Deployment: typical Service** — `ClusterIP`, which provides internal load balancing and a stable DNS name.
+- **Deployment: examples** — `nginx` web server, REST APIs, and other stateless frontends or backends.
+
+#### ReplicaSet
+
+- **ReplicaSet: application type** — `stateless` Pods that are identical and can run on any Node in the cluster.
+- **ReplicaSet: manages** — `Pods` directly, ensuring the desired number of replicas is running.
+- **ReplicaSet: pod names** — `random`, generated from a hash of the Pod template so they are not predictable.
+- **ReplicaSet: identity** — `none`; Pods are not uniquely addressed and can be recreated freely.
+- **ReplicaSet: storage** — `optional`; when used, it is usually shared storage rather than one volume per Pod.
+- **ReplicaSet: create / delete** — `parallel`; all Pods are created and removed simultaneously.
+- **ReplicaSet: typical Service** — `ClusterIP`, used to expose the replicas internally.
+- **ReplicaSet: examples** — `middle layer` workers or backend services, though in practice usually managed by a Deployment.
+
+#### StatefulSet
+
+- **StatefulSet: application type** — `stateful` applications that require stable network identity and persistent storage.
+- **StatefulSet: manages** — `Pods directly` and keeps a stable, ordered identity for each one.
+- **StatefulSet: pod names** — `stable and ordered` (e.g. `db-0`, `db-1`, `db-2`) so each replica has a predictable name.
+- **StatefulSet: identity** — `persistent`; each Pod keeps its name, network identity, and storage across restarts.
+- **StatefulSet: storage** — `volumeClaimTemplates`; each Pod gets its own dedicated persistent volume.
+- **StatefulSet: create / delete** — `ordered` (0, 1, 2...) when scaling up and `reverse order` when scaling down for safety.
+- **StatefulSet: typical Service** — `Headless` (`clusterIP: None`), which exposes individual Pod DNS records instead of a virtual IP.
+- **StatefulSet: examples** — `PostgreSQL`, `Kafka`, `ZooKeeper`, and other clustered databases.
 
 - **Deployment** — declarative template for a stateless application; manages revisions and maintains the desired number of replicas through ReplicaSets.
 - **Deployment Controller** — component inside `kube-controller-manager` that reconciles the declared Deployment state. May be complemented/replaced by GitOps tools (ArgoCD, FluxCD).
 - Hierarchy: **Deployment → ReplicaSet → Pod** or **Deployment → (GitOps) → ReplicaSet → Pod**.
 
-| What is it?    | Deployment                 | Deployment Controller     |
-|----------------|----------------------------|---------------------------|
-| Kind           | Kubernetes API object      | Control process           |
-| Location       | `etcd` (via API Server)    | `kube-controller-manager` |
-| Created by     | user / Helm / GitOps       | part of Kubernetes        |
-| Role           | declares desired state     | reconciles actual state   |
+#### Deployment API object
+
+- **Deployment: kind** — `Kubernetes API object` (`apps/v1 Deployment`) declared by the user to define the desired application state.
+- **Deployment: location** — `etcd` via the API Server; it is the persistent source of truth for the desired state.
+- **Deployment: created by** — `user`, `Helm`, or `GitOps` tools such as ArgoCD or FluxCD.
+- **Deployment: role** — `declares desired state`, including the container image, number of replicas, and update strategy.
+
+#### Deployment Controller
+
+- **Deployment Controller: kind** — `Control process` running as part of `kube-controller-manager`.
+- **Deployment Controller: location** — `kube-controller-manager` on the Control Plane.
+- **Deployment Controller: created by** — `part of Kubernetes` itself; it is not created by users.
+- **Deployment Controller: role** — `reconciles actual state` with the desired state by creating, updating, and scaling ReplicaSets.
 
 ### Jobs and CronJobs
 
@@ -115,16 +152,15 @@
 ## 4. Services and Networking
 
 - **Service** - persists IP's, DNS, load balancing
+- **Load Balancing** — distributing incoming network traffic across multiple Pods or Nodes to ensure high availability, scalability, and reliability. External (third-party), Ingress, Service, Internal (containers within pod).
 
 ### Service Types
 
-| Type                            | Scope           | Usage                                                           |
-|---------------------------------|-----------------|-----------------------------------------------------------------|
-| **ClusterIP**                   | internal cluster| Default; stable virtual IP and DNS for a group of Pods.         |
-| **NodePort**                    | external        | Exposes the service on a static port (30000-32767) of each Node.|
-| **LoadBalancer**                | external        | Exposes the service via the cloud provider's load balancer.     |
-| **ExternalName**                | DNS             | Maps a Service to a DNS name without using a selector.          |
-| **Headless** (`clusterIP: None`)| internal        | Returns individual Pod IPs; commonly used with StatefulSet.     |
+- **ClusterIP** — `internal cluster` Service; the default type; provides a stable virtual IP and DNS name for a group of Pods, with internal load balancing.
+- **NodePort** — `external` Service; exposes a static port (30000–32767) on every Node, routing traffic to the Service and its Pods.
+- **LoadBalancer** — `external` Service; requests a cloud provider's load balancer and assigns an external IP to the Service.
+- **ExternalName** — `DNS` Service; maps the Service name to an external DNS name (`CNAME`) without using a selector or proxying traffic.
+- **Headless (`clusterIP: None`)** — `internal` Service that returns individual Pod IPs directly; used for direct Pod-to-Pod communication, most commonly with StatefulSet.
 
 ### Service Definition
 
@@ -138,10 +174,15 @@
 
 ### Traffic Policies
 
-| Traffic type              | `Cluster`                                   | `Local`                                                                              |
-|---------------------------|---------------------------------------------|--------------------------------------------------------------------------------------|
-| **externalTrafficPolicy** | External traffic can reach Pods on any Node.| Traffic reaches only Pods on the Node that received the request; preserves client IP.|
-| **internalTrafficPolicy** | Internal traffic can reach Pods on any Node.| Internal traffic reaches only local Pods; reduces cross-Node traffic.                |
+#### External
+
+- **externalTrafficPolicy: `Cluster`** — external traffic can reach Pods on any Node in the cluster; kube-proxy load balances across all Nodes, but the original client IP is usually hidden by `SNAT`.
+- **externalTrafficPolicy: `Local`** — traffic reaches only Pods on the Node that received the request; preserves the original client IP, but may cause uneven distribution if not every Node runs a matching Pod.
+
+#### Internal
+
+- **internalTrafficPolicy: `Cluster`** — internal traffic can reach Pods on any Node in the cluster; this is the default and provides cluster-wide load balancing.
+- **internalTrafficPolicy: `Local`** — internal traffic is routed only to Pods running on the same Node as the client Pod; reduces cross-Node traffic and latency.
 
 ### Ingress
 
@@ -272,3 +313,33 @@ spec:
 - Examples: Istio, Linkerd.
 
 
+
+Kubernetes API Objects
+│
+├── Workloads
+│   ├── Pod
+│   ├── Deployment
+│   ├── ReplicaSet
+│   ├── StatefulSet
+│   ├── DaemonSet
+│   ├── Job
+│   └── CronJob
+│
+├── Networking
+│   ├── Service
+│   ├── Ingress
+│   └── NetworkPolicy
+│
+├── Configuration
+│   ├── ConfigMap
+│   └── Secret
+│
+├── Storage
+│   ├── PersistentVolume
+│   ├── PersistentVolumeClaim
+│   └── StorageClass
+│
+└── Cluster
+    ├── Namespace
+    ├── Node
+    └── ResourceQuota

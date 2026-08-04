@@ -1,4 +1,5 @@
 import hashlib
+import html
 import json
 import os
 import re
@@ -111,9 +112,108 @@ def humanize_duration(td):
     return " ".join(parts)
 
 
+def inline_to_html(text):
+    parts = re.split(r"(`[^`]+`)", text)
+    for i in range(len(parts)):
+        if i % 2 == 1:
+            code = parts[i][1:-1]
+            parts[i] = f"<code>{html.escape(code)}</code>"
+        else:
+            s = html.escape(parts[i])
+            s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
+            parts[i] = s
+    return "".join(parts)
+
+
+def md_to_html(text):
+    def close_list(out, in_list):
+        if not in_list[0]:
+            return
+        if out and out[-1].startswith("<li") and not out[-1].endswith("</li>"):
+            out.append("</li>")
+        out.append("</ul>")
+        in_list[0] = False
+
+    out = []
+    in_list = [False]
+    in_code = False
+
+    for raw in text.splitlines():
+        stripped = raw.strip()
+        if stripped.startswith("```"):
+            close_list(out, in_list)
+            if in_code:
+                out.append("</code></pre>")
+                in_code = False
+            else:
+                out.append("<pre><code>")
+                in_code = True
+            continue
+        if in_code:
+            out.append(html.escape(raw))
+            continue
+        if not stripped:
+            close_list(out, in_list)
+            continue
+        if stripped == "---":
+            close_list(out, in_list)
+            out.append("<hr>")
+            continue
+        heading = re.match(r"^(#{1,6})\s+(.*)", raw)
+        if heading:
+            close_list(out, in_list)
+            level = len(heading.group(1))
+            out.append(f"<h{level}>{inline_to_html(heading.group(2))}</h{level}>")
+            continue
+        item = re.match(r"^\s*[-*]\s+(.*)", raw)
+        if item:
+            if not in_list[0]:
+                out.append("<ul>")
+                in_list[0] = True
+            if out and out[-1].startswith("<li") and not out[-1].endswith("</li>"):
+                out.append("</li>")
+            out.append(f"<li>{inline_to_html(item.group(1))}")
+            continue
+        close_list(out, in_list)
+        out.append(f"<p>{inline_to_html(raw)}</p>")
+
+    close_list(out, in_list)
+    return "\n".join(out)
+
+
+def generate_html(source_path):
+    text = Path(source_path).read_text(encoding="utf-8")
+    body = md_to_html(text)
+    title = html.escape(Path(source_path).stem)
+    html_doc = f"""<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>{title}</title>
+<style>
+body {{ font-family: Arial, sans-serif; max-width: 900px; margin: 2em auto; padding: 1em; color: #222; background: #fff; line-height: 1.6; }}
+h1,h2,h3,h4 {{ color: #2c3e50; }}
+ul {{ margin: 0.5em 0; padding-left: 1.5em; }}
+li {{ margin: 0.25em 0; }}
+code {{ background: #f4f4f4; padding: 0.1em 0.3em; border-radius: 3px; }}
+pre {{ background: #f4f4f4; padding: 1em; border-radius: 5px; overflow-x: auto; }}
+pre code {{ background: transparent; padding: 0; }}
+hr {{ border: none; border-top: 1px solid #ccc; margin: 2em 0; }}
+</style>
+</head>
+<body>
+{body}
+</body>
+</html>"""
+    output_path = Path(source_path).with_suffix(".html")
+    output_path.write_text(html_doc, encoding="utf-8")
+    print(f"Wygenerowano: {output_path}")
+
+
 def show_stats(source_path):
     """Wyświetla statystyki nauki i krzywą zapominania."""
     cards = parse_notatki(source_path)
+    generate_html(source_path)
     progress_path = source_path.parent / f"progress_{source_path.stem}.json"
     if source_path.name == "notatki.md" and not progress_path.exists() and Path("progress.json").exists():
         progress = load_progress(Path("progress.json"))
@@ -249,6 +349,7 @@ def main():
         sys.exit(1)
 
     cards = parse_notatki(source_path)
+    generate_html(source_path)
     if not cards:
         print("Brak fiszek do nauki.")
         sys.exit(0)

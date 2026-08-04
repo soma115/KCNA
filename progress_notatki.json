@@ -107,8 +107,8 @@
     ]
   },
   "7ba330cd124c6d566f49c3be70b1df09": {
-    "next": "2026-07-30 17:09:11.211268",
-    "streak": 2,
+    "next": "2026-08-01 18:30:54.699422",
+    "streak": 3,
     "question": "GitOps",
     "history": [
       {
@@ -170,6 +170,11 @@
         "time": "2026-07-30 16:09:11.211268",
         "rating": "2",
         "streak_before": 1
+      },
+      {
+        "time": "2026-08-01 16:30:54.699422",
+        "rating": "2",
+        "streak_before": 2
       }
     ]
   },
@@ -226,8 +231,8 @@
     ]
   },
   "a2450598cb1bd199e5115dcbe0522c99": {
-    "next": "2026-07-30 23:07:18.360736",
-    "streak": 5,
+    "next": "2026-08-02 08:30:03.418987",
+    "streak": 6,
     "question": "PersistentVolume (PV)",
     "history": [
       {
@@ -264,6 +269,11 @@
         "time": "2026-07-29 15:07:18.360736",
         "rating": "2",
         "streak_before": 4
+      },
+      {
+        "time": "2026-08-01 16:30:03.418987",
+        "rating": "2",
+        "streak_before": 5
       }
     ]
   },
@@ -402,8 +412,8 @@
     ]
   },
   "11cbb5f5c1612034b5c7f1f65e4fd32c": {
-    "next": "2026-07-30 16:59:56.318377",
-    "streak": 1,
+    "next": "2026-08-01 15:39:19.688276",
+    "streak": 0,
     "question": "Deployment Controller",
     "history": [
       {
@@ -480,12 +490,17 @@
         "time": "2026-07-30 15:59:56.318377",
         "rating": "2",
         "streak_before": 0
+      },
+      {
+        "time": "2026-08-01 15:39:19.688276",
+        "rating": "1",
+        "streak_before": 1
       }
     ]
   },
   "5149758a24f87b6f680fbfdc0e951561": {
-    "next": "2026-07-31 04:06:56.641558",
-    "streak": 5,
+    "next": "2026-08-02 08:37:39.423070",
+    "streak": 6,
     "question": "Logs",
     "history": [
       {
@@ -527,12 +542,17 @@
         "time": "2026-07-29 20:06:56.641558",
         "rating": "2",
         "streak_before": 4
+      },
+      {
+        "time": "2026-08-01 16:37:39.423070",
+        "rating": "2",
+        "streak_before": 5
       }
     ]
   },
   "5773e097049c950ec58b0ea9105c0393": {
-    "next": "2026-07-31 15:10:32.171861",
-    "streak": 6,
+    "next": "2026-08-03 00:38:09.017171",
+    "streak": 7,
     "question": "Kubernetes and Cloud Native Associate",
     "history": [
       {
@@ -564,12 +584,17 @@
         "time": "2026-07-28 23:10:32.171861",
         "rating": "2",
         "streak_before": 5
+      },
+      {
+        "time": "2026-08-01 16:38:09.017171",
+        "rating": "2",
+        "streak_before": 6
       }
     ]
   },
   "c04a6edb23b6a2d2d2fbfc2b53a70862": {
-    "next": "2026-07-30 16:42:54.230619",
-    "streak": 1,
+    "next": "2026-08-01 17:28:50.012565",
+    "streak": 2,
     "question": "`volumeClaimTemplates`",
     "history": [
       {
@@ -651,12 +676,17 @@
         "time": "2026-07-30 16:12:54.230619",
         "rating": "2",
         "streak_before": 0
+      },
+      {
+        "time": "2026-08-01 16:28:50.012565",
+        "rating": "2",
+        "streak_before": 1
       }
     ]
   },
   "18e481302031f7ebbcfe1593cabda274": {
-    "next": "2026-07-30 20:02:56.562941",
-    "streak": 4,
+    "next": "2026-08-02 00:14:01.682813",
+    "streak": 5,
     "question": "DaemonSet",
     "history": [
       {
@@ -738,12 +768,17 @@
         "time": "2026-07-30 16:02:56.562941",
         "rating": "2",
         "streak_before": 3
+      },
+      {
+        "time": "2026-08-01 16:14:01.682813",
+        "rating": "2",
+        "streak_before": 4
       }
     ]
   },
   "782ca3486bb11c8d1f75bbb9e1b8df91": {
-    "next": "2026-07-31 07:59:07.780849",
-    "streak": 5,
+    "next": "2026-08-02 08:30:10.263956",
+    "streak": 6,
     "question": "Out-of-Tree",
     "history": [
       {
@@ -800,12 +835,17 @@
         "time": "2026-07-30 15:59:07.780849",
         "rating": "2",
         "streak_before": 4
+      },
+      {
+        "time": "2026-08-01 16:30:10.263956",
+        "rating": "2",
+        "streak_before": 5
       }
     ]
   },
   "56e1d61f80e0a58b4b1dcfbe940bebf1": {
-    "next": "2026-07-31 04:08:11.324722",
-    "streak": 5,
+    "next": "2026-08-02 08:28:54.061856",
+    "streak": 6,
     "question": "EndpointSlices",
     "history": [
       {
@@ -847,12 +887,17 @@
         "time": "2026-07-29 20:08:11.324722",
         "rating": "2",
         "streak_before": 4
+      },
+      {
+        "time": "2026-08-01 16:28:54.061856",
+        "rating": "2",
+        "streak_before": 5
       }
     ]
   },
   "2289be0647e09b80cfb83179128a1e6e": {
-    "next": "2026-07-31 15:10:01.205021",
-    "streak": 6,
+    "next": "2026-08-03 00:28:29.368293",
+    "streak": 7,
     "question": "Label selector",
     "history": [
       {
@@ -884,12 +929,17 @@
         "time": "2026-07-28 23:10:01.205021",
         "rating": "2",
         "streak_before": 5
+      },
+      {
+        "time": "2026-08-01 16:28:29.368293",
+        "rating": "2",
+        "streak_before": 6
       }
     ]
   },
   "53a8845ffc2d88ca13579eed7c478ff8": {
-    "next": "2026-07-31 15:01:59.640573",
-    "streak": 6,
+    "next": "2026-08-03 00:13:53.755846",
+    "streak": 7,
     "question": "Pod",
     "history": [
       {
@@ -921,6 +971,11 @@
         "time": "2026-07-28 23:01:59.640573",
         "rating": "2",
         "streak_before": 5
+      },
+      {
+        "time": "2026-08-01 16:13:53.755846",
+        "rating": "2",
+        "streak_before": 6
       }
     ]
   },
@@ -1153,7 +1208,7 @@
     ]
   },
   "139c6dda7d146bc928938e680fff3f33": {
-    "next": "2026-07-30 16:13:42.483935",
+    "next": "2026-07-30 16:34:42.168648",
     "streak": 0,
     "question": "Controller Manager",
     "history": [
@@ -1234,6 +1289,11 @@
       },
       {
         "time": "2026-07-30 16:13:42.483935",
+        "rating": "1",
+        "streak_before": 0
+      },
+      {
+        "time": "2026-07-30 16:34:42.168648",
         "rating": "1",
         "streak_before": 0
       }
@@ -1344,8 +1404,8 @@
     ]
   },
   "a3a2aa05bdd9d43c480e621f809484a5": {
-    "next": "2026-07-30 20:10:18.321438",
-    "streak": 4,
+    "next": "2026-08-02 00:14:10.215672",
+    "streak": 5,
     "question": "Labels",
     "history": [
       {
@@ -1397,6 +1457,11 @@
         "time": "2026-07-30 16:10:18.321438",
         "rating": "2",
         "streak_before": 3
+      },
+      {
+        "time": "2026-08-01 16:14:10.215672",
+        "rating": "2",
+        "streak_before": 4
       }
     ]
   },
@@ -1463,8 +1528,8 @@
     ]
   },
   "c7d393892880cc3374c5474526351c66": {
-    "next": "2026-07-31 04:08:43.841528",
-    "streak": 5,
+    "next": "2026-08-02 08:27:42.686550",
+    "streak": 6,
     "question": "Secret",
     "history": [
       {
@@ -1501,6 +1566,11 @@
         "time": "2026-07-29 20:08:43.841528",
         "rating": "2",
         "streak_before": 4
+      },
+      {
+        "time": "2026-08-01 16:27:42.686550",
+        "rating": "2",
+        "streak_before": 5
       }
     ]
   },
@@ -1557,8 +1627,8 @@
     ]
   },
   "ca6e5d2e28d9e78e3605f709c2f47553": {
-    "next": "2026-07-30 16:40:27.297031",
-    "streak": 1,
+    "next": "2026-08-01 17:29:57.980188",
+    "streak": 2,
     "question": "Ingress",
     "history": [
       {
@@ -1625,6 +1695,11 @@
         "time": "2026-07-30 16:10:27.297031",
         "rating": "2",
         "streak_before": 0
+      },
+      {
+        "time": "2026-08-01 16:29:57.980188",
+        "rating": "2",
+        "streak_before": 1
       }
     ]
   },
@@ -1775,8 +1850,8 @@
     ]
   },
   "2c58b70fff9c0ef469965f1666e41678": {
-    "next": "2026-07-31 23:59:21.606306",
-    "streak": 6,
+    "next": "2026-08-03 00:30:38.567390",
+    "streak": 7,
     "question": "CronJob",
     "history": [
       {
@@ -1808,6 +1883,11 @@
         "time": "2026-07-30 15:59:21.606306",
         "rating": "2",
         "streak_before": 5
+      },
+      {
+        "time": "2026-08-01 16:30:38.567390",
+        "rating": "2",
+        "streak_before": 6
       }
     ]
   },
@@ -2114,8 +2194,8 @@
     ]
   },
   "4f5d0eca7117a24d9ff273595dc80689": {
-    "next": "2026-07-31 15:10:42.657575",
-    "streak": 6,
+    "next": "2026-08-03 00:30:33.178300",
+    "streak": 7,
     "question": "Monolithic",
     "history": [
       {
@@ -2147,6 +2227,11 @@
         "time": "2026-07-28 23:10:42.657575",
         "rating": "2",
         "streak_before": 5
+      },
+      {
+        "time": "2026-08-01 16:30:33.178300",
+        "rating": "2",
+        "streak_before": 6
       }
     ]
   },
@@ -2188,8 +2273,8 @@
     ]
   },
   "6e962190f1708ce95efe4bb0661d7354": {
-    "next": "2026-07-30 23:05:55.797537",
-    "streak": 5,
+    "next": "2026-08-02 08:28:35.674368",
+    "streak": 6,
     "question": "Endpoints",
     "history": [
       {
@@ -2236,6 +2321,11 @@
         "time": "2026-07-29 15:05:55.797537",
         "rating": "2",
         "streak_before": 4
+      },
+      {
+        "time": "2026-08-01 16:28:35.674368",
+        "rating": "2",
+        "streak_before": 5
       }
     ]
   },
@@ -2364,8 +2454,8 @@
     ]
   },
   "590331b2d266012627a51b146999cc4a": {
-    "next": "2026-07-30 16:39:57.124644",
-    "streak": 1,
+    "next": "2026-08-01 16:37:34.115050",
+    "streak": 0,
     "question": "Service Mesh",
     "history": [
       {
@@ -2432,6 +2522,11 @@
         "time": "2026-07-30 16:09:57.124644",
         "rating": "2",
         "streak_before": 0
+      },
+      {
+        "time": "2026-08-01 16:37:34.115050",
+        "rating": "1",
+        "streak_before": 1
       }
     ]
   },
@@ -2631,6 +2726,203 @@
       {
         "time": "2026-07-30 16:08:41.361335",
         "rating": "2",
+        "streak_before": 0
+      }
+    ]
+  },
+  "9b244bdc429d15d64e7c6d87e2792bf5": {
+    "next": "2026-07-30 16:34:46.674472",
+    "streak": 0,
+    "question": "externalTrafficPolicy: `Local`",
+    "history": [
+      {
+        "time": "2026-07-30 16:34:46.674472",
+        "rating": "1",
+        "streak_before": 0
+      }
+    ]
+  },
+  "f66f1908d2a117a165d871ddcfdbdf0f": {
+    "next": "2026-07-30 16:35:10.716348",
+    "streak": 0,
+    "question": "ReplicaSet: manages",
+    "history": [
+      {
+        "time": "2026-07-30 16:35:10.716348",
+        "rating": "1",
+        "streak_before": 0
+      }
+    ]
+  },
+  "e0a6415c08f4a61c5778ae232ef4d44f": {
+    "next": "2026-07-30 16:35:22.696008",
+    "streak": 0,
+    "question": "ExternalName",
+    "history": [
+      {
+        "time": "2026-07-30 16:35:22.696008",
+        "rating": "1",
+        "streak_before": 0
+      }
+    ]
+  },
+  "e3b305cdb654044cc439e2ba7c7c0603": {
+    "next": "2026-08-01 16:30:25.104680",
+    "streak": 0,
+    "question": "StatefulSet: manages",
+    "history": [
+      {
+        "time": "2026-07-30 16:35:35.723749",
+        "rating": "1",
+        "streak_before": 0
+      },
+      {
+        "time": "2026-08-01 16:30:25.104680",
+        "rating": "1",
+        "streak_before": 0
+      }
+    ]
+  },
+  "57513e9dfccec6883c647de3c8993726": {
+    "next": "2026-07-30 16:35:43.344646",
+    "streak": 0,
+    "question": "StatefulSet: pod names",
+    "history": [
+      {
+        "time": "2026-07-30 16:35:43.344646",
+        "rating": "1",
+        "streak_before": 0
+      }
+    ]
+  },
+  "88756fb6cb1b1696c3c0926e92eee5d8": {
+    "next": "2026-08-01 16:44:15.162846",
+    "streak": 1,
+    "question": "Deployment: create / delete",
+    "history": [
+      {
+        "time": "2026-08-01 16:14:15.162846",
+        "rating": "2",
+        "streak_before": 0
+      }
+    ]
+  },
+  "d0872bcc4ff03c69891ef9b952bdf8a7": {
+    "next": "2026-08-01 16:57:51.125445",
+    "streak": 1,
+    "question": "Deployment Controller: created by",
+    "history": [
+      {
+        "time": "2026-08-01 16:27:51.125445",
+        "rating": "2",
+        "streak_before": 0
+      }
+    ]
+  },
+  "719e0800f61af4452bf73459fa5d383b": {
+    "next": "2026-08-01 16:58:05.636496",
+    "streak": 1,
+    "question": "ClusterIP",
+    "history": [
+      {
+        "time": "2026-08-01 16:28:05.636496",
+        "rating": "2",
+        "streak_before": 0
+      }
+    ]
+  },
+  "925193adf34d5737d2f7d9f06e39fafe": {
+    "next": "2026-08-01 16:58:23.914702",
+    "streak": 1,
+    "question": "ReplicaSet: application type",
+    "history": [
+      {
+        "time": "2026-08-01 16:28:23.914702",
+        "rating": "2",
+        "streak_before": 0
+      }
+    ]
+  },
+  "2d73ae7c1c6ac8a01252afbe31ee70db": {
+    "next": "2026-08-01 16:58:58.947494",
+    "streak": 1,
+    "question": "StatefulSet: identity",
+    "history": [
+      {
+        "time": "2026-08-01 16:28:58.947494",
+        "rating": "2",
+        "streak_before": 0
+      }
+    ]
+  },
+  "d0b0af7b26ac01b4a2c8c11ae47d568d": {
+    "next": "2026-08-01 16:29:31.772551",
+    "streak": 0,
+    "question": "Deployment: application type",
+    "history": [
+      {
+        "time": "2026-08-01 16:29:31.772551",
+        "rating": "1",
+        "streak_before": 0
+      }
+    ]
+  },
+  "38178be14a3ae73a4524ca49ea879be7": {
+    "next": "2026-08-01 16:30:17.830992",
+    "streak": 0,
+    "question": "Deployment: manages",
+    "history": [
+      {
+        "time": "2026-08-01 16:30:17.830992",
+        "rating": "1",
+        "streak_before": 0
+      }
+    ]
+  },
+  "15fd04218e01f5d114b95263a1e5e2c5": {
+    "next": "2026-08-01 16:37:30.038015",
+    "streak": 0,
+    "question": "Headless (`clusterIP: None`)",
+    "history": [
+      {
+        "time": "2026-08-01 16:37:30.038015",
+        "rating": "1",
+        "streak_before": 0
+      }
+    ]
+  },
+  "8494e2d04048b1b12c36f8222cd829ee": {
+    "next": "2026-08-01 16:37:49.561203",
+    "streak": 0,
+    "question": "ReplicaSet: examples",
+    "history": [
+      {
+        "time": "2026-08-01 16:37:49.561203",
+        "rating": "1",
+        "streak_before": 0
+      }
+    ]
+  },
+  "b011b06b0d702bea3f78a32737db1672": {
+    "next": "2026-08-01 16:38:01.025061",
+    "streak": 0,
+    "question": "Deployment Controller: location",
+    "history": [
+      {
+        "time": "2026-08-01 16:38:01.025061",
+        "rating": "1",
+        "streak_before": 0
+      }
+    ]
+  },
+  "736e0f4ce49b8217e13d80591b791f55": {
+    "next": "2026-08-01 16:38:17.895118",
+    "streak": 0,
+    "question": "Deployment: location",
+    "history": [
+      {
+        "time": "2026-08-01 16:38:17.895118",
+        "rating": "1",
         "streak_before": 0
       }
     ]

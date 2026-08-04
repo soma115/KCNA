@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>notatki</title>
+<style>
+body { font-family: Arial, sans-serif; max-width: 900px; margin: 2em auto; padding: 1em; color: #222; background: #fff; line-height: 1.6; }
+h1,h2,h3,h4 { color: #2c3e50; }
+ul { margin: 0.5em 0; padding-left: 1.5em; }
+li { margin: 0.25em 0; }
+code { background: #f4f4f4; padding: 0.1em 0.3em; border-radius: 3px; }
+pre { background: #f4f4f4; padding: 1em; border-radius: 5px; overflow-x: auto; }
+pre code { background: transparent; padding: 0; }
+hr { border: none; border-top: 1px solid #ccc; margin: 2em 0; }
+</style>
+</head>
+<body>
+<h1>KCNA — Kubernetes and Cloud Native Associate</h1>
+<h2>1. Cloud Native Fundamentals</h2>
+<ul>
+<li><strong>Cloud Native Computing Foundation</strong> — CNCF. Organization that hosts cloud native projects, including Kubernetes.
+</li>
+<li><strong>Kubernetes and Cloud Native Associate</strong> — KCNA. Entry-level CNCF certification covering Kubernetes and cloud native architecture.
+</li>
+</ul>
+<h3>Application Architecture</h3>
+<ul>
+<li><strong>Monolithic</strong> -  A single large application containing all services; harder to scale and replace.
+</li>
+<li><strong>Microservices</strong> - Small, independent, stateless services that can be deployed and scaled separately.
+</li>
+</ul>
+<h3>Containers</h3>
+<ul>
+<li><strong>Docker</strong> — platform for building, distributing, and running containers; enables better server resource utilization.
+</li>
+<li><strong>Kubernetes</strong> — platform for automated deployment, scaling, and management of containerized applications.
+</li>
+</ul>
+<h3>Plugin Model</h3>
+<ul>
+<li><strong>In-Tree</strong> - Functionality built directly into the Kubernetes source code.
+</li>
+<li><strong>Out-of-Tree</strong> - Functionality implemented by external plugins (e.g. CSI, CNI, cloud provider controllers).
+</li>
+</ul>
+<h3>Kubernetes Distributions and Providers</h3>
+<ul>
+<li><strong>Local / lightweight distributions:</strong> <code>minikube</code>, <code>kind</code>, <code>k3s</code>, <code>k3d</code>, <code>microk8s</code>.
+</li>
+<li><strong>Managed Kubernetes:</strong> GKE (Google), EKS (AWS), AKS (Azure), OKE (Oracle), IKS (IBM), DOKS (DigitalOcean), CIVO.
+</li>
+<li><strong>Multi-cluster management platforms:</strong> Red Hat OpenShift, Rancher, VMware Tanzu, Platform9, Azure Arc, Google Anthos, Rafay, Weave Kubernetes Platform.
+</li>
+<li><strong>CNCF Certified Kubernetes Distribution</strong> — a Kubernetes distribution that passed CNCF conformance tests and is compliant with upstream Kubernetes.
+</li>
+</ul>
+<hr>
+<h2>2. Kubernetes Architecture</h2>
+<h3>Control Plane</h3>
+<ul>
+<li>**API Server (<code>kube-apiserver</code>)** - Central endpoint for <code>kubectl</code>, UIs, and HTTP/REST requests; the only component that talks directly to <code>etcd</code>.
+</li>
+<li><strong>etcd</strong> - Distributed key-value store for the entire cluster state.
+</li>
+<li><strong>Scheduler</strong> - Assigns new Pods to Nodes based on resources, affinity, taints/tolerations; does not move already running Pods.
+</li>
+<li><strong>Controller Manager</strong> - The &quot;brain&quot; that drives actual cluster state toward desired state; includes Deployment, ReplicaSet, Node controllers, etc.
+</li>
+<li><strong>Cloud Controller Manager</strong> - Integrates the cluster with the cloud provider (AWS, Azure, GCP); handles LoadBalancers, volumes, and routes.
+</li>
+</ul>
+<h3>Worker Nodes</h3>
+<ul>
+<li><strong>Kubelet</strong> - Agent on every Node; talks to the API Server and ensures Pod containers are running and healthy.
+</li>
+<li><strong>Container Runtime</strong> - Runs containers (e.g. <code>containerd</code>, <code>CRI-O</code>).
+</li>
+<li><strong>Kube Proxy</strong> - Recepcjonista. Manages network rules (e.g. <code>iptables</code>/<code>ipvs</code>) and routes traffic to Pods; implements <code>externalTrafficPolicy</code>/<code>internalTrafficPolicy</code>.
+</li>
+</ul>
+<h3>Container Runtime Interface (CRI)</h3>
+<ul>
+<li><strong>CRI</strong> - standard API interface that lets <strong>Kubelet</strong> talk to any container runtime (<code>containerd</code>, <code>CRI-O</code>) in a uniform way.
+</li>
+<li>CRI Path - <strong>API Server → Kubelet → CRI → Container Runtime → Containers</strong>.
+</li>
+<li>CRI assures that - assures that Kubernetes remains independent of the specific runtime.
+</li>
+</ul>
+<h3>Namespace</h3>
+<ul>
+<li>Resource isolation scope in a cluster.
+</li>
+<li>Command: <code>kubectl get namespaces</code>.
+</li>
+<li>Object scopes: <code>cluster-wide</code>, <code>multi-namespace</code>, <code>single-namespace</code>.
+</li>
+</ul>
+<h3>Metadata</h3>
+<ul>
+<li><strong>Labels</strong> — identifying metadata used by selectors.
+</li>
+<li><strong>Annotations</strong> — non-identifying, arbitrary metadata (e.g. for external tools).
+</li>
+</ul>
+<hr>
+<h2>3. Workloads</h2>
+<h3>Pod</h3>
+<ul>
+<li><strong>Pod</strong> — the smallest deployable unit in Kubernetes; contains one or more containers.
+</li>
+<li>Containers inside a Pod:
+</li>
+<li>share <code>localhost</code> and can communicate via ports,
+</li>
+<li>share Volumes,
+</li>
+<li>share the network namespace (same IP).
+</li>
+<li>Pods are almost always managed indirectly through Controllers (Deployment, StatefulSet, etc.).
+</li>
+<li>Command: <code>kubectl get pod -o wide</code>.
+</li>
+</ul>
+<h3>Deployment vs ReplicaSet vs StatefulSet</h3>
+<h4>Deployment</h4>
+<ul>
+<li><strong>Deployment: application type</strong> — <code>stateless</code> applications that can be scaled horizontally and replaced without keeping identity or persistent storage.
+</li>
+<li><strong>Deployment: manages</strong> — <code>ReplicaSets</code>, which in turn create and manage the actual Pods.
+</li>
+<li><strong>Deployment: pod names</strong> — <code>random hash</code> suffixes (e.g. <code>nginx-7d8f9b-xyz12</code>) that change every time a Pod is recreated.
+</li>
+<li><strong>Deployment: identity</strong> — <code>none</code>; individual Pods are interchangeable and can be replaced at any time.
+</li>
+<li><strong>Deployment: storage</strong> — <code>optional and shared</code>; when used, it is typically a <code>ReadWriteMany</code> volume shared by all replicas.
+</li>
+<li><strong>Deployment: create / delete</strong> — <code>parallel</code>; all Pods are created and removed at the same time.
+</li>
+<li><strong>Deployment: typical Service</strong> — <code>ClusterIP</code>, which provides internal load balancing and a stable DNS name.
+</li>
+<li><strong>Deployment: examples</strong> — <code>nginx</code> web server, REST APIs, and other stateless frontends or backends.
+</li>
+</ul>
+<h4>ReplicaSet</h4>
+<ul>
+<li><strong>ReplicaSet: application type</strong> — <code>stateless</code> Pods that are identical and can run on any Node in the cluster.
+</li>
+<li><strong>ReplicaSet: manages</strong> — <code>Pods</code> directly, ensuring the desired number of replicas is running.
+</li>
+<li><strong>ReplicaSet: pod names</strong> — <code>random</code>, generated from a hash of the Pod template so they are not predictable.
+</li>
+<li><strong>ReplicaSet: identity</strong> — <code>none</code>; Pods are not uniquely addressed and can be recreated freely.
+</li>
+<li><strong>ReplicaSet: storage</strong> — <code>optional</code>; when used, it is usually shared storage rather than one volume per Pod.
+</li>
+<li><strong>ReplicaSet: create / delete</strong> — <code>parallel</code>; all Pods are created and removed simultaneously.
+</li>
+<li><strong>ReplicaSet: typical Service</strong> — <code>ClusterIP</code>, used to expose the replicas internally.
+</li>
+<li><strong>ReplicaSet: examples</strong> — <code>middle layer</code> workers or backend services, though in practice usually managed by a Deployment.
+</li>
+</ul>
+<h4>StatefulSet</h4>
+<ul>
+<li><strong>StatefulSet: application type</strong> — <code>stateful</code> applications that require stable network identity and persistent storage.
+</li>
+<li><strong>StatefulSet: manages</strong> — <code>Pods directly</code> and keeps a stable, ordered identity for each one.
+</li>
+<li><strong>StatefulSet: pod names</strong> — <code>stable and ordered</code> (e.g. <code>db-0</code>, <code>db-1</code>, <code>db-2</code>) so each replica has a predictable name.
+</li>
+<li><strong>StatefulSet: identity</strong> — <code>persistent</code>; each Pod keeps its name, network identity, and storage across restarts.
+</li>
+<li><strong>StatefulSet: storage</strong> — <code>volumeClaimTemplates</code>; each Pod gets its own dedicated persistent volume.
+</li>
+<li><strong>StatefulSet: create / delete</strong> — <code>ordered</code> (0, 1, 2...) when scaling up and <code>reverse order</code> when scaling down for safety.
+</li>
+<li><strong>StatefulSet: typical Service</strong> — <code>Headless</code> (<code>clusterIP: None</code>), which exposes individual Pod DNS records instead of a virtual IP.
+</li>
+<li><strong>StatefulSet: examples</strong> — <code>PostgreSQL</code>, <code>Kafka</code>, <code>ZooKeeper</code>, and other clustered databases.
+</li>
+</ul>
+<ul>
+<li><strong>Deployment</strong> — declarative template for a stateless application; manages revisions and maintains the desired number of replicas through ReplicaSets.
+</li>
+<li><strong>Deployment Controller</strong> — component inside <code>kube-controller-manager</code> that reconciles the declared Deployment state. May be complemented/replaced by GitOps tools (ArgoCD, FluxCD).
+</li>
+<li>Hierarchy: <strong>Deployment → ReplicaSet → Pod</strong> or <strong>Deployment → (GitOps) → ReplicaSet → Pod</strong>.
+</li>
+</ul>
+<h4>Deployment API object</h4>
+<ul>
+<li><strong>Deployment: kind</strong> — <code>Kubernetes API object</code> (<code>apps/v1 Deployment</code>) declared by the user to define the desired application state.
+</li>
+<li><strong>Deployment: location</strong> — <code>etcd</code> via the API Server; it is the persistent source of truth for the desired state.
+</li>
+<li><strong>Deployment: created by</strong> — <code>user</code>, <code>Helm</code>, or <code>GitOps</code> tools such as ArgoCD or FluxCD.
+</li>
+<li><strong>Deployment: role</strong> — <code>declares desired state</code>, including the container image, number of replicas, and update strategy.
+</li>
+</ul>
+<h4>Deployment Controller</h4>
+<ul>
+<li><strong>Deployment Controller: kind</strong> — <code>Control process</code> running as part of <code>kube-controller-manager</code>.
+</li>
+<li><strong>Deployment Controller: location</strong> — <code>kube-controller-manager</code> on the Control Plane.
+</li>
+<li><strong>Deployment Controller: created by</strong> — <code>part of Kubernetes</code> itself; it is not created by users.
+</li>
+<li><strong>Deployment Controller: role</strong> — <code>reconciles actual state</code> with the desired state by creating, updating, and scaling ReplicaSets.
+</li>
+</ul>
+<h3>Jobs and CronJobs</h3>
+<ul>
+<li><strong>Job</strong> — runs a one-time task to completion.
+</li>
+<li><strong>CronJob</strong> — runs Jobs periodically on a <code>cron</code> schedule.
+</li>
+</ul>
+<h3>DaemonSet</h3>
+<ul>
+<li><strong>DaemonSet</strong> — ensures that exactly one copy of a Pod runs on every (or selected) Node.
+</li>
+<li>Examples: log collector, monitoring agent, CNI plugin.
+</li>
+</ul>
+<hr>
+<h2>4. Services and Networking</h2>
+<ul>
+<li><strong>Service</strong> - persists IP&#x27;s, DNS, load balancing
+</li>
+</ul>
+<h3>Service Types</h3>
+<ul>
+<li><strong>ClusterIP</strong> — <code>internal cluster</code> Service; the default type; provides a stable virtual IP and DNS name for a group of Pods, with internal load balancing.
+</li>
+<li><strong>NodePort</strong> — <code>external</code> Service; exposes a static port (30000–32767) on every Node, routing traffic to the Service and its Pods.
+</li>
+<li><strong>LoadBalancer</strong> — <code>external</code> Service; requests a cloud provider&#x27;s load balancer and assigns an external IP to the Service.
+</li>
+<li><strong>ExternalName</strong> — <code>DNS</code> Service; maps the Service name to an external DNS name (<code>CNAME</code>) without using a selector or proxying traffic.
+</li>
+<li>**Headless (<code>clusterIP: None</code>)** — <code>internal</code> Service that returns individual Pod IPs directly; used for direct Pod-to-Pod communication, most commonly with StatefulSet.
+</li>
+</ul>
+<h3>Service Definition</h3>
+<ul>
+<li>API object that provides a <strong>stable access point</strong> to a dynamic set of Pods.
+</li>
+<li>Works via a <strong>label selector</strong>; provides stable IP, DNS name, port, and load balancing.
+</li>
+</ul>
+<h3>Endpoints and EndpointSlices</h3>
+<ul>
+<li><strong>Endpoints</strong> — object holding the list of Pod IPs and ports selected by a Service.
+</li>
+<li><strong>EndpointSlices</strong> — newer scalable version of Endpoints; splits endpoints into smaller chunks (default up to 100 addresses per slice).
+</li>
+</ul>
+<h3>Traffic Policies</h3>
+<h4>External</h4>
+<ul>
+<li>**externalTrafficPolicy: <code>Cluster</code>** — external traffic can reach Pods on any Node in the cluster; kube-proxy load balances across all Nodes, but the original client IP is usually hidden by <code>SNAT</code>.
+</li>
+<li>**externalTrafficPolicy: <code>Local</code>** — traffic reaches only Pods on the Node that received the request; preserves the original client IP, but may cause uneven distribution if not every Node runs a matching Pod.
+</li>
+</ul>
+<h4>Internal</h4>
+<ul>
+<li>**internalTrafficPolicy: <code>Cluster</code>** — internal traffic can reach Pods on any Node in the cluster; this is the default and provides cluster-wide load balancing.
+</li>
+<li>**internalTrafficPolicy: <code>Local</code>** — internal traffic is routed only to Pods running on the same Node as the client Pod; reduces cross-Node traffic and latency.
+</li>
+</ul>
+<h3>Ingress</h3>
+<ul>
+<li><strong>Ingress</strong> — resource defining HTTP/HTTPS routing rules from outside the cluster to internal Services.
+</li>
+<li>Requires an <strong>Ingress Controller</strong> (e.g. NGINX Ingress Controller, Traefik).
+</li>
+</ul>
+<h3>Network Policy</h3>
+<ul>
+<li><strong>NetworkPolicy</strong> — Ochroniarz. Pod/namespace-level firewall that decides which traffic between Pods/namespaces is allowed.
+</li>
+<li>Works only when the CNI plugin supports it.
+</li>
+</ul>
+<hr>
+<h2>5. Storage</h2>
+<ul>
+<li><strong>PersistentVolume (PV)</strong> - Physical or remote storage resource in the cluster.
+</li>
+<li><strong>PersistentVolumeClaim (PVC)</strong> - Storage request by a user/Pod; decouples storage configuration from the Pod.
+</li>
+<li><strong>StorageClass</strong> - Defines storage tiers (e.g. <code>fast-ssd</code>, <code>standard</code>) and enables dynamic provisioning.
+</li>
+</ul>
+<h3>StatefulSet and Storage</h3>
+<ul>
+<li><code>volumeClaimTemplates</code> - creates a separate PVC for each Pod.
+</li>
+<li>Volume is permanently bound to a specific replica (<code>db-0</code> → <code>pvc-db-0</code>).
+</li>
+</ul>
+<hr>
+<h2>6. Configuration and Security</h2>
+<h3>ConfigMap and Secret</h3>
+<ul>
+<li><strong>ConfigMap</strong> - Non-confidential configuration data (key-value). Can be mounted as env vars or files.
+</li>
+<li><strong>Secret</strong> - Passwords, tokens, keys. Namespace-scoped; base64 encoded but not encrypted by default in <code>etcd</code>.
+</li>
+</ul>
+<h3>Selectors</h3>
+<ul>
+<li><strong>Label selector</strong> — selects objects by labels.
+</li>
+</ul>
+<pre><code>
+  # Pod
+  metadata:
+    labels:
+      app: nginx
+      env: prod
+  ---
+  # Service
+  spec:
+    selector:
+      app: nginx
+</code></pre>
+<ul>
+<li><strong>Field selector</strong> — selects by built-in object fields, e.g. <code>status.phase=Running</code>.
+</li>
+</ul>
+<pre><code>
+  kubectl get pods --field-selector=status.phase=Running
+</code></pre>
+<ul>
+<li><strong>Node selector</strong> — assigns a Pod to Nodes with specific labels.
+</li>
+</ul>
+<pre><code>
+  spec:
+    nodeSelector:
+      disktype: ssd
+</code></pre>
+<hr>
+<h2>7. Manifests and kubectl</h2>
+<h3>Common Commands</h3>
+<pre><code>
+kubectl apply -f resources.yaml              # apply a manifest
+kubectl get pods -o wide                     # detailed Pod information
+kubectl get namespaces                       # list Namespaces
+kubectl get pods --field-selector=status.phase=Running
+kubectl logs &lt;pod&gt;                           # container logs
+kubectl describe &lt;resource&gt; &lt;name&gt;           # details and events
+</code></pre>
+<h3>YAML Manifest</h3>
+<ul>
+<li><code>---</code> in a single YAML file separates multiple resources.
+</li>
+<li>Each manifest usually contains: <code>apiVersion</code>, <code>kind</code>, <code>metadata</code>, <code>spec</code>.
+</li>
+</ul>
+<pre><code>
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx
+  labels:
+    app: nginx
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:1.25
+        ports:
+        - containerPort: 80
+</code></pre>
+<hr>
+<h2>8. Additional KCNA Concepts</h2>
+<h3>GitOps and Application Delivery</h3>
+<ul>
+<li><strong>GitOps</strong> — declarative management of infrastructure/applications from a Git repository.
+</li>
+<li><strong>ArgoCD / FluxCD</strong> — GitOps tools that sync cluster state with a repository.
+</li>
+<li><strong>Helm</strong> — package manager for Kubernetes; uses manifest templates called charts.
+</li>
+</ul>
+<h3>Observability</h3>
+<ul>
+<li><strong>Metrics</strong> — Prometheus, Kubernetes Metrics Server.
+</li>
+<li><strong>Logs</strong> — collected from containers (<code>kubectl logs</code>, Fluentd, Fluent Bit).
+</li>
+<li><strong>Traces</strong> — Jaeger, OpenTelemetry.
+</li>
+</ul>
+<h3>Service Mesh</h3>
+<ul>
+<li><strong>Service Mesh</strong> — communication layer between microservices providing TLS, retries, circuit breakers.
+</li>
+<li>Examples: Istio, Linkerd.
+</li>
+</ul>
+<p>Kubernetes API Objects</p>
+<p>│</p>
+<p>├── Workloads</p>
+<p>│   ├── Pod</p>
+<p>│   ├── Deployment</p>
+<p>│   ├── ReplicaSet</p>
+<p>│   ├── StatefulSet</p>
+<p>│   ├── DaemonSet</p>
+<p>│   ├── Job</p>
+<p>│   └── CronJob</p>
+<p>│</p>
+<p>├── Networking</p>
+<p>│   ├── Service</p>
+<p>│   ├── Ingress</p>
+<p>│   └── NetworkPolicy</p>
+<p>│</p>
+<p>├── Configuration</p>
+<p>│   ├── ConfigMap</p>
+<p>│   └── Secret</p>
+<p>│</p>
+<p>├── Storage</p>
+<p>│   ├── PersistentVolume</p>
+<p>│   ├── PersistentVolumeClaim</p>
+<p>│   └── StorageClass</p>
+<p>│</p>
+<p>└── Cluster</p>
+<p>    ├── Namespace</p>
+<p>    ├── Node</p>
+<p>    └── ResourceQuota</p>
+</body>
+</html>
