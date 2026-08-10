@@ -25,9 +25,9 @@ hr { border: none; border-top: 1px solid #ccc; margin: 2em 0; }
 </ul>
 <h3>Application Architecture</h3>
 <ul>
-<li><strong>Monolithic</strong> -  A single large application containing all services; harder to scale and replace.
+<li><strong>Monolithic</strong> — A single large application containing all services; harder to scale and replace.
 </li>
-<li><strong>Microservices</strong> - Small, independent, stateless services that can be deployed and scaled separately.
+<li><strong>Microservices</strong> — Small, independent, stateless services that can be deployed and scaled separately.
 </li>
 </ul>
 <h3>Containers</h3>
@@ -39,9 +39,9 @@ hr { border: none; border-top: 1px solid #ccc; margin: 2em 0; }
 </ul>
 <h3>Plugin Model</h3>
 <ul>
-<li><strong>In-Tree</strong> - Functionality built directly into the Kubernetes source code.
+<li><strong>In-Tree</strong> — Functionality built directly into the Kubernetes source code.
 </li>
-<li><strong>Out-of-Tree</strong> - Functionality implemented by external plugins (e.g. CSI, CNI, cloud provider controllers).
+<li><strong>Out-of-Tree</strong> — Functionality implemented by external plugins (e.g. CSI, CNI, cloud provider controllers).
 </li>
 </ul>
 <h3>Kubernetes Distributions and Providers</h3>
@@ -59,33 +59,33 @@ hr { border: none; border-top: 1px solid #ccc; margin: 2em 0; }
 <h2>2. Kubernetes Architecture</h2>
 <h3>Control Plane</h3>
 <ul>
-<li>**API Server (<code>kube-apiserver</code>)** - Central endpoint for <code>kubectl</code>, UIs, and HTTP/REST requests; the only component that talks directly to <code>etcd</code>.
+<li>**API Server (<code>kube-apiserver</code>)** — Central endpoint for <code>kubectl</code>, UIs, and HTTP/REST requests; the only component that talks directly to <code>etcd</code>.
 </li>
-<li><strong>etcd</strong> - Distributed key-value store for the entire cluster state.
+<li><strong>etcd</strong> — Distributed key-value store for the entire cluster state.
 </li>
-<li><strong>Scheduler</strong> - Assigns new Pods to Nodes based on resources, affinity, taints/tolerations; does not move already running Pods.
+<li><strong>Scheduler</strong> — Assigns new Pods to Nodes based on resources, affinity, taints/tolerations; does not move already running Pods.
 </li>
-<li><strong>Controller Manager</strong> - The &quot;brain&quot; that drives actual cluster state toward desired state; includes Deployment, ReplicaSet, Node controllers, etc.
+<li><strong>Controller Manager</strong> — The &quot;brain&quot; that drives actual cluster state toward desired state; includes Deployment, ReplicaSet, Node controllers, etc.
 </li>
-<li><strong>Cloud Controller Manager</strong> - Integrates the cluster with the cloud provider (AWS, Azure, GCP); handles LoadBalancers, volumes, and routes.
+<li><strong>Cloud Controller Manager</strong> — Integrates the cluster with the cloud provider (AWS, Azure, GCP); handles LoadBalancers, volumes, and routes.
+</li>
+<li><strong>CoreDNS</strong> — Cluster DNS server (<code>coredns</code>) running in the <code>kube-system</code> namespace; provides service discovery via DNS names for Services and Pods.
 </li>
 </ul>
 <h3>Worker Nodes</h3>
 <ul>
-<li><strong>Kubelet</strong> - Agent on every Node; talks to the API Server and ensures Pod containers are running and healthy.
+<li><strong>Kubelet</strong> — Agent on every Node; talks to the API Server and ensures Pod containers are running and healthy.
 </li>
-<li><strong>Container Runtime</strong> - Runs containers (e.g. <code>containerd</code>, <code>CRI-O</code>).
+<li><strong>Container Runtime</strong> — Runs containers (e.g. <code>containerd</code>, <code>CRI-O</code>).
 </li>
-<li><strong>Kube Proxy</strong> - Recepcjonista. Manages network rules (e.g. <code>iptables</code>/<code>ipvs</code>) and routes traffic to Pods; implements <code>externalTrafficPolicy</code>/<code>internalTrafficPolicy</code>.
+<li><strong>Kube Proxy</strong> — Recepcjonista. Manages network rules (e.g. <code>iptables</code>/<code>ipvs</code>) and routes traffic to Pods; implements <code>externalTrafficPolicy</code>/<code>internalTrafficPolicy</code>.
 </li>
 </ul>
 <h3>Container Runtime Interface (CRI)</h3>
 <ul>
-<li><strong>CRI</strong> - standard API interface that lets <strong>Kubelet</strong> talk to any container runtime (<code>containerd</code>, <code>CRI-O</code>) in a uniform way.
+<li><strong>CRI</strong> — standard API interface that lets <strong>Kubelet</strong> talk to any container runtime (<code>containerd</code>, <code>CRI-O</code>) in a uniform way.
 </li>
-<li>CRI Path - <strong>API Server → Kubelet → CRI → Container Runtime → Containers</strong>.
-</li>
-<li>CRI assures that - assures that Kubernetes remains independent of the specific runtime.
+<li><strong>CRI Path</strong> — <strong>API Server → Kubelet → CRI → Container Runtime → Containers</strong>.
 </li>
 </ul>
 <h3>Namespace</h3>
@@ -123,10 +123,21 @@ hr { border: none; border-top: 1px solid #ccc; margin: 2em 0; }
 <li>Command: <code>kubectl get pod -o wide</code>.
 </li>
 </ul>
+<h3>Probes</h3>
+<ul>
+<li><strong>Probes</strong> — diagnostic checks performed by the <code>Kubelet</code> on a container to determine its health and availability.
+</li>
+<li><strong>Liveness Probe</strong> — checks if the container is still running; if it fails, the container is restarted.
+</li>
+<li><strong>Readiness Probe</strong> — checks if the container is ready to accept traffic; if it fails, the Pod is removed from Service endpoints.
+</li>
+<li><strong>Startup Probe</strong> — checks whether the application has started successfully; disables Liveness and Readiness checks until the application starts, useful for slow-starting containers.
+</li>
+</ul>
 <h3>Deployment vs ReplicaSet vs StatefulSet</h3>
 <h4>Deployment</h4>
 <ul>
-<li><strong>Deployment: application type</strong> — <code>stateless</code> applications that can be scaled horizontally and replaced without keeping identity or persistent storage.
+<li><strong>Deployment: application type</strong> <code>Stateless</code> — applications that can be scaled horizontally and replaced without keeping identity or persistent storage.
 </li>
 <li><strong>Deployment: manages</strong> — <code>ReplicaSets</code>, which in turn create and manage the actual Pods.
 </li>
@@ -228,7 +239,9 @@ hr { border: none; border-top: 1px solid #ccc; margin: 2em 0; }
 <hr>
 <h2>4. Services and Networking</h2>
 <ul>
-<li><strong>Service</strong> - persists IP&#x27;s, DNS, load balancing
+<li><strong>Service</strong> — persists IP&#x27;s, DNS, load balancing
+</li>
+<li><strong>Load Balancing</strong> — distributing incoming network traffic across multiple Pods or Nodes to ensure high availability, scalability, and reliability. External (third-party), Ingress, Service, Internal (containers within pod).
 </li>
 </ul>
 <h3>Service Types</h3>
@@ -258,6 +271,30 @@ hr { border: none; border-top: 1px solid #ccc; margin: 2em 0; }
 <li><strong>EndpointSlices</strong> — newer scalable version of Endpoints; splits endpoints into smaller chunks (default up to 100 addresses per slice).
 </li>
 </ul>
+<h3>Proxies</h3>
+<ul>
+<li><strong>Proxy</strong> — an intermediary that forwards network requests between a client and a target service, hiding the target&#x27;s location and/or providing load balancing, security, or caching.
+</li>
+<li><strong>kube-proxy</strong> — runs on every Node; maintains network rules (via <code>iptables</code>/<code>ipvs</code>/userspace) to forward traffic to Service endpoints.
+</li>
+<li><strong>kubectl proxy</strong> — local command that creates a secure HTTP proxy from the user&#x27;s machine to the Kubernetes API Server.
+</li>
+<li><strong>API Server proxy</strong> — API Server endpoint that forwards requests directly to a Pod, Node, or Service (e.g. <code>/api/v1/namespaces/&lt;ns&gt;/pods/&lt;pod&gt;/proxy</code>).
+</li>
+<li><strong>Ingress / Reverse Proxy</strong> — L7 (HTTP/HTTPS) proxy that routes external traffic to internal Services based on host/path rules.
+</li>
+<li><strong>Proxy / Load Balancer in front of API Servers</strong> — external TCP/HTTP load balancer or reverse proxy (e.g. cloud LB, HAProxy, NGINX) that distributes <code>kubectl</code>/API traffic across multiple Control Plane nodes running <code>kube-apiserver</code> for high availability.
+</li>
+<li><strong>Cloud Load Balancer</strong> — managed load balancing service provided by a cloud provider; typically provisioned automatically by a <code>LoadBalancer</code> Service or the Cloud Controller Manager.
+</li>
+</ul>
+<h3>Networking</h3>
+<ul>
+<li><strong>Egress</strong> — traffic flowing from a Pod or Service to an external destination (outside the cluster). In case of AWS it uses Amazon VPC Container Network Interface (CNI) plugin to route traffic.
+</li>
+<li><strong>Ingress</strong> — traffic flowing into the cluster from an external source (e.g. user, external service, or client) to a Service or Pod.
+</li>
+</ul>
 <h3>Traffic Policies</h3>
 <h4>External</h4>
 <ul>
@@ -280,6 +317,11 @@ hr { border: none; border-top: 1px solid #ccc; margin: 2em 0; }
 <li>Requires an <strong>Ingress Controller</strong> (e.g. NGINX Ingress Controller, Traefik).
 </li>
 </ul>
+<h3>CNI</h3>
+<ul>
+<li><strong>CNI (Container Network Interface)</strong> — standard specification and library for configuring network interfaces for containers; Kubernetes uses CNI plugins to assign Pods IP addresses, provide network connectivity, and enforce NetworkPolicy. Examples: <strong>Calico</strong>, <strong>Cilium</strong>, <strong>Flannel</strong>, <strong>Weave Net</strong>, <strong>Canal</strong> (Calico + Flannel), <strong>AWS VPC CNI</strong>, <strong>Azure CNI</strong>.
+</li>
+</ul>
 <h3>Network Policy</h3>
 <ul>
 <li><strong>NetworkPolicy</strong> — Ochroniarz. Pod/namespace-level firewall that decides which traffic between Pods/namespaces is allowed.
@@ -290,16 +332,16 @@ hr { border: none; border-top: 1px solid #ccc; margin: 2em 0; }
 <hr>
 <h2>5. Storage</h2>
 <ul>
-<li><strong>PersistentVolume (PV)</strong> - Physical or remote storage resource in the cluster.
+<li><strong>PersistentVolume (PV)</strong> — Physical or remote storage resource in the cluster.
 </li>
-<li><strong>PersistentVolumeClaim (PVC)</strong> - Storage request by a user/Pod; decouples storage configuration from the Pod.
+<li><strong>PersistentVolumeClaim (PVC)</strong> — Storage request by a user/Pod; decouples storage configuration from the Pod.
 </li>
-<li><strong>StorageClass</strong> - Defines storage tiers (e.g. <code>fast-ssd</code>, <code>standard</code>) and enables dynamic provisioning.
+<li><strong>StorageClass</strong> — Defines storage tiers (e.g. <code>fast-ssd</code>, <code>standard</code>) and enables dynamic provisioning.
 </li>
 </ul>
 <h3>StatefulSet and Storage</h3>
 <ul>
-<li><code>volumeClaimTemplates</code> - creates a separate PVC for each Pod.
+<li><strong>volumeClaimTemplates</strong> — creates a separate PVC for each Pod.
 </li>
 <li>Volume is permanently bound to a specific replica (<code>db-0</code> → <code>pvc-db-0</code>).
 </li>
@@ -308,9 +350,9 @@ hr { border: none; border-top: 1px solid #ccc; margin: 2em 0; }
 <h2>6. Configuration and Security</h2>
 <h3>ConfigMap and Secret</h3>
 <ul>
-<li><strong>ConfigMap</strong> - Non-confidential configuration data (key-value). Can be mounted as env vars or files.
+<li><strong>ConfigMap</strong> — Non-confidential configuration data (key-value). Can be mounted as env vars or files.
 </li>
-<li><strong>Secret</strong> - Passwords, tokens, keys. Namespace-scoped; base64 encoded but not encrypted by default in <code>etcd</code>.
+<li><strong>Secret</strong> — Passwords, tokens, keys. Namespace-scoped; base64 encoded but not encrypted by default in <code>etcd</code>.
 </li>
 </ul>
 <h3>Selectors</h3>
@@ -409,9 +451,11 @@ spec:
 </ul>
 <h3>Service Mesh</h3>
 <ul>
-<li><strong>Service Mesh</strong> — communication layer between microservices providing TLS, retries, circuit breakers.
+<li><strong>Service Mesh</strong> — communication layer between microservices providing TLS, retries, circuit breakers. Examples: Envoy, Istio, Linkerd.
 </li>
-<li>Examples: Istio, Linkerd.
+<li><strong>Sidecar Pattern</strong> — each application Pod gets an additional proxy container (sidecar, e.g. Envoy) that intercepts all inbound and outbound network traffic, enabling mesh features without changing the application code.
+</li>
+<li><strong>Envoy</strong> — może przekazywać ruch HTTP/gRPC/TCP, wykonywać load balancing, obsługiwać TLS.
 </li>
 </ul>
 <p>Kubernetes API Objects</p>
@@ -443,5 +487,6 @@ spec:
 <p>    ├── Namespace</p>
 <p>    ├── Node</p>
 <p>    └── ResourceQuota</p>
+<p>4C&#x27;s — Cloud, Cluster, Container, Code</p>
 </body>
 </html>

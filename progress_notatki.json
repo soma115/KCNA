@@ -179,8 +179,8 @@
     ]
   },
   "ff782c322f3edd59a21e3005df000989": {
-    "next": "2026-07-30 23:10:18.027122",
-    "streak": 5,
+    "next": "2026-08-08 12:17:33.529539",
+    "streak": 0,
     "question": "CRI Path",
     "history": [
       {
@@ -227,12 +227,17 @@
         "time": "2026-07-29 15:10:18.027122",
         "rating": "2",
         "streak_before": 4
+      },
+      {
+        "time": "2026-08-08 12:17:33.529539",
+        "rating": "1",
+        "streak_before": 5
       }
     ]
   },
   "a2450598cb1bd199e5115dcbe0522c99": {
-    "next": "2026-08-02 08:30:03.418987",
-    "streak": 6,
+    "next": "2026-08-12 02:10:08.780855",
+    "streak": 7,
     "question": "PersistentVolume (PV)",
     "history": [
       {
@@ -274,6 +279,11 @@
         "time": "2026-08-01 16:30:03.418987",
         "rating": "2",
         "streak_before": 5
+      },
+      {
+        "time": "2026-08-10 18:10:08.780855",
+        "rating": "2",
+        "streak_before": 6
       }
     ]
   },
@@ -412,7 +422,7 @@
     ]
   },
   "11cbb5f5c1612034b5c7f1f65e4fd32c": {
-    "next": "2026-08-01 15:39:19.688276",
+    "next": "2026-08-10 18:08:30.019843",
     "streak": 0,
     "question": "Deployment Controller",
     "history": [
@@ -495,6 +505,11 @@
         "time": "2026-08-01 15:39:19.688276",
         "rating": "1",
         "streak_before": 1
+      },
+      {
+        "time": "2026-08-10 18:08:30.019843",
+        "rating": "1",
+        "streak_before": 0
       }
     ]
   },
@@ -592,98 +607,6 @@
       }
     ]
   },
-  "c04a6edb23b6a2d2d2fbfc2b53a70862": {
-    "next": "2026-08-01 17:28:50.012565",
-    "streak": 2,
-    "question": "`volumeClaimTemplates`",
-    "history": [
-      {
-        "time": "2026-07-21 13:09:36.702994",
-        "rating": "1",
-        "streak_before": 0
-      },
-      {
-        "time": "2026-07-21 13:17:01.867309",
-        "rating": "2",
-        "streak_before": 0
-      },
-      {
-        "time": "2026-07-22 12:57:14.193284",
-        "rating": "1",
-        "streak_before": 1
-      },
-      {
-        "time": "2026-07-24 12:04:37.409431",
-        "rating": "1",
-        "streak_before": 0
-      },
-      {
-        "time": "2026-07-26 15:27:17.922578",
-        "rating": "2",
-        "streak_before": 0
-      },
-      {
-        "time": "2026-07-27 12:17:29.999274",
-        "rating": "1",
-        "streak_before": 1
-      },
-      {
-        "time": "2026-07-27 21:32:42.873721",
-        "rating": "2",
-        "streak_before": 0
-      },
-      {
-        "time": "2026-07-28 20:11:14.744456",
-        "rating": "1",
-        "streak_before": 1
-      },
-      {
-        "time": "2026-07-28 23:10:26.192125",
-        "rating": "1",
-        "streak_before": 0
-      },
-      {
-        "time": "2026-07-29 10:55:04.636446",
-        "rating": "1",
-        "streak_before": 0
-      },
-      {
-        "time": "2026-07-29 15:07:24.700861",
-        "rating": "1",
-        "streak_before": 0
-      },
-      {
-        "time": "2026-07-29 20:09:13.028430",
-        "rating": "1",
-        "streak_before": 0
-      },
-      {
-        "time": "2026-07-29 23:05:24.137960",
-        "rating": "1",
-        "streak_before": 0
-      },
-      {
-        "time": "2026-07-30 16:08:22.387586",
-        "rating": "1",
-        "streak_before": 0
-      },
-      {
-        "time": "2026-07-30 16:11:13.605425",
-        "rating": "1",
-        "streak_before": 0
-      },
-      {
-        "time": "2026-07-30 16:12:54.230619",
-        "rating": "2",
-        "streak_before": 0
-      },
-      {
-        "time": "2026-08-01 16:28:50.012565",
-        "rating": "2",
-        "streak_before": 1
-      }
-    ]
-  },
   "18e481302031f7ebbcfe1593cabda274": {
     "next": "2026-08-02 00:14:01.682813",
     "streak": 5,
@@ -777,8 +700,8 @@
     ]
   },
   "782ca3486bb11c8d1f75bbb9e1b8df91": {
-    "next": "2026-08-02 08:30:10.263956",
-    "streak": 6,
+    "next": "2026-08-10 18:09:10.070313",
+    "streak": 0,
     "question": "Out-of-Tree",
     "history": [
       {
@@ -840,6 +763,11 @@
         "time": "2026-08-01 16:30:10.263956",
         "rating": "2",
         "streak_before": 5
+      },
+      {
+        "time": "2026-08-10 18:09:10.070313",
+        "rating": "1",
+        "streak_before": 6
       }
     ]
   },
@@ -896,8 +824,8 @@
     ]
   },
   "2289be0647e09b80cfb83179128a1e6e": {
-    "next": "2026-08-03 00:28:29.368293",
-    "streak": 7,
+    "next": "2026-08-10 18:08:41.634848",
+    "streak": 0,
     "question": "Label selector",
     "history": [
       {
@@ -934,6 +862,11 @@
         "time": "2026-08-01 16:28:29.368293",
         "rating": "2",
         "streak_before": 6
+      },
+      {
+        "time": "2026-08-10 18:08:41.634848",
+        "rating": "1",
+        "streak_before": 7
       }
     ]
   },
@@ -1346,66 +1279,9 @@
       }
     ]
   },
-  "6c5abedc1a942d12bb18fa613d806238": {
-    "next": "2026-07-30 19:59:48.143410",
-    "streak": 3,
-    "question": "CRI assures that",
-    "history": [
-      {
-        "time": "2026-07-21 13:11:45.876580",
-        "rating": "1",
-        "streak_before": 0
-      },
-      {
-        "time": "2026-07-22 12:56:48.935361",
-        "rating": "1",
-        "streak_before": 0
-      },
-      {
-        "time": "2026-07-26 15:34:20.946106",
-        "rating": "2",
-        "streak_before": 0
-      },
-      {
-        "time": "2026-07-27 12:22:12.540695",
-        "rating": "2",
-        "streak_before": 1
-      },
-      {
-        "time": "2026-07-27 21:31:08.103216",
-        "rating": "2",
-        "streak_before": 2
-      },
-      {
-        "time": "2026-07-28 20:11:01.067070",
-        "rating": "2",
-        "streak_before": 3
-      },
-      {
-        "time": "2026-07-29 15:10:06.073842",
-        "rating": "1",
-        "streak_before": 4
-      },
-      {
-        "time": "2026-07-29 20:09:29.354071",
-        "rating": "2",
-        "streak_before": 0
-      },
-      {
-        "time": "2026-07-29 23:15:51.526351",
-        "rating": "2",
-        "streak_before": 1
-      },
-      {
-        "time": "2026-07-30 15:59:48.143410",
-        "rating": "2",
-        "streak_before": 2
-      }
-    ]
-  },
   "a3a2aa05bdd9d43c480e621f809484a5": {
-    "next": "2026-08-02 00:14:10.215672",
-    "streak": 5,
+    "next": "2026-08-09 04:15:21.424283",
+    "streak": 6,
     "question": "Labels",
     "history": [
       {
@@ -1462,12 +1338,17 @@
         "time": "2026-08-01 16:14:10.215672",
         "rating": "2",
         "streak_before": 4
+      },
+      {
+        "time": "2026-08-08 12:15:21.424283",
+        "rating": "2",
+        "streak_before": 5
       }
     ]
   },
   "98474e0db99d3fa1acbd0f58a8c06e02": {
-    "next": "2026-07-31 07:59:25.078070",
-    "streak": 5,
+    "next": "2026-08-10 18:25:52.021031",
+    "streak": 1,
     "question": "ArgoCD / FluxCD",
     "history": [
       {
@@ -1524,12 +1405,22 @@
         "time": "2026-07-30 15:59:25.078070",
         "rating": "2",
         "streak_before": 4
+      },
+      {
+        "time": "2026-08-10 17:54:05.775281",
+        "rating": "1",
+        "streak_before": 5
+      },
+      {
+        "time": "2026-08-10 17:55:52.021031",
+        "rating": "2",
+        "streak_before": 0
       }
     ]
   },
   "c7d393892880cc3374c5474526351c66": {
-    "next": "2026-08-02 08:27:42.686550",
-    "streak": 6,
+    "next": "2026-08-12 02:09:06.452279",
+    "streak": 7,
     "question": "Secret",
     "history": [
       {
@@ -1571,6 +1462,11 @@
         "time": "2026-08-01 16:27:42.686550",
         "rating": "2",
         "streak_before": 5
+      },
+      {
+        "time": "2026-08-10 18:09:06.452279",
+        "rating": "2",
+        "streak_before": 6
       }
     ]
   },
@@ -1627,8 +1523,8 @@
     ]
   },
   "ca6e5d2e28d9e78e3605f709c2f47553": {
-    "next": "2026-08-01 17:29:57.980188",
-    "streak": 2,
+    "next": "2026-08-10 21:53:35.719837",
+    "streak": 4,
     "question": "Ingress",
     "history": [
       {
@@ -1700,12 +1596,22 @@
         "time": "2026-08-01 16:29:57.980188",
         "rating": "2",
         "streak_before": 1
+      },
+      {
+        "time": "2026-08-08 12:15:44.664033",
+        "rating": "2",
+        "streak_before": 2
+      },
+      {
+        "time": "2026-08-10 17:53:35.719837",
+        "rating": "2",
+        "streak_before": 3
       }
     ]
   },
   "fe6b83cc75e01142b5991008f24fe693": {
-    "next": "2026-07-31 23:59:41.524884",
-    "streak": 6,
+    "next": "2026-08-10 18:08:16.708475",
+    "streak": 0,
     "question": "Docker",
     "history": [
       {
@@ -1747,11 +1653,16 @@
         "time": "2026-07-30 15:59:41.524884",
         "rating": "2",
         "streak_before": 5
+      },
+      {
+        "time": "2026-08-10 18:08:16.708475",
+        "rating": "1",
+        "streak_before": 6
       }
     ]
   },
   "e81f890cfd9b5b3371eac64aca665fc4": {
-    "next": "2026-07-30 16:38:51.587722",
+    "next": "2026-08-10 18:39:27.991066",
     "streak": 1,
     "question": "PersistentVolumeClaim (PVC)",
     "history": [
@@ -1792,6 +1703,16 @@
       },
       {
         "time": "2026-07-30 16:08:51.587722",
+        "rating": "2",
+        "streak_before": 0
+      },
+      {
+        "time": "2026-08-10 17:53:00.549896",
+        "rating": "1",
+        "streak_before": 1
+      },
+      {
+        "time": "2026-08-10 18:09:27.991066",
         "rating": "2",
         "streak_before": 0
       }
@@ -1850,8 +1771,8 @@
     ]
   },
   "2c58b70fff9c0ef469965f1666e41678": {
-    "next": "2026-08-03 00:30:38.567390",
-    "streak": 7,
+    "next": "2026-08-11 04:16:42.904090",
+    "streak": 8,
     "question": "CronJob",
     "history": [
       {
@@ -1888,12 +1809,17 @@
         "time": "2026-08-01 16:30:38.567390",
         "rating": "2",
         "streak_before": 6
+      },
+      {
+        "time": "2026-08-08 12:16:42.904090",
+        "rating": "2",
+        "streak_before": 7
       }
     ]
   },
   "2204611accdecb6246a1068d5c924e92": {
-    "next": "2026-07-30 23:07:51.474560",
-    "streak": 5,
+    "next": "2026-08-11 10:07:57.521634",
+    "streak": 6,
     "question": "etcd",
     "history": [
       {
@@ -1935,12 +1861,17 @@
         "time": "2026-07-29 15:07:51.474560",
         "rating": "2",
         "streak_before": 4
+      },
+      {
+        "time": "2026-08-10 18:07:57.521634",
+        "rating": "2",
+        "streak_before": 5
       }
     ]
   },
   "a654e6b508ef14f6633242e965177e4f": {
-    "next": "2026-07-31 00:10:09.622620",
-    "streak": 5,
+    "next": "2026-08-10 17:53:27.000396",
+    "streak": 0,
     "question": "Cloud Controller Manager",
     "history": [
       {
@@ -1992,6 +1923,11 @@
         "time": "2026-07-30 16:10:09.622620",
         "rating": "2",
         "streak_before": 4
+      },
+      {
+        "time": "2026-08-10 17:53:27.000396",
+        "rating": "1",
+        "streak_before": 5
       }
     ]
   },
@@ -2038,8 +1974,8 @@
     ]
   },
   "0551ed992abdbe3330730228e341c797": {
-    "next": "2026-07-31 08:06:02.660413",
-    "streak": 6,
+    "next": "2026-08-08 12:13:09.239228",
+    "streak": 0,
     "question": "Traces",
     "history": [
       {
@@ -2086,12 +2022,17 @@
         "time": "2026-07-30 16:06:02.660413",
         "rating": "2",
         "streak_before": 5
+      },
+      {
+        "time": "2026-08-08 12:13:09.239228",
+        "rating": "1",
+        "streak_before": 6
       }
     ]
   },
   "621f8931ac3e50805b81a74cd76096f4": {
-    "next": "2026-07-30 17:02:47.521236",
-    "streak": 2,
+    "next": "2026-08-10 17:53:47.273550",
+    "streak": 0,
     "question": "Scheduler",
     "history": [
       {
@@ -2143,12 +2084,17 @@
         "time": "2026-07-30 16:02:47.521236",
         "rating": "2",
         "streak_before": 1
+      },
+      {
+        "time": "2026-08-10 17:53:47.273550",
+        "rating": "1",
+        "streak_before": 2
       }
     ]
   },
   "c12b45c1a0fa30b238d7a1a7e41f79d3": {
-    "next": "2026-07-31 08:03:04.722262",
-    "streak": 6,
+    "next": "2026-08-12 01:53:58.220173",
+    "streak": 7,
     "question": "In-Tree",
     "history": [
       {
@@ -2190,6 +2136,11 @@
         "time": "2026-07-30 16:03:04.722262",
         "rating": "2",
         "streak_before": 5
+      },
+      {
+        "time": "2026-08-10 17:53:58.220173",
+        "rating": "2",
+        "streak_before": 6
       }
     ]
   },
@@ -2453,83 +2404,6 @@
       }
     ]
   },
-  "590331b2d266012627a51b146999cc4a": {
-    "next": "2026-08-01 16:37:34.115050",
-    "streak": 0,
-    "question": "Service Mesh",
-    "history": [
-      {
-        "time": "2026-07-21 13:15:35.927007",
-        "rating": "1",
-        "streak_before": 0
-      },
-      {
-        "time": "2026-07-22 12:55:28.310660",
-        "rating": "1",
-        "streak_before": 0
-      },
-      {
-        "time": "2026-07-24 12:03:45.971880",
-        "rating": "1",
-        "streak_before": 0
-      },
-      {
-        "time": "2026-07-26 15:32:36.303786",
-        "rating": "2",
-        "streak_before": 0
-      },
-      {
-        "time": "2026-07-27 12:22:04.788502",
-        "rating": "1",
-        "streak_before": 1
-      },
-      {
-        "time": "2026-07-27 21:26:13.587998",
-        "rating": "1",
-        "streak_before": 0
-      },
-      {
-        "time": "2026-07-28 20:03:43.649530",
-        "rating": "1",
-        "streak_before": 0
-      },
-      {
-        "time": "2026-07-28 23:09:42.030981",
-        "rating": "1",
-        "streak_before": 0
-      },
-      {
-        "time": "2026-07-29 10:55:49.752746",
-        "rating": "1",
-        "streak_before": 0
-      },
-      {
-        "time": "2026-07-29 15:06:18.802069",
-        "rating": "1",
-        "streak_before": 0
-      },
-      {
-        "time": "2026-07-29 20:10:08.595944",
-        "rating": "1",
-        "streak_before": 0
-      },
-      {
-        "time": "2026-07-29 23:05:28.494571",
-        "rating": "1",
-        "streak_before": 0
-      },
-      {
-        "time": "2026-07-30 16:09:57.124644",
-        "rating": "2",
-        "streak_before": 0
-      },
-      {
-        "time": "2026-08-01 16:37:34.115050",
-        "rating": "1",
-        "streak_before": 1
-      }
-    ]
-  },
   "372935e706947f04f7df7608a58bf27b": {
     "next": "2026-07-30 23:07:34.909031",
     "streak": 5,
@@ -2578,8 +2452,8 @@
     ]
   },
   "b092692201658ffd51b43f0a2c780779": {
-    "next": "2026-07-31 07:59:11.908229",
-    "streak": 5,
+    "next": "2026-08-10 18:09:48.795739",
+    "streak": 0,
     "question": "Microservices",
     "history": [
       {
@@ -2626,12 +2500,22 @@
         "time": "2026-07-30 15:59:11.908229",
         "rating": "2",
         "streak_before": 4
+      },
+      {
+        "time": "2026-08-08 12:16:37.413783",
+        "rating": "2",
+        "streak_before": 5
+      },
+      {
+        "time": "2026-08-10 18:09:48.795739",
+        "rating": "1",
+        "streak_before": 6
       }
     ]
   },
   "79f56e9ef1c74c0a1799a1a09e6676a8": {
-    "next": "2026-07-30 16:35:57.549960",
-    "streak": 1,
+    "next": "2026-08-08 13:17:28.187490",
+    "streak": 2,
     "question": "CNCF Certified Kubernetes Distribution",
     "history": [
       {
@@ -2698,12 +2582,17 @@
         "time": "2026-07-30 16:05:57.549960",
         "rating": "2",
         "streak_before": 0
+      },
+      {
+        "time": "2026-08-08 12:17:28.187490",
+        "rating": "2",
+        "streak_before": 1
       }
     ]
   },
   "bd9af066b8742e3e50446f9c917e9999": {
-    "next": "2026-07-30 16:40:40.353566",
-    "streak": 1,
+    "next": "2026-08-10 18:10:15.022213",
+    "streak": 0,
     "question": "NetworkPolicy",
     "history": [
       {
@@ -2715,6 +2604,11 @@
         "time": "2026-07-30 16:10:40.353566",
         "rating": "2",
         "streak_before": 0
+      },
+      {
+        "time": "2026-08-10 18:10:15.022213",
+        "rating": "1",
+        "streak_before": 1
       }
     ]
   },
@@ -2784,7 +2678,7 @@
     ]
   },
   "57513e9dfccec6883c647de3c8993726": {
-    "next": "2026-07-30 16:35:43.344646",
+    "next": "2026-08-10 18:06:46.064264",
     "streak": 0,
     "question": "StatefulSet: pod names",
     "history": [
@@ -2792,6 +2686,16 @@
         "time": "2026-07-30 16:35:43.344646",
         "rating": "1",
         "streak_before": 0
+      },
+      {
+        "time": "2026-08-08 11:59:45.791613",
+        "rating": "2",
+        "streak_before": 0
+      },
+      {
+        "time": "2026-08-10 18:06:46.064264",
+        "rating": "1",
+        "streak_before": 1
       }
     ]
   },
@@ -2832,38 +2736,36 @@
     ]
   },
   "925193adf34d5737d2f7d9f06e39fafe": {
-    "next": "2026-08-01 16:58:23.914702",
-    "streak": 1,
+    "next": "2026-08-10 18:07:24.738426",
+    "streak": 0,
     "question": "ReplicaSet: application type",
     "history": [
       {
         "time": "2026-08-01 16:28:23.914702",
         "rating": "2",
         "streak_before": 0
+      },
+      {
+        "time": "2026-08-10 18:07:24.738426",
+        "rating": "1",
+        "streak_before": 1
       }
     ]
   },
   "2d73ae7c1c6ac8a01252afbe31ee70db": {
-    "next": "2026-08-01 16:58:58.947494",
-    "streak": 1,
+    "next": "2026-08-10 19:10:01.559830",
+    "streak": 2,
     "question": "StatefulSet: identity",
     "history": [
       {
         "time": "2026-08-01 16:28:58.947494",
         "rating": "2",
         "streak_before": 0
-      }
-    ]
-  },
-  "d0b0af7b26ac01b4a2c8c11ae47d568d": {
-    "next": "2026-08-01 16:29:31.772551",
-    "streak": 0,
-    "question": "Deployment: application type",
-    "history": [
+      },
       {
-        "time": "2026-08-01 16:29:31.772551",
-        "rating": "1",
-        "streak_before": 0
+        "time": "2026-08-10 18:10:01.559830",
+        "rating": "2",
+        "streak_before": 1
       }
     ]
   },
@@ -2904,12 +2806,17 @@
     ]
   },
   "b011b06b0d702bea3f78a32737db1672": {
-    "next": "2026-08-01 16:38:01.025061",
+    "next": "2026-08-10 18:07:37.085962",
     "streak": 0,
     "question": "Deployment Controller: location",
     "history": [
       {
         "time": "2026-08-01 16:38:01.025061",
+        "rating": "1",
+        "streak_before": 0
+      },
+      {
+        "time": "2026-08-10 18:07:37.085962",
         "rating": "1",
         "streak_before": 0
       }
@@ -2922,6 +2829,244 @@
     "history": [
       {
         "time": "2026-08-01 16:38:17.895118",
+        "rating": "1",
+        "streak_before": 0
+      }
+    ]
+  },
+  "6fd9ef2744fa4cf4909673b863b580dd": {
+    "next": "2026-08-08 11:59:58.765197",
+    "streak": 0,
+    "question": "CNI (Container Network Interface)",
+    "history": [
+      {
+        "time": "2026-08-08 11:59:58.765197",
+        "rating": "1",
+        "streak_before": 0
+      }
+    ]
+  },
+  "b2a0b39d5bbb8c1c829b25e71d03039e": {
+    "next": "2026-08-08 12:43:22.561087",
+    "streak": 1,
+    "question": "ReplicaSet: storage",
+    "history": [
+      {
+        "time": "2026-08-08 12:13:22.561087",
+        "rating": "2",
+        "streak_before": 0
+      }
+    ]
+  },
+  "ce0fbc36fd4df0f7ba97a7028411eb0e": {
+    "next": "2026-08-08 12:13:51.291250",
+    "streak": 0,
+    "question": "Deployment: identity",
+    "history": [
+      {
+        "time": "2026-08-08 12:13:51.291250",
+        "rating": "1",
+        "streak_before": 0
+      }
+    ]
+  },
+  "d3be7072184d28e4906727edf28ef1ea": {
+    "next": "2026-08-08 12:14:01.204771",
+    "streak": 0,
+    "question": "Load Balancing",
+    "history": [
+      {
+        "time": "2026-08-08 12:14:01.204771",
+        "rating": "1",
+        "streak_before": 0
+      }
+    ]
+  },
+  "c878bf99194a4a8c3c1f4c4999536e36": {
+    "next": "2026-08-08 12:14:42.253942",
+    "streak": 0,
+    "question": "Readiness Probe",
+    "history": [
+      {
+        "time": "2026-08-08 12:14:42.253942",
+        "rating": "1",
+        "streak_before": 0
+      }
+    ]
+  },
+  "62899df90eb14664d8a7cff2e7b78d10": {
+    "next": "2026-08-08 12:14:52.039235",
+    "streak": 0,
+    "question": "NodePort",
+    "history": [
+      {
+        "time": "2026-08-08 12:14:52.039235",
+        "rating": "1",
+        "streak_before": 0
+      }
+    ]
+  },
+  "e228f1521b3d28345d68085e79e6a3b1": {
+    "next": "2026-08-08 12:15:29.044808",
+    "streak": 0,
+    "question": "StatefulSet: application type",
+    "history": [
+      {
+        "time": "2026-08-08 12:15:29.044808",
+        "rating": "1",
+        "streak_before": 0
+      }
+    ]
+  },
+  "d898326d2f97b77bc436c4fec5eaf93f": {
+    "next": "2026-08-08 12:45:59.067722",
+    "streak": 1,
+    "question": "ReplicaSet: identity",
+    "history": [
+      {
+        "time": "2026-08-08 12:15:59.067722",
+        "rating": "2",
+        "streak_before": 0
+      }
+    ]
+  },
+  "65d4c695f49990b8d6eaa638b0f117f8": {
+    "next": "2026-08-10 18:06:41.789948",
+    "streak": 0,
+    "question": "LoadBalancer",
+    "history": [
+      {
+        "time": "2026-08-08 12:16:20.434668",
+        "rating": "2",
+        "streak_before": 0
+      },
+      {
+        "time": "2026-08-10 18:06:41.789948",
+        "rating": "1",
+        "streak_before": 1
+      }
+    ]
+  },
+  "ef1c3f7ba6318ebb176d2bffd4b651b5": {
+    "next": "2026-08-08 12:16:59.637419",
+    "streak": 0,
+    "question": "externalTrafficPolicy: `Cluster`",
+    "history": [
+      {
+        "time": "2026-08-08 12:16:59.637419",
+        "rating": "1",
+        "streak_before": 0
+      }
+    ]
+  },
+  "30364d224e7ec0a48d600eab49ff30c3": {
+    "next": "2026-08-10 18:37:06.410131",
+    "streak": 1,
+    "question": "Ingress / Reverse Proxy",
+    "history": [
+      {
+        "time": "2026-08-08 12:17:08.765692",
+        "rating": "1",
+        "streak_before": 0
+      },
+      {
+        "time": "2026-08-10 18:07:06.410131",
+        "rating": "2",
+        "streak_before": 0
+      }
+    ]
+  },
+  "c2b5c39ec1e239b08b7be1c9fbc92e26": {
+    "next": "2026-08-10 17:52:53.929434",
+    "streak": 0,
+    "question": "kubectl proxy",
+    "history": [
+      {
+        "time": "2026-08-10 17:52:53.929434",
+        "rating": "1",
+        "streak_before": 0
+      }
+    ]
+  },
+  "3472532dc9125ba8efa45cf67b3f4fa0": {
+    "next": "2026-08-10 17:55:59.461573",
+    "streak": 0,
+    "question": "Deployment: kind",
+    "history": [
+      {
+        "time": "2026-08-10 17:55:59.461573",
+        "rating": "1",
+        "streak_before": 0
+      }
+    ]
+  },
+  "fef571648be12f2797890d3d9abc8394": {
+    "next": "2026-08-10 18:07:00.086680",
+    "streak": 0,
+    "question": "Envoy",
+    "history": [
+      {
+        "time": "2026-08-10 18:07:00.086680",
+        "rating": "1",
+        "streak_before": 0
+      }
+    ]
+  },
+  "a2cdea74f410080261f258a4b3f83157": {
+    "next": "2026-08-10 18:07:46.126202",
+    "streak": 0,
+    "question": "ReplicaSet: create / delete",
+    "history": [
+      {
+        "time": "2026-08-10 18:07:46.126202",
+        "rating": "1",
+        "streak_before": 0
+      }
+    ]
+  },
+  "cba3bb8468afe74a2b2604860348a895": {
+    "next": "2026-08-10 18:08:07.955032",
+    "streak": 0,
+    "question": "API Server proxy",
+    "history": [
+      {
+        "time": "2026-08-10 18:08:07.955032",
+        "rating": "1",
+        "streak_before": 0
+      }
+    ]
+  },
+  "1bbb56594349270fe4616d90ef33af97": {
+    "next": "2026-08-10 18:08:49.531108",
+    "streak": 0,
+    "question": "Deployment: typical Service",
+    "history": [
+      {
+        "time": "2026-08-10 18:08:49.531108",
+        "rating": "1",
+        "streak_before": 0
+      }
+    ]
+  },
+  "6d3803b89249009d55d6174bfe887341": {
+    "next": "2026-08-10 18:39:01.127875",
+    "streak": 1,
+    "question": "StatefulSet: create / delete",
+    "history": [
+      {
+        "time": "2026-08-10 18:09:01.127875",
+        "rating": "2",
+        "streak_before": 0
+      }
+    ]
+  },
+  "50b78a1f103ee92de386a2c2292df07f": {
+    "next": "2026-08-10 18:09:35.493955",
+    "streak": 0,
+    "question": "Liveness Probe",
+    "history": [
+      {
+        "time": "2026-08-10 18:09:35.493955",
         "rating": "1",
         "streak_before": 0
       }

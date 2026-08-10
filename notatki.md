@@ -7,8 +7,8 @@
 
 ### Application Architecture
 
-- **Monolithic** -  A single large application containing all services; harder to scale and replace.
-- **Microservices** - Small, independent, stateless services that can be deployed and scaled separately.
+- **Monolithic** — A single large application containing all services; harder to scale and replace.
+- **Microservices** — Small, independent, stateless services that can be deployed and scaled separately.
 
 ### Containers
 
@@ -17,8 +17,8 @@
 
 ### Plugin Model
 
-- **In-Tree** - Functionality built directly into the Kubernetes source code.
-- **Out-of-Tree** - Functionality implemented by external plugins (e.g. CSI, CNI, cloud provider controllers).
+- **In-Tree** — Functionality built directly into the Kubernetes source code.
+- **Out-of-Tree** — Functionality implemented by external plugins (e.g. CSI, CNI, cloud provider controllers).
 
 ### Kubernetes Distributions and Providers
 
@@ -33,24 +33,23 @@
 
 ### Control Plane
 
-- **API Server (`kube-apiserver`)** - Central endpoint for `kubectl`, UIs, and HTTP/REST requests; the only component that talks directly to `etcd`.
-- **etcd** - Distributed key-value store for the entire cluster state.
-- **Scheduler** - Assigns new Pods to Nodes based on resources, affinity, taints/tolerations; does not move already running Pods.
-- **Controller Manager** - The "brain" that drives actual cluster state toward desired state; includes Deployment, ReplicaSet, Node controllers, etc.
-- **Cloud Controller Manager** - Integrates the cluster with the cloud provider (AWS, Azure, GCP); handles LoadBalancers, volumes, and routes.
-- **CoreDNS** - Cluster DNS server (`coredns`) running in the `kube-system` namespace; provides service discovery via DNS names for Services and Pods.
+- **API Server (`kube-apiserver`)** — Central endpoint for `kubectl`, UIs, and HTTP/REST requests; the only component that talks directly to `etcd`.
+- **etcd** — Distributed key-value store for the entire cluster state.
+- **Scheduler** — Assigns new Pods to Nodes based on resources, affinity, taints/tolerations; does not move already running Pods.
+- **Controller Manager** — The "brain" that drives actual cluster state toward desired state; includes Deployment, ReplicaSet, Node controllers, etc.
+- **Cloud Controller Manager** — Integrates the cluster with the cloud provider (AWS, Azure, GCP); handles LoadBalancers, volumes, and routes.
+- **CoreDNS** — Cluster DNS server (`coredns`) running in the `kube-system` namespace; provides service discovery via DNS names for Services and Pods.
 
 ### Worker Nodes
 
-- **Kubelet** - Agent on every Node; talks to the API Server and ensures Pod containers are running and healthy.
-- **Container Runtime** - Runs containers (e.g. `containerd`, `CRI-O`).
-- **Kube Proxy** - Recepcjonista. Manages network rules (e.g. `iptables`/`ipvs`) and routes traffic to Pods; implements `externalTrafficPolicy`/`internalTrafficPolicy`.
+- **Kubelet** — Agent on every Node; talks to the API Server and ensures Pod containers are running and healthy.
+- **Container Runtime** — Runs containers (e.g. `containerd`, `CRI-O`).
+- **Kube Proxy** — Recepcjonista. Manages network rules (e.g. `iptables`/`ipvs`) and routes traffic to Pods; implements `externalTrafficPolicy`/`internalTrafficPolicy`.
 
 ### Container Runtime Interface (CRI)
 
-- **CRI** - standard API interface that lets **Kubelet** talk to any container runtime (`containerd`, `CRI-O`) in a uniform way.
-- CRI Path - **API Server → Kubelet → CRI → Container Runtime → Containers**.
-- CRI assures that - assures that Kubernetes remains independent of the specific runtime.
+- **CRI** — standard API interface that lets **Kubelet** talk to any container runtime (`containerd`, `CRI-O`) in a uniform way.
+- **CRI Path** — **API Server → Kubelet → CRI → Container Runtime → Containers**.
 
 ### Namespace
 
@@ -88,7 +87,7 @@
 
 #### Deployment
 
-- **Deployment: application type** — `stateless` applications that can be scaled horizontally and replaced without keeping identity or persistent storage.
+- **Deployment: application type** `Stateless` — applications that can be scaled horizontally and replaced without keeping identity or persistent storage.
 - **Deployment: manages** — `ReplicaSets`, which in turn create and manage the actual Pods.
 - **Deployment: pod names** — `random hash` suffixes (e.g. `nginx-7d8f9b-xyz12`) that change every time a Pod is recreated.
 - **Deployment: identity** — `none`; individual Pods are interchangeable and can be replaced at any time.
@@ -151,7 +150,7 @@
 
 ## 4. Services and Networking
 
-- **Service** - persists IP's, DNS, load balancing
+- **Service** — persists IP's, DNS, load balancing
 - **Load Balancing** — distributing incoming network traffic across multiple Pods or Nodes to ensure high availability, scalability, and reliability. External (third-party), Ingress, Service, Internal (containers within pod).
 
 ### Service Types
@@ -172,6 +171,21 @@
 - **Endpoints** — object holding the list of Pod IPs and ports selected by a Service.
 - **EndpointSlices** — newer scalable version of Endpoints; splits endpoints into smaller chunks (default up to 100 addresses per slice).
 
+### Proxies
+
+- **Proxy** — an intermediary that forwards network requests between a client and a target service, hiding the target's location and/or providing load balancing, security, or caching.
+- **kube-proxy** — runs on every Node; maintains network rules (via `iptables`/`ipvs`/userspace) to forward traffic to Service endpoints.
+- **kubectl proxy** — local command that creates a secure HTTP proxy from the user's machine to the Kubernetes API Server.
+- **API Server proxy** — API Server endpoint that forwards requests directly to a Pod, Node, or Service (e.g. `/api/v1/namespaces/<ns>/pods/<pod>/proxy`).
+- **Ingress / Reverse Proxy** — L7 (HTTP/HTTPS) proxy that routes external traffic to internal Services based on host/path rules.
+- **Proxy / Load Balancer in front of API Servers** — external TCP/HTTP load balancer or reverse proxy (e.g. cloud LB, HAProxy, NGINX) that distributes `kubectl`/API traffic across multiple Control Plane nodes running `kube-apiserver` for high availability.
+- **Cloud Load Balancer** — managed load balancing service provided by a cloud provider; typically provisioned automatically by a `LoadBalancer` Service or the Cloud Controller Manager.
+
+### Networking
+- **Egress** — traffic flowing from a Pod or Service to an external destination (outside the cluster). In case of AWS it uses Amazon VPC Container Network Interface (CNI) plugin to route traffic.
+- **Ingress** — traffic flowing into the cluster from an external source (e.g. user, external service, or client) to a Service or Pod.
+
+
 ### Traffic Policies
 
 #### External
@@ -189,6 +203,10 @@
 - **Ingress** — resource defining HTTP/HTTPS routing rules from outside the cluster to internal Services.
 - Requires an **Ingress Controller** (e.g. NGINX Ingress Controller, Traefik).
 
+### CNI
+
+- **CNI (Container Network Interface)** — standard specification and library for configuring network interfaces for containers; Kubernetes uses CNI plugins to assign Pods IP addresses, provide network connectivity, and enforce NetworkPolicy. Examples: **Calico**, **Cilium**, **Flannel**, **Weave Net**, **Canal** (Calico + Flannel), **AWS VPC CNI**, **Azure CNI**.
+
 ### Network Policy
 
 - **NetworkPolicy** — Ochroniarz. Pod/namespace-level firewall that decides which traffic between Pods/namespaces is allowed.
@@ -198,13 +216,13 @@
 
 ## 5. Storage
 
-- **PersistentVolume (PV)** - Physical or remote storage resource in the cluster.
-- **PersistentVolumeClaim (PVC)** - Storage request by a user/Pod; decouples storage configuration from the Pod.
-- **StorageClass** - Defines storage tiers (e.g. `fast-ssd`, `standard`) and enables dynamic provisioning.
+- **PersistentVolume (PV)** — Physical or remote storage resource in the cluster.
+- **PersistentVolumeClaim (PVC)** — Storage request by a user/Pod; decouples storage configuration from the Pod.
+- **StorageClass** — Defines storage tiers (e.g. `fast-ssd`, `standard`) and enables dynamic provisioning.
 
 ### StatefulSet and Storage
 
-- `volumeClaimTemplates` - creates a separate PVC for each Pod.
+- **volumeClaimTemplates** — creates a separate PVC for each Pod.
 - Volume is permanently bound to a specific replica (`db-0` → `pvc-db-0`).
 
 ---
@@ -213,8 +231,8 @@
 
 ### ConfigMap and Secret
 
-- **ConfigMap** - Non-confidential configuration data (key-value). Can be mounted as env vars or files.
-- **Secret** - Passwords, tokens, keys. Namespace-scoped; base64 encoded but not encrypted by default in `etcd`.
+- **ConfigMap** — Non-confidential configuration data (key-value). Can be mounted as env vars or files.
+- **Secret** — Passwords, tokens, keys. Namespace-scoped; base64 encoded but not encrypted by default in `etcd`.
 
 ### Selectors
 
@@ -309,8 +327,9 @@ spec:
 
 ### Service Mesh
 
-- **Service Mesh** — communication layer between microservices providing TLS, retries, circuit breakers.
-- Examples: Istio, Linkerd.
+- **Service Mesh** — communication layer between microservices providing TLS, retries, circuit breakers. Examples: Envoy, Istio, Linkerd.
+- **Sidecar Pattern** — each application Pod gets an additional proxy container (sidecar, e.g. Envoy) that intercepts all inbound and outbound network traffic, enabling mesh features without changing the application code.
+- **Envoy** — może przekazywać ruch HTTP/gRPC/TCP, wykonywać load balancing, obsługiwać TLS.
 
 
 
@@ -343,3 +362,6 @@ Kubernetes API Objects
     ├── Namespace
     ├── Node
     └── ResourceQuota
+
+
+4C's — Cloud, Cluster, Container, Code
