@@ -67,7 +67,7 @@ hr { border: none; border-top: 1px solid #ccc; margin: 2em 0; }
 </li>
 <li><strong>Controller Manager</strong> — The &quot;brain&quot; that drives actual cluster state toward desired state; includes Deployment, ReplicaSet, Node controllers, etc.
 </li>
-<li><strong>Cloud Controller Manager</strong> — Integrates the cluster with the cloud provider (AWS, Azure, GCP); handles LoadBalancers, volumes, and routes.
+<li><strong>Cloud Controller Manager</strong> — Integrates the cluster with the cloud provider (AWS, Azure, GCP); handles cloud-specific LoadBalancers, node routes, and node lifecycle. (Storage volumes are managed by CSI, not CCM.)
 </li>
 <li><strong>CoreDNS</strong> — Cluster DNS server (<code>coredns</code>) running in the <code>kube-system</code> namespace; provides service discovery via DNS names for Services and Pods.
 </li>
@@ -94,7 +94,7 @@ hr { border: none; border-top: 1px solid #ccc; margin: 2em 0; }
 </li>
 <li>Command: <code>kubectl get namespaces</code>.
 </li>
-<li>Object scopes: <code>cluster-wide</code>, <code>multi-namespace</code>, <code>single-namespace</code>.
+<li>Kubernetes objects are either <code>cluster-scoped</code> (e.g. Node, Namespace, StorageClass) or <code>namespace-scoped</code> (e.g. Pod, Service, Deployment).
 </li>
 </ul>
 <h3>Metadata</h3>
@@ -239,9 +239,9 @@ hr { border: none; border-top: 1px solid #ccc; margin: 2em 0; }
 <hr>
 <h2>4. Services and Networking</h2>
 <ul>
-<li><strong>Service</strong> — persists IP&#x27;s, DNS, load balancing
+<li><strong>Service</strong> — provides a stable virtual IP, DNS name, and load balancing for a set of Pods.
 </li>
-<li><strong>Load Balancing</strong> — distributing incoming network traffic across multiple Pods or Nodes to ensure high availability, scalability, and reliability. External (third-party), Ingress, Service, Internal (containers within pod).
+<li><strong>Load Balancing</strong> — distributing incoming network traffic across multiple Pods or Nodes to ensure high availability, scalability, and reliability. In Kubernetes this is provided by kube-proxy (Service), cloud LoadBalancers, and Ingress/Gateway controllers.
 </li>
 </ul>
 <h3>Service Types</h3>
@@ -324,7 +324,7 @@ hr { border: none; border-top: 1px solid #ccc; margin: 2em 0; }
 </ul>
 <h3>Network Policy</h3>
 <ul>
-<li><strong>NetworkPolicy</strong> — Ochroniarz. Pod/namespace-level firewall that decides which traffic between Pods/namespaces is allowed.
+<li><strong>NetworkPolicy</strong> — Virtual Firewall for POD/namespaces communication.
 </li>
 <li>Works only when the CNI plugin supports it.
 </li>
@@ -398,6 +398,9 @@ kubectl get namespaces                       # list Namespaces
 kubectl get pods --field-selector=status.phase=Running
 kubectl logs &lt;pod&gt;                           # container logs
 kubectl describe &lt;resource&gt; &lt;name&gt;           # details and events
+kubectl logs -n price-surf deployment/price-surf -f --tail=50
+kubectl logs -n price-surf -l app=price-surf --tail=100
+
 </code></pre>
 <h3>YAML Manifest</h3>
 <ul>
@@ -488,5 +491,35 @@ spec:
 <p>    ├── Node</p>
 <p>    └── ResourceQuota</p>
 <p>4C&#x27;s — Cloud, Cluster, Container, Code</p>
+<p>AAA - Authentication, Authorization, Accounting</p>
+<h1>CBCF Governance Structure</h1>
+<ul>
+<li>Governing Board - marketing, business oversight. Contains: Marketing Committee
+</li>
+<li>Technical Oversight Committee - defining and maintaining technical vision. Contains: Special Interest Groups (SIGs)
+</li>
+<li>End User Community - providing feedback from companies and startups. Contains End User SIGs, User Groups.
+</li>
+</ul>
+<p>CNCF Charter - structure, mission, membership tiers, definition of projects, gov policies, code of conduct, definitions, rules</p>
+<p>CNCF Values - fast is better than slow, open, fair, strong technical identity, clear boundaries, scalable, platform agnostic</p>
+<p>CNCF Project Maturity Levels: Sandbox, Incubating, Graduated</p>
+<p>Serverless - dynamic allocation of resources based on workload.</p>
+<p>Open Policy Agent (OPA) - general-purpose policy engine that enables policy-as-code. In Kubernetes it is commonly used (often via Gatekeeper) as a validating/mutating admission controller to enforce custom policies (e.g., required labels, image registries, resource limits).</p>
+<p>Why might you use multpile custom aschedulers alongside default scheduler? - To support specialized scheduling needs that the default scheduler cannot handle well (e.g., gang scheduling for AI/ML jobs)</p>
+<p>config file for kubectl - kubeconfig</p>
+<p>Kubernetes SIG - Special Interest Group – a community group focused on a specific area of Kubernetes (e.g., SIG Node, SIG Network, SIG Storage, SIG Apps).</p>
+<p>Prometheus metrics collecting model - pull</p>
+<p>Static Pods vs. Pods created by DaemonSet - Static Pods: Managed directly by the kubelet on a specific node (manifests in a local directory). Independent of the API server; mainly used for control-plane bootstrapping. DaemonSet Pods: Managed by the DaemonSet controller via the API server. Automatically ensure one Pod runs on every (or selected) node; support rolling updates, scaling, and full Kubernetes lifecycle management.</p>
+<p>Scheduler Profiles - A way to configure different sets of scheduling plugins and behaviors inside a single kube-scheduler instance. Each profile has a unique name; Pods select a profile via spec.schedulerName. Allows multiple scheduling strategies without running separate scheduler processes.</p>
+<p>Group overseeing overall direction of the Kuberntes project - Kubernetes Steering Committee. The governing body that provides high-level oversight of project governance, bylaws, values, structure, and non-technical direction.</p>
+<p>gVisor - Open-source userspace application kernel that reimplements the Linux syscall interface (the &quot;Sentry&quot;) and uses the OCI runtime <code>runsc</code> to sandbox containers in Docker or Kubernetes (e.g., GKE Sandbox), reducing host-kernel attack surface.</p>
+<p>Popular service mesh solutions - Istio, Linkerd, Consul Connect, Cilium (eBPF-based, sidecar-less), and Kuma. They provide mTLS, traffic management, observability, and resilience for service-to-service communication.</p>
+<p>Czy da się przełączyć trwale na dany namespace? - Yes — set the default namespace for the current context with <code>kubectl config set-context --current --namespace=&lt;namespace&gt;</code>. This is stored in kubeconfig and persists across commands; <code>kubens &lt;namespace&gt;</code> or editing <code>~/.kube/config</code> does the same.</p>
+<p>Affinity vs. Anti-Affinity - Affinity: Binds Pods to Nodes/other Pods based on labels (nodeAffinity, podAffinity, podAntiAffinity). Anti-Affinity: Prevents Pods from being scheduled together (preferredDuringScheduling, requiredDuringScheduling). Used for spreading or co-locating workloads.</p>
+<p>W to wątpię. W pytaniu name nie mogło być użyte.</p>
+<p>Which labels can be used to match to pod? - Any key-value labels in the Pod&#x27;s <code>metadata.labels</code>; Services and controllers match Pods with <code>selector.matchLabels</code> (equality) and/or <code>selector.matchExpressions</code> (set-based). Annotations cannot be used as selectors.</p>
+<p>Imperative Deployment - Specifying the exact steps required to achieve a desired state, rather than just defining the end state.</p>
+<p>Declarative Deployment - </p>
 </body>
 </html>

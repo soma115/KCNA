@@ -211,9 +211,8 @@ hr {{ border: none; border-top: 1px solid #ccc; margin: 2em 0; }}
 
 
 def show_stats(source_path):
-    """Wyświetla statystyki nauki i krzywą zapominania."""
+    """Wyświetla proste statystyki nauki: etap, postęp, pozostała praca."""
     cards = parse_notatki(source_path)
-    generate_html(source_path)
     progress_path = source_path.parent / f"progress_{source_path.stem}.json"
     if source_path.name == "notatki.md" and not progress_path.exists() and Path("progress.json").exists():
         progress = load_progress(Path("progress.json"))
@@ -222,30 +221,49 @@ def show_stats(source_path):
 
     due_cards = get_due_cards(cards, progress)
 
-    streak_counts = {}
-    for entry in progress.values():
-        s = entry.get("streak", 0)
-        streak_counts[s] = streak_counts.get(s, 0) + 1
+    # Próg, przy którym uznajemy fiszkę za opanowaną (kolejne powtórki co 8+ h)
+    MASTERED_STREAK = 5
+    mastered = 0
+    in_progress = 0
+    not_started = 0
+    remaining_to_master = 0
+    for question, answer in cards:
+        cid = card_id(question, answer)
+        entry = progress.get(cid)
+        if not entry:
+            not_started += 1
+            remaining_to_master += MASTERED_STREAK
+        else:
+            s = entry.get("streak", 0)
+            if s >= MASTERED_STREAK:
+                mastered += 1
+            else:
+                in_progress += 1
+                remaining_to_master += MASTERED_STREAK - s
 
-    level_stats = {}
+    total = len(cards)
+
     total_reviews = 0
-    rating_counts = {"1": 0, "2": 0}
+    known_reviews = 0
     for entry in progress.values():
         for h in entry.get("history", []):
             total_reviews += 1
-            r = h.get("rating")
-            if r in rating_counts:
-                rating_counts[r] += 1
-            sb = h.get("streak_before", 0)
-            if sb not in level_stats:
-                level_stats[sb] = {"1": 0, "2": 0}
-            if r in ("1", "2"):
-                level_stats[sb][r] += 1
+            if h.get("rating") == "2":
+                known_reviews += 1
+    accuracy = (known_reviews / total_reviews * 100) if total_reviews else 0
 
-    print(f"\nStatystyki dla: {source_path}")
-    print(f"Fiszki w notatkach: {len(cards)}")
-    print(f"Fiszki z postępem: {len(progress)}")
-    print(f"Fiszki do powtórzenia teraz: {len(due_cards)}")
+    if total == 0:
+        stage = "Brak fiszek"
+    elif mastered == 0:
+        stage = "Początek nauki"
+    elif mastered / total < 0.25:
+        stage = "Wczesny etap"
+    elif mastered / total < 0.5:
+        stage = "W trakcie nauki"
+    elif mastered / total < 0.75:
+        stage = "Zaawansowany"
+    else:
+        stage = "Ostatnie szlify"
 
     now = datetime.now()
     future_due = []
@@ -265,37 +283,38 @@ def show_stats(source_path):
     future_sorted = sorted(future_due)
 
     if not cards:
-        print("Następna sesja (5 fiszek): brak fiszek")
+        next_session = "brak fiszek"
     elif due_now >= 5:
-        print("Następna sesja (5 fiszek): teraz")
+        next_session = "teraz"
     elif due_now + len(future_sorted) < 5:
         if future_sorted:
             last_due = future_sorted[-1]
             until = last_due - now
-            print(f"Następna sesja (max {due_now + len(future_sorted)} fiszek): {last_due.strftime('%Y-%m-%d %H:%M')} (za {humanize_duration(until)})")
+            next_session = f"{last_due.strftime('%Y-%m-%d %H:%M')} (za {humanize_duration(until)})"
         else:
-            print("Następna sesja (5 fiszek): teraz")
+            next_session = "teraz"
     else:
         needed = 5 - due_now
         target_due = future_sorted[needed - 1]
         until = target_due - now
-        print(f"Następna sesja (5 fiszek): {target_due.strftime('%Y-%m-%d %H:%M')} (za {humanize_duration(until)})")
-    if streak_counts:
-        print("\nRozkład poziomów (streak):")
-        for s in sorted(streak_counts):
-            print(f"  poziom {s}: {streak_counts[s]}")
+        next_session = f"{target_due.strftime('%Y-%m-%d %H:%M')} (za {humanize_duration(until)})"
+
+    print(f"\nStatystyki dla: {source_path}")
+    print(f"\nEtap nauki: {stage}")
+    if total:
+        print(f"  Opanowane:       {mastered}/{total} ({mastered / total * 100:.0f}%)")
+        print(f"  W trakcie nauki: {in_progress}/{total} ({in_progress / total * 100:.0f}%)")
+        print(f"  Niezaczęte:      {not_started}/{total} ({not_started / total * 100:.0f}%)")
+    else:
+        print("  Brak fiszek w notatkach.")
+
+    print("\nDo zrobienia:")
+    print(f"  Do powtórzenia teraz:                    {due_now}")
+    print(f"  Szacowane powtórki do opanowania wszystkiego: {remaining_to_master}")
+    print(f"  Następna sesja (5 fiszek):               {next_session}")
+
     if total_reviews:
-        print(f"\nŁączna liczba powtórek: {total_reviews}")
-        print(f"  ocena 1 (nie umiem): {rating_counts['1']}")
-        print(f"  ocena 2 (umiem): {rating_counts['2']}")
-    if level_stats:
-        print("\nSkuteczność na poziomach (krzywa zapominania):")
-        for s in sorted(level_stats):
-            counts = level_stats[s]
-            total = counts["1"] + counts["2"]
-            if total:
-                pct = counts["2"] / total * 100
-                print(f"  poziom {s}: {pct:.0f}% ({counts['2']}/{total})")
+        print(f"\nSkuteczność ogólna: {known_reviews}/{total_reviews} ({accuracy:.0f}%)")
     print()
 
 
@@ -337,6 +356,14 @@ def parse_notatki(path):
     return cards
 
 
+def exit_with_stats(source_path, progress, cards, progress_path, message="Do zobaczenia!"):
+    """Kończy sesję, zapisuje postęp i wyświetla statystyki."""
+    prune_orphaned_progress(progress, cards)
+    save_progress(progress_path, progress)
+    show_stats(source_path)
+    print(message)
+
+
 def main():
     stats_mode = "--stats" in sys.argv
     args = [a for a in sys.argv[1:] if a != "--stats"]
@@ -352,7 +379,8 @@ def main():
     generate_html(source_path)
     if not cards:
         print("Brak fiszek do nauki.")
-        sys.exit(0)
+        show_stats(source_path)
+        return
 
     progress_path = source_path.parent / f"progress_{source_path.stem}.json"
     # Zachowaj zgodność ze starym progress.json dla domyślnych notatek
@@ -363,19 +391,16 @@ def main():
 
     due_cards = get_due_cards(cards, progress)
     if not due_cards:
-        prune_orphaned_progress(progress, cards)
-        save_progress(progress_path, progress)
-        print("Brak fiszek do powtórzenia na teraz. Do zobaczenia!")
-        sys.exit(0)
+        print("Brak fiszek do powtórzenia na teraz.")
+        exit_with_stats(source_path, progress, cards, progress_path)
+        return
 
     random.shuffle(due_cards)
     queue = deque(due_cards)
 
     print(f"Do powtórzenia dzisiaj: {len(queue)} fiszek. Naciśnij dowolny klawisz, aby rozpocząć.")
     if get_key() == "q":
-        prune_orphaned_progress(progress, cards)
-        save_progress(progress_path, progress)
-        print("Do zobaczenia!")
+        exit_with_stats(source_path, progress, cards, progress_path)
         return
 
     while queue:
@@ -391,7 +416,8 @@ def main():
 
         print(f"{label_front}: {front}")
         if get_key() == "q":
-            break
+            exit_with_stats(source_path, progress, cards, progress_path)
+            return
 
         print(f"\n{label_back}: {back}\n\n")
         print("Ocena: 1 = nie umiem, 2 = umiem, q = wyjście")
@@ -408,9 +434,7 @@ def main():
         while True:
             rating = get_key()
             if rating == "q":
-                prune_orphaned_progress(progress, cards)
-                save_progress(progress_path, progress)
-                print("Do zobaczenia!")
+                exit_with_stats(source_path, progress, cards, progress_path)
                 return
             if rating == "1":
                 new_streak = 0
@@ -428,9 +452,8 @@ def main():
 
         save_progress(progress_path, progress)
 
-    prune_orphaned_progress(progress, cards)
-    save_progress(progress_path, progress)
-    print("Do zobaczenia!")
+    exit_with_stats(source_path, progress, cards, progress_path)
+    return
 
 
 if __name__ == "__main__":

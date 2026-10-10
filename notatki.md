@@ -37,7 +37,7 @@
 - **etcd** — Distributed key-value store for the entire cluster state.
 - **Scheduler** — Assigns new Pods to Nodes based on resources, affinity, taints/tolerations; does not move already running Pods.
 - **Controller Manager** — The "brain" that drives actual cluster state toward desired state; includes Deployment, ReplicaSet, Node controllers, etc.
-- **Cloud Controller Manager** — Integrates the cluster with the cloud provider (AWS, Azure, GCP); handles LoadBalancers, volumes, and routes.
+- **Cloud Controller Manager** — Integrates the cluster with the cloud provider (AWS, Azure, GCP); handles cloud-specific LoadBalancers, node routes, and node lifecycle. (Storage volumes are managed by CSI, not CCM.)
 - **CoreDNS** — Cluster DNS server (`coredns`) running in the `kube-system` namespace; provides service discovery via DNS names for Services and Pods.
 
 ### Worker Nodes
@@ -55,7 +55,7 @@
 
 - Resource isolation scope in a cluster.
 - Command: `kubectl get namespaces`.
-- Object scopes: `cluster-wide`, `multi-namespace`, `single-namespace`.
+- Kubernetes objects are either `cluster-scoped` (e.g. Node, Namespace, StorageClass) or `namespace-scoped` (e.g. Pod, Service, Deployment).
 
 ### Metadata
 
@@ -150,8 +150,8 @@
 
 ## 4. Services and Networking
 
-- **Service** — persists IP's, DNS, load balancing
-- **Load Balancing** — distributing incoming network traffic across multiple Pods or Nodes to ensure high availability, scalability, and reliability. External (third-party), Ingress, Service, Internal (containers within pod).
+- **Service** — provides a stable virtual IP, DNS name, and load balancing for a set of Pods.
+- **Load Balancing** — distributing incoming network traffic across multiple Pods or Nodes to ensure high availability, scalability, and reliability. In Kubernetes this is provided by kube-proxy (Service), cloud LoadBalancers, and Ingress/Gateway controllers.
 
 ### Service Types
 
@@ -209,7 +209,7 @@
 
 ### Network Policy
 
-- **NetworkPolicy** — Ochroniarz. Pod/namespace-level firewall that decides which traffic between Pods/namespaces is allowed.
+- **NetworkPolicy** — Virtual Firewall for POD/namespaces communication.
 - Works only when the CNI plugin supports it.
 
 ---
@@ -278,6 +278,9 @@ kubectl get namespaces                       # list Namespaces
 kubectl get pods --field-selector=status.phase=Running
 kubectl logs <pod>                           # container logs
 kubectl describe <resource> <name>           # details and events
+kubectl logs -n price-surf deployment/price-surf -f --tail=50
+kubectl logs -n price-surf -l app=price-surf --tail=100
+
 ```
 
 ### YAML Manifest
@@ -365,3 +368,52 @@ Kubernetes API Objects
 
 
 4C's — Cloud, Cluster, Container, Code
+
+AAA - Authentication, Authorization, Accounting
+
+# CBCF Governance Structure
+- Governing Board - marketing, business oversight. Contains: Marketing Committee
+- Technical Oversight Committee - defining and maintaining technical vision. Contains: Special Interest Groups (SIGs)
+- End User Community - providing feedback from companies and startups. Contains End User SIGs, User Groups.
+
+CNCF Charter - structure, mission, membership tiers, definition of projects, gov policies, code of conduct, definitions, rules
+
+CNCF Values - fast is better than slow, open, fair, strong technical identity, clear boundaries, scalable, platform agnostic
+
+CNCF Project Maturity Levels: Sandbox, Incubating, Graduated
+
+Serverless - dynamic allocation of resources based on workload.
+
+Open Policy Agent (OPA) - general-purpose policy engine that enables policy-as-code. In Kubernetes it is commonly used (often via Gatekeeper) as a validating/mutating admission controller to enforce custom policies (e.g., required labels, image registries, resource limits).
+
+Why might you use multpile custom aschedulers alongside default scheduler? - To support specialized scheduling needs that the default scheduler cannot handle well (e.g., gang scheduling for AI/ML jobs)
+
+config file for kubectl - kubeconfig
+
+Kubernetes SIG - Special Interest Group – a community group focused on a specific area of Kubernetes (e.g., SIG Node, SIG Network, SIG Storage, SIG Apps).
+
+Prometheus metrics collecting model - pull
+
+Static Pods vs. Pods created by DaemonSet - Static Pods: Managed directly by the kubelet on a specific node (manifests in a local directory). Independent of the API server; mainly used for control-plane bootstrapping. DaemonSet Pods: Managed by the DaemonSet controller via the API server. Automatically ensure one Pod runs on every (or selected) node; support rolling updates, scaling, and full Kubernetes lifecycle management.
+
+Scheduler Profiles - A way to configure different sets of scheduling plugins and behaviors inside a single kube-scheduler instance. Each profile has a unique name; Pods select a profile via spec.schedulerName. Allows multiple scheduling strategies without running separate scheduler processes.
+
+Group overseeing overall direction of the Kuberntes project - Kubernetes Steering Committee. The governing body that provides high-level oversight of project governance, bylaws, values, structure, and non-technical direction.
+
+gVisor - Open-source userspace application kernel that reimplements the Linux syscall interface (the "Sentry") and uses the OCI runtime `runsc` to sandbox containers in Docker or Kubernetes (e.g., GKE Sandbox), reducing host-kernel attack surface.
+
+Popular service mesh solutions - Istio, Linkerd, Consul Connect, Cilium (eBPF-based, sidecar-less), and Kuma. They provide mTLS, traffic management, observability, and resilience for service-to-service communication.
+
+Czy da się przełączyć trwale na dany namespace? - Yes — set the default namespace for the current context with `kubectl config set-context --current --namespace=<namespace>`. This is stored in kubeconfig and persists across commands; `kubens <namespace>` or editing `~/.kube/config` does the same.
+
+Affinity vs. Anti-Affinity - Affinity: Binds Pods to Nodes/other Pods based on labels (nodeAffinity, podAffinity, podAntiAffinity). Anti-Affinity: Prevents Pods from being scheduled together (preferredDuringScheduling, requiredDuringScheduling). Used for spreading or co-locating workloads.
+
+W to wątpię. W pytaniu name nie mogło być użyte.
+Which labels can be used to match to pod? - Any key-value labels in the Pod's `metadata.labels`; Services and controllers match Pods with `selector.matchLabels` (equality) and/or `selector.matchExpressions` (set-based). Annotations cannot be used as selectors.
+
+Imperative Deployment - Specifying the exact steps required to achieve a desired state, rather than just defining the end state.
+
+Declarative Deployment - 
+
+https://www.facebook.com/reel/2222437985219825
+
