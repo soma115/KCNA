@@ -520,6 +520,40 @@ spec:
 <p>W to wątpię. W pytaniu name nie mogło być użyte.</p>
 <p>Which labels can be used to match to pod? - Any key-value labels in the Pod&#x27;s <code>metadata.labels</code>; Services and controllers match Pods with <code>selector.matchLabels</code> (equality) and/or <code>selector.matchExpressions</code> (set-based). Annotations cannot be used as selectors.</p>
 <p>Imperative Deployment - Specifying the exact steps required to achieve a desired state, rather than just defining the end state.</p>
-<p>Declarative Deployment - </p>
+<p>https://www.facebook.com/reel/2222437985219825</p>
+<p>Declarative Deployment - Opisujesz pożądany stan → Kubernetes sam go utrzymuje.</p>
+<p>StorageClass - Szablon dynamicznego tworzenia PersistentVolume (typ dysku, provisioner, parametry).</p>
+<p>volumeBindingMode - Kiedy volume jest wiązany z PVC: Immediate lub WaitForFirstConsumer.</p>
+<p>WaitForFirstConsumer - Volume powstaje dopiero gdy Pod zostanie zaplanowany na node (uwzględnia topologię).</p>
+<p>API Server - Główny punkt wejścia do Kubernetes API. Wszystko idzie przez niego.</p>
+<p>PodPriority - Priorytet Poda przy schedulingu i eviction (im wyższy, tym ważniejszy).</p>
+<p>PriorityClass - Nazwany priorytet (mapuje nazwę → wartość liczbową).</p>
+<p>EncryptionConfig - Konfiguracja szyfrowania danych w etcd (Secrets itp.).</p>
+<p>emptyDir - Tymczasowy volume żyjący tylko tak długo jak Pod. Znika wraz z Podem.</p>
+<p>Elementy Pod manifestu:</p>
+<ul>
+<li>metadata → nazwa, labels, annotations
+</li>
+<li>spec.containers → obraz, porty, zasoby, probes
+</li>
+<li>spec.volumes → dyski
+</li>
+<li>spec.affinity / tolerations → reguły schedulingu
+</li>
+<li>securityContext → uprawnienia
+</li>
+</ul>
+<p>Taints + Tolerations (unikalne klucze) - Taint odstrasza Pody. Toleration pozwala Podowi na dany taint. Unikalne klucze = precyzyjna izolacja node’ów.</p>
+<p>RBAC - Kontrola dostępu: Role + RoleBinding (kto co może robić).</p>
+<p>Budowa manifestu - apiVersion + kind + metadata + spec</p>
+<p>Saga Pattern - Rozproszona transakcja z kompensującymi akcjami (rollback krok po kroku).</p>
+<p>Circuit Breaker - Wyłącznik: po serii błędów przestaje wołać usługę (fail-fast).</p>
+<p>Event Sourcing - Stan = sekwencja zdarzeń. Aktualny stan = replay eventów.</p>
+<p>HPA vs VPA - HPA → więcej/mniej Podów (skalowanie poziome). VPA → więcej/mniej CPU/RAM w istniejącym Podzie (skalowanie pionowe)</p>
+<p>podAffinity - „Chcę być blisko tych Podów” (ten sam node / strefa).</p>
+<p>Contour - Ingress Controller oparty o Envoy.</p>
+<p>MetaILB - Load Balancer dla bare-metal Kubernetes (nadaje zewnętrzne IP).</p>
+<p>Calico - CNI + Network Policy (sieć i reguły ruchu między Podami).</p>
+<p>headless Service - Service bez ClusterIP. Zwraca bezpośrednio IP Podów (używane ze StatefulSetami i DNS).</p>
 </body>
 </html>

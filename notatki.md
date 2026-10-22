@@ -413,7 +413,54 @@ Which labels can be used to match to pod? - Any key-value labels in the Pod's `m
 
 Imperative Deployment - Specifying the exact steps required to achieve a desired state, rather than just defining the end state.
 
-Declarative Deployment - 
 
 https://www.facebook.com/reel/2222437985219825
 
+Declarative Deployment - Opisujesz pożądany stan → Kubernetes sam go utrzymuje.
+
+StorageClass - Szablon dynamicznego tworzenia PersistentVolume (typ dysku, provisioner, parametry).
+
+volumeBindingMode - Kiedy volume jest wiązany z PVC: Immediate lub WaitForFirstConsumer.
+
+WaitForFirstConsumer - Volume powstaje dopiero gdy Pod zostanie zaplanowany na node (uwzględnia topologię).
+
+API Server - Główny punkt wejścia do Kubernetes API. Wszystko idzie przez niego.
+
+PodPriority - Priorytet Poda przy schedulingu i eviction (im wyższy, tym ważniejszy).
+
+PriorityClass - Nazwany priorytet (mapuje nazwę → wartość liczbową).
+
+EncryptionConfig - Konfiguracja szyfrowania danych w etcd (Secrets itp.).
+
+emptyDir - Tymczasowy volume żyjący tylko tak długo jak Pod. Znika wraz z Podem.
+
+Elementy Pod manifestu:
+- metadata → nazwa, labels, annotations
+- spec.containers → obraz, porty, zasoby, probes
+- spec.volumes → dyski
+- spec.affinity / tolerations → reguły schedulingu
+- securityContext → uprawnienia
+
+Taints + Tolerations (unikalne klucze) - Taint odstrasza Pody. Toleration pozwala Podowi na dany taint. Unikalne klucze = precyzyjna izolacja node’ów.
+
+RBAC - Kontrola dostępu: Role + RoleBinding (kto co może robić).
+
+Budowa manifestu - apiVersion + kind + metadata + spec
+
+Saga Pattern - Rozproszona transakcja z kompensującymi akcjami (rollback krok po kroku).
+
+Circuit Breaker - Wyłącznik: po serii błędów przestaje wołać usługę (fail-fast).
+
+Event Sourcing - Stan = sekwencja zdarzeń. Aktualny stan = replay eventów.
+
+HPA vs VPA - HPA → więcej/mniej Podów (skalowanie poziome). VPA → więcej/mniej CPU/RAM w istniejącym Podzie (skalowanie pionowe)
+
+podAffinity - „Chcę być blisko tych Podów” (ten sam node / strefa).
+
+Contour - Ingress Controller oparty o Envoy.
+
+MetaILB - Load Balancer dla bare-metal Kubernetes (nadaje zewnętrzne IP).
+
+Calico - CNI + Network Policy (sieć i reguły ruchu między Podami).
+
+headless Service - Service bez ClusterIP. Zwraca bezpośrednio IP Podów (używane ze StatefulSetami i DNS).
