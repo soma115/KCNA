@@ -288,6 +288,13 @@ kubectl logs -n price-surf -l app=price-surf --tail=100
 - `---` in a single YAML file separates multiple resources.
 - Each manifest usually contains: `apiVersion`, `kind`, `metadata`, `spec`.
 
+Elementy Pod manifestu:
+- metadata → nazwa, labels, annotations
+- spec.containers → obraz, porty, zasoby, probes
+- spec.volumes → dyski
+- spec.affinity / tolerations → reguły schedulingu
+- securityContext → uprawnienia
+
 ```yaml
 apiVersion: apps/v1
 kind: Deployment
@@ -367,100 +374,95 @@ Kubernetes API Objects
     └── ResourceQuota
 
 
-4C's — Cloud, Cluster, Container, Code
+- **4C's** — Cloud, Cluster, Container, Code
 
-AAA - Authentication, Authorization, Accounting
+- **AAA** — Authentication, Authorization, Accounting
 
 # CBCF Governance Structure
-- Governing Board - marketing, business oversight. Contains: Marketing Committee
-- Technical Oversight Committee - defining and maintaining technical vision. Contains: Special Interest Groups (SIGs)
-- End User Community - providing feedback from companies and startups. Contains End User SIGs, User Groups.
+- **Governing Board** — marketing, business oversight. Contains: Marketing Committee
+- **Technical Oversight Committee** — defining and maintaining technical vision. Contains: Special Interest Groups (SIGs)
+- **End User Community** — providing feedback from companies and startups. Contains End User SIGs, User Groups.
 
-CNCF Charter - structure, mission, membership tiers, definition of projects, gov policies, code of conduct, definitions, rules
+- **CNCF Charter** — structure, mission, membership tiers, definition of projects, gov policies, code of conduct, definitions, rules
 
-CNCF Values - fast is better than slow, open, fair, strong technical identity, clear boundaries, scalable, platform agnostic
+- **CNCF Values** — fast is better than slow, open, fair, strong technical identity, clear boundaries, scalable, platform agnostic
 
-CNCF Project Maturity Levels: Sandbox, Incubating, Graduated
+- **CNCF Project Maturity Levels** — Sandbox, Incubating, Graduated
 
-Serverless - dynamic allocation of resources based on workload.
+- **Serverless** — dynamic allocation of resources based on workload.
 
-Open Policy Agent (OPA) - general-purpose policy engine that enables policy-as-code. In Kubernetes it is commonly used (often via Gatekeeper) as a validating/mutating admission controller to enforce custom policies (e.g., required labels, image registries, resource limits).
+- **Open Policy Agent (OPA)** — general-purpose policy engine that enables policy-as-code. In Kubernetes it is commonly used (often via Gatekeeper) as a validating/mutating admission controller to enforce custom policies (e.g., required labels, image registries, resource limits).
 
-Why might you use multpile custom aschedulers alongside default scheduler? - To support specialized scheduling needs that the default scheduler cannot handle well (e.g., gang scheduling for AI/ML jobs)
+- **Why might you use multiple custom schedulers alongside default scheduler?** — To support specialized scheduling needs that the default scheduler cannot handle well (e.g., gang scheduling for AI/ML jobs)
 
-config file for kubectl - kubeconfig
+- **config file for kubectl** — kubeconfig
 
-Kubernetes SIG - Special Interest Group – a community group focused on a specific area of Kubernetes (e.g., SIG Node, SIG Network, SIG Storage, SIG Apps).
+- **Kubernetes SIG** — Special Interest Group – a community group focused on a specific area of Kubernetes (e.g., SIG Node, SIG Network, SIG Storage, SIG Apps).
 
-Prometheus metrics collecting model - pull
+- **Prometheus metrics collecting model** — pull
 
-Static Pods vs. Pods created by DaemonSet - Static Pods: Managed directly by the kubelet on a specific node (manifests in a local directory). Independent of the API server; mainly used for control-plane bootstrapping. DaemonSet Pods: Managed by the DaemonSet controller via the API server. Automatically ensure one Pod runs on every (or selected) node; support rolling updates, scaling, and full Kubernetes lifecycle management.
+- **Static Pods vs. Pods created by DaemonSet** — Static Pods: Managed directly by the kubelet on a specific node (manifests in a local directory). Independent of the API server; mainly used for control-plane bootstrapping. DaemonSet Pods: Managed by the DaemonSet controller via the API server. Automatically ensure one Pod runs on every (or selected) node; support rolling updates, scaling, and full Kubernetes lifecycle management.
 
-Scheduler Profiles - A way to configure different sets of scheduling plugins and behaviors inside a single kube-scheduler instance. Each profile has a unique name; Pods select a profile via spec.schedulerName. Allows multiple scheduling strategies without running separate scheduler processes.
+- **Scheduler Profiles** — A way to configure different sets of scheduling plugins and behaviors inside a single kube-scheduler instance. Each profile has a unique name; Pods select a profile via spec.schedulerName. Allows multiple scheduling strategies without running separate scheduler processes.
 
-Group overseeing overall direction of the Kuberntes project - Kubernetes Steering Committee. The governing body that provides high-level oversight of project governance, bylaws, values, structure, and non-technical direction.
+- **Group overseeing overall direction of the Kubernetes project** — Kubernetes Steering Committee. The governing body that provides high-level oversight of project governance, bylaws, values, structure, and non-technical direction.
 
-gVisor - Open-source userspace application kernel that reimplements the Linux syscall interface (the "Sentry") and uses the OCI runtime `runsc` to sandbox containers in Docker or Kubernetes (e.g., GKE Sandbox), reducing host-kernel attack surface.
+- **gVisor** — Open-source userspace application kernel that reimplements the Linux syscall interface (the "Sentry") and uses the OCI runtime `runsc` to sandbox containers in Docker or Kubernetes (e.g., GKE Sandbox), reducing host-kernel attack surface.
 
-Popular service mesh solutions - Istio, Linkerd, Consul Connect, Cilium (eBPF-based, sidecar-less), and Kuma. They provide mTLS, traffic management, observability, and resilience for service-to-service communication.
+- **Popular service mesh solutions** — Istio, Linkerd, Consul Connect, Cilium (eBPF-based, sidecar-less), and Kuma. They provide mTLS, traffic management, observability, and resilience for service-to-service communication.
 
-Czy da się przełączyć trwale na dany namespace? - Yes — set the default namespace for the current context with `kubectl config set-context --current --namespace=<namespace>`. This is stored in kubeconfig and persists across commands; `kubens <namespace>` or editing `~/.kube/config` does the same.
+- **Czy da się przełączyć trwale na dany namespace?** — Yes — set the default namespace for the current context with `kubectl config set-context --current --namespace=<namespace>`. This is stored in kubeconfig and persists across commands; `kubens <namespace>` or editing `~/.kube/config` does the same.
 
-Affinity vs. Anti-Affinity - Affinity: Binds Pods to Nodes/other Pods based on labels (nodeAffinity, podAffinity, podAntiAffinity). Anti-Affinity: Prevents Pods from being scheduled together (preferredDuringScheduling, requiredDuringScheduling). Used for spreading or co-locating workloads.
+- **Affinity vs. Anti-Affinity** — Affinity: Binds Pods to Nodes/other Pods based on labels (nodeAffinity, podAffinity, podAntiAffinity). Anti-Affinity: Prevents Pods from being scheduled together (preferredDuringScheduling, requiredDuringScheduling). Used for spreading or co-locating workloads.
 
 W to wątpię. W pytaniu name nie mogło być użyte.
-Which labels can be used to match to pod? - Any key-value labels in the Pod's `metadata.labels`; Services and controllers match Pods with `selector.matchLabels` (equality) and/or `selector.matchExpressions` (set-based). Annotations cannot be used as selectors.
+- **Which labels can be used to match to pod?** — Any key-value labels in the Pod's `metadata.labels`; Services and controllers match Pods with `selector.matchLabels` (equality) and/or `selector.matchExpressions` (set-based). Annotations cannot be used as selectors.
 
-Imperative Deployment - Specifying the exact steps required to achieve a desired state, rather than just defining the end state.
+- **Imperative Deployment** — Specifying the exact steps required to achieve a desired state, rather than just defining the end state.
 
 
 https://www.facebook.com/reel/2222437985219825
 
-Declarative Deployment - Opisujesz pożądany stan → Kubernetes sam go utrzymuje.
+- **Declarative Deployment** — Opisujesz pożądany stan → Kubernetes sam go utrzymuje.
 
-StorageClass - Szablon dynamicznego tworzenia PersistentVolume (typ dysku, provisioner, parametry).
+- **StorageClass** — Szablon dynamicznego tworzenia PersistentVolume (typ dysku, provisioner, parametry).
 
-volumeBindingMode - Kiedy volume jest wiązany z PVC: Immediate lub WaitForFirstConsumer.
+- **volumeBindingMode** — Kiedy volume jest wiązany z PVC: Immediate lub WaitForFirstConsumer.
 
-WaitForFirstConsumer - Volume powstaje dopiero gdy Pod zostanie zaplanowany na node (uwzględnia topologię).
+- **WaitForFirstConsumer** — Volume powstaje dopiero gdy Pod zostanie zaplanowany na node (uwzględnia topologię).
 
-API Server - Główny punkt wejścia do Kubernetes API. Wszystko idzie przez niego.
+- **API Server** — Główny punkt wejścia do Kubernetes API. Wszystko idzie przez niego.
 
-PodPriority - Priorytet Poda przy schedulingu i eviction (im wyższy, tym ważniejszy).
+- **PodPriority** — Priorytet Poda przy schedulingu i eviction (im wyższy, tym ważniejszy).
 
-PriorityClass - Nazwany priorytet (mapuje nazwę → wartość liczbową).
+- **PriorityClass** — Nazwany priorytet (mapuje nazwę → wartość liczbowa).
 
-EncryptionConfig - Konfiguracja szyfrowania danych w etcd (Secrets itp.).
+- **EncryptionConfig** — Konfiguracja szyfrowania danych w etcd (Secrets itp.).
 
-emptyDir - Tymczasowy volume żyjący tylko tak długo jak Pod. Znika wraz z Podem.
+- **emptyDir** — Tymczasowy volume żyjący tylko tak długo jak Pod. Znika wraz z Podem.
 
-Elementy Pod manifestu:
-- metadata → nazwa, labels, annotations
-- spec.containers → obraz, porty, zasoby, probes
-- spec.volumes → dyski
-- spec.affinity / tolerations → reguły schedulingu
-- securityContext → uprawnienia
+- **Taints + Tolerations (unikalne klucze)** — Taint odstrasza Pody. Toleration pozwala Podowi na dany taint. Unikalne klucze = precyzyjna izolacja node’ów.
 
-Taints + Tolerations (unikalne klucze) - Taint odstrasza Pody. Toleration pozwala Podowi na dany taint. Unikalne klucze = precyzyjna izolacja node’ów.
+- **RBAC** — Kontrola dostępu: Role + RoleBinding (kto co może robić).
 
-RBAC - Kontrola dostępu: Role + RoleBinding (kto co może robić).
+- **Budowa manifestu** — apiVersion + kind + metadata + spec
 
-Budowa manifestu - apiVersion + kind + metadata + spec
+- **Saga Pattern** — Rozproszona transakcja z kompensującymi akcjami (rollback krok po kroku).
 
-Saga Pattern - Rozproszona transakcja z kompensującymi akcjami (rollback krok po kroku).
+- **Circuit Breaker** — Wyłącznik: po serii błędów przestaje wołać usługę (fail-fast).
 
-Circuit Breaker - Wyłącznik: po serii błędów przestaje wołać usługę (fail-fast).
+- **Event Sourcing** — Stan = sekwencja zdarzeń. Aktualny stan = replay eventów.
 
-Event Sourcing - Stan = sekwencja zdarzeń. Aktualny stan = replay eventów.
+- **HPA vs VPA** — HPA → więcej/mniej Podów (skalowanie poziome). VPA → więcej/mniej CPU/RAM w istniejącym Podzie (skalowanie pionowe)
 
-HPA vs VPA - HPA → więcej/mniej Podów (skalowanie poziome). VPA → więcej/mniej CPU/RAM w istniejącym Podzie (skalowanie pionowe)
+- **podAffinity** — „Chcę być blisko tych Podów” (ten sam node / strefa).
 
-podAffinity - „Chcę być blisko tych Podów” (ten sam node / strefa).
+- **Contour** — Ingress Controller oparty o Envoy.
 
-Contour - Ingress Controller oparty o Envoy.
+- **MetalLB** — Load Balancer dla bare-metal Kubernetes (nadaje zewnętrzne IP).
 
-MetaILB - Load Balancer dla bare-metal Kubernetes (nadaje zewnętrzne IP).
+- **Calico** — CNI + Network Policy (sieć i reguły ruchu między Podami).
 
-Calico - CNI + Network Policy (sieć i reguły ruchu między Podami).
+- **headless Service** — Service bez ClusterIP. Zwraca bezpośrednio IP Podów (używane ze StatefulSetami i DNS).
 
-headless Service - Service bez ClusterIP. Zwraca bezpośrednio IP Podów (używane ze StatefulSetami i DNS).
+- **Istio elements and functions** — Istio to service mesh: Pilot (zarządzanie ruchem), Citadel (security), Galley (konfiguracja), Sidecar (Envoy proxies), Mixer (monitoring, logging, quotas), Pilot (traffic management), Citadel (security), Galley (configuration), Sidecar (Envoy proxies), Mixer (monitoring, logging, quotas).

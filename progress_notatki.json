@@ -1368,8 +1368,8 @@
     ]
   },
   "341a2ef51f872312370f6f3b76ad3e2b": {
-    "next": "2026-08-13 15:58:08.435724",
-    "streak": 0,
+    "next": "2026-10-22 10:46:34.405496",
+    "streak": 1,
     "question": "StorageClass",
     "history": [
       {
@@ -1421,6 +1421,11 @@
         "time": "2026-08-13 15:58:08.435724",
         "rating": "1",
         "streak_before": 6
+      },
+      {
+        "time": "2026-10-22 10:16:34.405496",
+        "rating": "2",
+        "streak_before": 0
       }
     ]
   },
@@ -1589,8 +1594,8 @@
     ]
   },
   "c7d393892880cc3374c5474526351c66": {
-    "next": "2026-08-12 02:09:06.452279",
-    "streak": 7,
+    "next": "2026-10-25 02:24:04.211224",
+    "streak": 8,
     "question": "Secret",
     "history": [
       {
@@ -1637,6 +1642,11 @@
         "time": "2026-08-10 18:09:06.452279",
         "rating": "2",
         "streak_before": 6
+      },
+      {
+        "time": "2026-10-22 10:24:04.211224",
+        "rating": "2",
+        "streak_before": 7
       }
     ]
   },
@@ -1852,8 +1862,8 @@
     ]
   },
   "e81f890cfd9b5b3371eac64aca665fc4": {
-    "next": "2026-08-13 16:48:59.127138",
-    "streak": 2,
+    "next": "2026-10-22 12:24:25.384795",
+    "streak": 3,
     "question": "PersistentVolumeClaim (PVC)",
     "history": [
       {
@@ -1910,6 +1920,11 @@
         "time": "2026-08-13 15:48:59.127138",
         "rating": "2",
         "streak_before": 1
+      },
+      {
+        "time": "2026-10-22 10:24:25.384795",
+        "rating": "2",
+        "streak_before": 2
       }
     ]
   },
@@ -2075,8 +2090,8 @@
     ]
   },
   "90954af5dbd6fe55ab645514e5351af2": {
-    "next": "2026-08-14 23:52:38.011853",
-    "streak": 7,
+    "next": "2026-10-25 02:24:30.462763",
+    "streak": 8,
     "question": "Annotations",
     "history": [
       {
@@ -2118,6 +2133,11 @@
         "time": "2026-08-13 15:52:38.011853",
         "rating": "2",
         "streak_before": 6
+      },
+      {
+        "time": "2026-10-22 10:24:30.462763",
+        "rating": "2",
+        "streak_before": 7
       }
     ]
   },
@@ -3341,7 +3361,7 @@
     ]
   },
   "c2b5c39ec1e239b08b7be1c9fbc92e26": {
-    "next": "2026-08-13 15:53:30.570175",
+    "next": "2026-10-22 10:15:31.980788",
     "streak": 0,
     "question": "kubectl proxy",
     "history": [
@@ -3359,16 +3379,26 @@
         "time": "2026-08-13 15:53:30.570175",
         "rating": "1",
         "streak_before": 0
+      },
+      {
+        "time": "2026-10-22 10:15:31.980788",
+        "rating": "1",
+        "streak_before": 0
       }
     ]
   },
   "3472532dc9125ba8efa45cf67b3f4fa0": {
-    "next": "2026-08-10 17:55:59.461573",
+    "next": "2026-10-22 10:20:21.518501",
     "streak": 0,
     "question": "Deployment: kind",
     "history": [
       {
         "time": "2026-08-10 17:55:59.461573",
+        "rating": "1",
+        "streak_before": 0
+      },
+      {
+        "time": "2026-10-22 10:20:21.518501",
         "rating": "1",
         "streak_before": 0
       }
@@ -3502,8 +3532,8 @@
     ]
   },
   "35c6ccbf1add4e9f24e3863c5d6f9fc0": {
-    "next": "2026-08-13 16:17:24.177245",
-    "streak": 0,
+    "next": "2026-10-22 10:45:25.573872",
+    "streak": 1,
     "question": "StatefulSet: storage",
     "history": [
       {
@@ -3524,6 +3554,11 @@
       {
         "time": "2026-08-13 16:17:24.177245",
         "rating": "1",
+        "streak_before": 0
+      },
+      {
+        "time": "2026-10-22 10:15:25.573872",
+        "rating": "2",
         "streak_before": 0
       }
     ]
@@ -3619,13 +3654,18 @@
     ]
   },
   "afc6ccadc03a935e9eeadb2e869f8016": {
-    "next": "2026-08-11 21:00:49.925226",
-    "streak": 0,
+    "next": "2026-10-22 10:54:12.307230",
+    "streak": 1,
     "question": "Deployment Controller: role",
     "history": [
       {
         "time": "2026-08-11 21:00:49.925226",
         "rating": "1",
+        "streak_before": 0
+      },
+      {
+        "time": "2026-10-22 10:24:12.307230",
+        "rating": "2",
         "streak_before": 0
       }
     ]
@@ -3684,13 +3724,18 @@
     ]
   },
   "2d4583bfad363341f8af191ed9b20cb2": {
-    "next": "2026-08-13 15:48:52.574851",
-    "streak": 0,
+    "next": "2026-10-22 10:45:52.542908",
+    "streak": 1,
     "question": "Startup Probe",
     "history": [
       {
         "time": "2026-08-13 15:48:52.574851",
         "rating": "1",
+        "streak_before": 0
+      },
+      {
+        "time": "2026-10-22 10:15:52.542908",
+        "rating": "2",
         "streak_before": 0
       }
     ]
@@ -3807,14 +3852,19 @@
     ]
   },
   "30fa4120df7a9e080f6a53d987770618": {
-    "next": "2026-08-13 16:26:19.750745",
-    "streak": 1,
+    "next": "2026-10-22 10:19:18.400854",
+    "streak": 0,
     "question": "Deployment: pod names",
     "history": [
       {
         "time": "2026-08-13 15:56:19.750745",
         "rating": "2",
         "streak_before": 0
+      },
+      {
+        "time": "2026-10-22 10:19:18.400854",
+        "rating": "1",
+        "streak_before": 1
       }
     ]
   },
@@ -3862,6 +3912,54 @@
       {
         "time": "2026-08-13 16:19:13.019641",
         "rating": "2",
+        "streak_before": 0
+      }
+    ]
+  },
+  "190e8f2e035875a3dd40e8edfbba8215": {
+    "next": "2026-10-22 10:15:05.659341",
+    "streak": 0,
+    "question": "**Managed Kubernetes",
+    "history": [
+      {
+        "time": "2026-10-22 10:15:05.659341",
+        "rating": "1",
+        "streak_before": 0
+      }
+    ]
+  },
+  "dcc40f2712145a54f59e932c89070091": {
+    "next": "2026-10-22 10:16:43.072363",
+    "streak": 0,
+    "question": "Saga Pattern",
+    "history": [
+      {
+        "time": "2026-10-22 10:16:43.072363",
+        "rating": "1",
+        "streak_before": 0
+      }
+    ]
+  },
+  "16ad7429bc9d039d776cb96e72624264": {
+    "next": "2026-10-22 10:50:00.479155",
+    "streak": 1,
+    "question": "**Local / lightweight distributions",
+    "history": [
+      {
+        "time": "2026-10-22 10:20:00.479155",
+        "rating": "2",
+        "streak_before": 0
+      }
+    ]
+  },
+  "e05ddcc7a85149a184f824dbd7a93f01": {
+    "next": "2026-10-22 10:23:13.804923",
+    "streak": 0,
+    "question": "PriorityClass",
+    "history": [
+      {
+        "time": "2026-10-22 10:23:13.804923",
+        "rating": "1",
         "streak_before": 0
       }
     ]
