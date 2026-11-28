@@ -1,299 +1,237 @@
 # KCNA — Kubernetes and Cloud Native Associate
 
-## 1. Cloud Native Fundamentals
+Notatki do nauki podstaw Kubernetes i ekosystemu cloud native. Szczegóły mogą zależeć od wersji klastra, dystrybucji i użytych dodatków.
 
-- **Cloud Native Computing Foundation** — CNCF. Organization that hosts cloud native projects, including Kubernetes.
-- **Kubernetes and Cloud Native Associate** — KCNA. Entry-level CNCF certification covering Kubernetes and cloud native architecture.
+## Spis treści
 
-### Application Architecture
+1. [Cloud native](#1-cloud-native)
+2. [Architektura Kubernetes](#2-architektura-kubernetes)
+3. [Workloady i planowanie](#3-workloady-i-planowanie)
+4. [Sieć i usługi](#4-sieć-i-usługi)
+5. [Przechowywanie danych](#5-przechowywanie-danych)
+6. [Konfiguracja i bezpieczeństwo](#6-konfiguracja-i-bezpieczeństwo)
+7. [Skalowanie i obserwowalność](#7-skalowanie-i-obserwowalność)
+8. [Dostarczanie aplikacji i ekosystem](#8-dostarczanie-aplikacji-i-ekosystem)
+9. [Manifesty i kubectl](#9-manifesty-i-kubectl)
+10. [Szybkie porównania](#10-szybkie-porównania)
+11. [Pojęcia uzupełniające](#11-pojęcia-uzupełniające)
 
-- **Monolithic** — A single large application containing all services; harder to scale and replace.
-- **Microservices** — Small, independent, stateless services that can be deployed and scaled separately.
+## 1. Cloud native
 
-### Containers
+### Podstawowe pojęcia
 
-- **Docker** — platform for building, distributing, and running containers; enables better server resource utilization.
-- **Kubernetes** — platform for automated deployment, scaling, and management of containerized applications.
+- **Cloud native** — sposób projektowania i uruchamiania aplikacji z myślą o automatyzacji, odporności, skalowaniu i częstych wdrożeniach. Nie oznacza wyłącznie chmury publicznej.
+- **CNCF** (*Cloud Native Computing Foundation*) — fundacja hostująca i wspierająca projekty cloud native, w tym Kubernetes.
+- **KCNA** (*Kubernetes and Cloud Native Associate*) — podstawowy certyfikat CNCF dotyczący Kubernetes i pojęć cloud native.
+- **Monolit** — aplikacja wdrażana jako całość; jej części trudniej niezależnie skalować i wydawać.
+- **Mikroserwisy** — mniejsze, luźno powiązane usługi wdrażane i skalowane niezależnie. Nie muszą być bezstanowe, choć bezstanowość ułatwia skalowanie.
+- **Kontener** — izolowany proces współdzielący jądro systemu hosta; obraz zawiera aplikację i jej zależności. Kontener nie jest pełną maszyną wirtualną.
+- **Docker** — popularne narzędzia do budowania i uruchamiania obrazów/kontenerów; Kubernetes nie wymaga silnika Docker.
+- **Kubernetes** — platforma orkiestracji kontenerów: deklarujemy stan, a kontrolery starają się go utrzymywać.
+- **Deklaratywność** — opisujemy *jaki stan* chcemy uzyskać; kontrolery uzgadniają stan rzeczywisty z deklarowanym. Imperatywność opisuje konkretne polecenia/kroki.
 
-### Plugin Model
+### Dystrybucje i rozszerzalność
 
-- **In-Tree** — Functionality built directly into the Kubernetes source code.
-- **Out-of-Tree** — Functionality implemented by external plugins (e.g. CSI, CNI, cloud provider controllers).
+- **Lokalne / lekkie klastry:** `kind`, `minikube`, `k3s`, `k3d`, `MicroK8s`.
+- **Usługi zarządzane:** GKE (Google), EKS (AWS), AKS (Azure), OKE (Oracle), IKS (IBM), DOKS (DigitalOcean) i inne.
+- **Dystrybucja zgodna z Kubernetes** przechodzi testy CNCF conformance; zgodność nie oznacza identycznych dodatków ani konfiguracji.
+- **In-tree** — funkcja/integracja dostarczana w repozytorium Kubernetes. **Out-of-tree** — rozwijana osobno, np. sterownik CNI/CSI lub integracja dostawcy chmury.
+- **CNI** — interfejs/pluginy sieciowe; **CSI** — interfejs/pluginy storage; **CRI** — interfejs między kubeletem a runtime kontenerów.
+- Przykłady platform wieloklastrowych i dystrybucji: OpenShift, Rancher, VMware Tanzu, Azure Arc, Google Anthos. To nie zawsze usługi tego samego rodzaju co zarządzany klaster.
 
-### Kubernetes Distributions and Providers
+## 2. Architektura Kubernetes
 
-- **Local / lightweight distributions:** `minikube`, `kind`, `k3s`, `k3d`, `microk8s`.
-- **Managed Kubernetes:** GKE (Google), EKS (AWS), AKS (Azure), OKE (Oracle), IKS (IBM), DOKS (DigitalOcean), CIVO.
-- **Multi-cluster management platforms:** Red Hat OpenShift, Rancher, VMware Tanzu, Platform9, Azure Arc, Google Anthos, Rafay, Weave Kubernetes Platform.
-- **CNCF Certified Kubernetes Distribution** — a Kubernetes distribution that passed CNCF conformance tests and is compliant with upstream Kubernetes.
+Klaster składa się z **control plane** (zarządzanie stanem) i **węzłów roboczych** (uruchamianie Podów). W usługach zarządzanych control plane zwykle obsługuje dostawca.
 
----
+### Control plane
 
-## 2. Kubernetes Architecture
+- **kube-apiserver** — punkt wejścia do Kubernetes API; realizuje uwierzytelnianie, autoryzację i admission. Pozostałe komponenty odczytują/zapisują stan za pośrednictwem API Servera.
+- **etcd** — spójny, rozproszony magazyn klucz-wartość przechowujący stan klastra. Dostęp do niego należy chronić; szyfrowanie at-rest wymaga konfiguracji.
+- **kube-scheduler** — wybiera węzeł dla nieprzypisanego Poda, uwzględniając m.in. zasoby, affinity, selektory i taints. Nie przenosi działających Podów.
+- **kube-controller-manager** — uruchamia kontrolery uzgadniające stan, np. Deployment/ReplicaSet, Node i Job.
+- **cloud-controller-manager** — opcjonalna integracja z chmurą, np. cykl życia węzłów, trasy czy load balancery. Storage obsługują zwykle sterowniki CSI.
+- **CoreDNS** — częsty dodatek klastra do rozwiązywania nazw Service i, zależnie od konfiguracji, Podów.
 
-### Control Plane
+### Węzły robocze
 
-- **API Server (`kube-apiserver`)** — Central endpoint for `kubectl`, UIs, and HTTP/REST requests; the only component that talks directly to `etcd`.
-- **etcd** — Distributed key-value store for the entire cluster state.
-- **Scheduler** — Assigns new Pods to Nodes based on resources, affinity, taints/tolerations; does not move already running Pods.
-- **Controller Manager** — The "brain" that drives actual cluster state toward desired state; includes Deployment, ReplicaSet, Node controllers, etc.
-- **Cloud Controller Manager** — Integrates the cluster with the cloud provider (AWS, Azure, GCP); handles cloud-specific LoadBalancers, node routes, and node lifecycle. (Storage volumes are managed by CSI, not CCM.)
-- **CoreDNS** — Cluster DNS server (`coredns`) running in the `kube-system` namespace; provides service discovery via DNS names for Services and Pods.
+- **kubelet** — agent węzła; dba o uruchomienie i utrzymanie przypisanych Podów.
+- **Container runtime** — pobiera obrazy i uruchamia kontenery, np. `containerd` lub `CRI-O`.
+- **kube-proxy** — w typowej instalacji programuje reguły przekazywania ruchu Service (np. `iptables`/IPVS); nie jest wymagany w każdej implementacji sieci.
 
-### Worker Nodes
+### Przepływ żądań i stan
 
-- **Kubelet** — Agent on every Node; talks to the API Server and ensures Pod containers are running and healthy.
-- **Container Runtime** — Runs containers (e.g. `containerd`, `CRI-O`).
-- **Kube Proxy** — Recepcjonista. Manages network rules (e.g. `iptables`/`ipvs`) and routes traffic to Pods; implements `externalTrafficPolicy`/`internalTrafficPolicy`.
+- Klient (`kubectl`) → API Server → uwierzytelnianie/autoryzacja/admission → odczyt lub zapis w etcd.
+- Kontrolery i scheduler obserwują API Server i podejmują decyzje na podstawie deklarowanego stanu.
+- Kubelet komunikuje się z API Serverem i uruchamia kontenery przez CRI z runtime. To nie jest jedna liniowa ścieżka `API Server → kubelet → CRI → kontener` dla każdego żądania.
 
-### Container Runtime Interface (CRI)
+### Zakres zasobów i metadane
 
-- **CRI** — standard API interface that lets **Kubelet** talk to any container runtime (`containerd`, `CRI-O`) in a uniform way.
-- **CRI Path** — **API Server → Kubelet → CRI → Container Runtime → Containers**.
+- **Namespace** — logiczny zakres nazw i izolacji wielu zasobów; sam w sobie nie stanowi granicy bezpieczeństwa.
+- **Zasoby klastrowe:** `Node`, `Namespace`, `PersistentVolume`, `StorageClass`, `ClusterRole`. **Namespaced:** `Pod`, `Service`, `Deployment`, `ConfigMap`, `Secret`, `Role`.
+- **Label** — para klucz-wartość używana do identyfikowania i wybierania obiektów.
+- **Selector** — reguła dopasowująca obiekty po labelach.
+- **Annotation** — dodatkowe metadane; nie służy do selekcji.
 
-### Namespace
-
-- Resource isolation scope in a cluster.
-- Command: `kubectl get namespaces`.
-- Kubernetes objects are either `cluster-scoped` (e.g. Node, Namespace, StorageClass) or `namespace-scoped` (e.g. Pod, Service, Deployment).
-
-### Metadata
-
-- **Labels** — identifying metadata used by selectors.
-- **Annotations** — non-identifying, arbitrary metadata (e.g. for external tools).
-
----
-
-## 3. Workloads
+## 3. Workloady i planowanie
 
 ### Pod
 
-- **Pod** — the smallest deployable unit in Kubernetes; contains one or more containers.
-- Containers inside a Pod:
-  - share `localhost` and can communicate via ports,
-  - share Volumes,
-  - share the network namespace (same IP).
-- Pods are almost always managed indirectly through Controllers (Deployment, StatefulSet, etc.).
-- Command: `kubectl get pod -o wide`.
+- **Pod** — najmniejsza jednostka wdrożeniowa; zawiera jeden lub więcej ściśle współpracujących kontenerów.
+- Kontenery w Podzie współdzielą sieć (jeden IP i przestrzeń portów, komunikacja przez `localhost`) i mogą współdzielić zamontowane wolumeny.
+- Pod jest ulotny: po usunięciu nowy Pod może mieć inny UID/IP. Zwykle zarządza nim kontroler.
 
-### Probes
+### Kontrolery workloadów
 
-- **Probes** — diagnostic checks performed by the `Kubelet` on a container to determine its health and availability.
-- **Liveness Probe** — checks if the container is still running; if it fails, the container is restarted.
-- **Readiness Probe** — checks if the container is ready to accept traffic; if it fails, the Pod is removed from Service endpoints.
-- **Startup Probe** — checks whether the application has started successfully; disables Liveness and Readiness checks until the application starts, useful for slow-starting containers.
+| Obiekt | Zastosowanie i zachowanie |
+|---|---|
+| **Deployment** | Dla typowych aplikacji bezstanowych. Zarządza ReplicaSetami, aktualizacjami i rewizjami; domyślnie aktualizuje stopniowo (`RollingUpdate`). |
+| **ReplicaSet** | Utrzymuje zadaną liczbę Podów pasujących do selektora; zwykle zarządza nim Deployment. |
+| **StatefulSet** | Dla aplikacji wymagających stabilnej tożsamości i często osobnego wolumenu na replikę. Nazwy np. `db-0`, `db-1`; domyślnie skaluje uporządkowanie, ale istnieje `podManagementPolicy: Parallel`. |
+| **DaemonSet** | Uruchamia Poda na każdym kwalifikującym się węźle lub wybranym zbiorze; np. agent logów. |
+| **Job** | Uruchamia zadanie do ukończenia, zgodnie z liczbą wymaganych sukcesów i retry. |
+| **CronJob** | Tworzy Job według harmonogramu cron. Zadania powinny być odporne na ponowienia. |
 
-### Deployment vs ReplicaSet vs StatefulSet
+Deployment/ReplicaSet nie wymagają bezstanowości ani `ReadWriteMany`, ale są najczęściej używane dla wymiennych replik. StatefulSet nie konfiguruje samodzielnie replikacji/spójności bazy.
 
-#### Deployment
+### Probes, zasoby i planowanie
 
-- **Deployment: application type** `Stateless` — applications that can be scaled horizontally and replaced without keeping identity or persistent storage.
-- **Deployment: manages** — `ReplicaSets`, which in turn create and manage the actual Pods.
-- **Deployment: pod names** — `random hash` suffixes (e.g. `nginx-7d8f9b-xyz12`) that change every time a Pod is recreated.
-- **Deployment: identity** — `none`; individual Pods are interchangeable and can be replaced at any time.
-- **Deployment: storage** — `optional and shared`; when used, it is typically a `ReadWriteMany` volume shared by all replicas.
-- **Deployment: create / delete** — `parallel`; all Pods are created and removed at the same time.
-- **Deployment: typical Service** — `ClusterIP`, which provides internal load balancing and a stable DNS name.
-- **Deployment: examples** — `nginx` web server, REST APIs, and other stateless frontends or backends.
+- **Liveness probe** — niepowodzenie może spowodować restart kontenera.
+- **Readiness probe** — decyduje, czy Pod może przyjmować ruch; niegotowy Pod nie jest gotowym endpointem Service.
+- **Startup probe** — daje czas na start; do jej sukcesu kubelet nie wykonuje liveness/readiness.
+- Zła liveness może wywoływać pętlę restartów; readiness steruje ruchem, nie restartem.
+- **Requests** — zasoby wymagane przez kontener, brane pod uwagę przez scheduler. **Limits** — górne ograniczenia; limit CPU może throttlingować, limit pamięci może zakończyć kontener (`OOMKilled`).
+- **`nodeSelector`** — prosty wybór węzła po labelach. **Node affinity** — bardziej elastyczne reguły wymagane lub preferowane.
+- **Pod affinity/anti-affinity** — umieszcza Pody względem innych Podów i topologii; anti-affinity unika współlokacji.
+- **Taint** odpycha Pody; **toleration** pozwala tolerować taint, ale sama nie wymusza umieszczenia na węźle.
+- **PriorityClass / PodPriority** — priorytet liczbowy; scheduler może użyć preemption, by zwolnić miejsce dla ważniejszego Poda.
+- **Scheduler profile** — zestaw pluginów w jednej instancji schedulera; Pod wybiera go przez `spec.schedulerName`. Osobny scheduler to osobny proces/konfiguracja.
+- **Static Pod** — kubelet zarządza nim z lokalnego manifestu, często do bootstrapu control plane. **DaemonSet Pod** tworzy kontroler przez API Server.
 
-#### ReplicaSet
+## 4. Sieć i usługi
 
-- **ReplicaSet: application type** — `stateless` Pods that are identical and can run on any Node in the cluster.
-- **ReplicaSet: manages** — `Pods` directly, ensuring the desired number of replicas is running.
-- **ReplicaSet: pod names** — `random`, generated from a hash of the Pod template so they are not predictable.
-- **ReplicaSet: identity** — `none`; Pods are not uniquely addressed and can be recreated freely.
-- **ReplicaSet: storage** — `optional`; when used, it is usually shared storage rather than one volume per Pod.
-- **ReplicaSet: create / delete** — `parallel`; all Pods are created and removed simultaneously.
-- **ReplicaSet: typical Service** — `ClusterIP`, used to expose the replicas internally.
-- **ReplicaSet: examples** — `middle layer` workers or backend services, though in practice usually managed by a Deployment.
+### Model sieciowy
 
-#### StatefulSet
+- **CNI** — plugin sieciowy zapewnia adresację i łączność Podów; funkcje zależą od implementacji. Przykłady: Calico, Cilium, Flannel, AWS VPC CNI, Azure CNI.
+- **Ingress (kierunek ruchu)** — przychodzący do klastra; **egress** — wychodzący z Poda/klastra.
+- **NetworkPolicy** — reguły dozwolonego ruchu do/z wybranych Podów. Działa tylko z pluginem sieciowym egzekwującym te reguły.
 
-- **StatefulSet: application type** — `stateful` applications that require stable network identity and persistent storage.
-- **StatefulSet: manages** — `Pods directly` and keeps a stable, ordered identity for each one.
-- **StatefulSet: pod names** — `stable and ordered` (e.g. `db-0`, `db-1`, `db-2`) so each replica has a predictable name.
-- **StatefulSet: identity** — `persistent`; each Pod keeps its name, network identity, and storage across restarts.
-- **StatefulSet: storage** — `volumeClaimTemplates`; each Pod gets its own dedicated persistent volume.
-- **StatefulSet: create / delete** — `ordered` (0, 1, 2...) when scaling up and `reverse order` when scaling down for safety.
-- **StatefulSet: typical Service** — `Headless` (`clusterIP: None`), which exposes individual Pod DNS records instead of a virtual IP.
-- **StatefulSet: examples** — `PostgreSQL`, `Kafka`, `ZooKeeper`, and other clustered databases.
+### Service
 
-- **Deployment** — declarative template for a stateless application; manages revisions and maintains the desired number of replicas through ReplicaSets.
-- **Deployment Controller** — component inside `kube-controller-manager` that reconciles the declared Deployment state. May be complemented/replaced by GitOps tools (ArgoCD, FluxCD).
-- Hierarchy: **Deployment → ReplicaSet → Pod** or **Deployment → (GitOps) → ReplicaSet → Pod**.
+**Service** zapewnia stabilny adres/nazwę dla zestawu Podów. Wybiera je labelami, a gotowe endpointy są publikowane głównie w obiektach EndpointSlice.
 
-#### Deployment API object
+| Typ Service | Znaczenie |
+|---|---|
+| **ClusterIP** | Domyślny; wirtualny adres wewnątrz klastra. |
+| **NodePort** | Port na węzłach (zwykle `30000–32767`); często podstawa dla LoadBalancer. |
+| **LoadBalancer** | Prosi integrację środowiska o zewnętrzny load balancer; bez providera może nie otrzymać zewnętrznego adresu. MetalLB jest opcją dla bare metal. |
+| **ExternalName** | Alias DNS (`CNAME`) do zewnętrznej nazwy; nie proxy'uje ruchu do Podów. |
+| **Headless** (`clusterIP: None`) | Bez wirtualnego IP; DNS może zwracać adresy endpointów. Przydatny m.in. ze StatefulSet. |
 
-- **Deployment: kind** — `Kubernetes API object` (`apps/v1 Deployment`) declared by the user to define the desired application state.
-- **Deployment: location** — `etcd` via the API Server; it is the persistent source of truth for the desired state.
-- **Deployment: created by** — `user`, `Helm`, or `GitOps` tools such as ArgoCD or FluxCD.
-- **Deployment: role** — `declares desired state`, including the container image, number of replicas, and update strategy.
+- **EndpointSlice** — skalowalny podział endpointów Service na mniejsze obiekty; preferowana reprezentacja zamiast starszego `Endpoints`.
+- **`externalTrafficPolicy: Cluster`** — ruch zewnętrzny może trafić do endpointu na innym węźle; źródłowy IP może zostać ukryty przez NAT.
+- **`externalTrafficPolicy: Local`** — ruch tylko do lokalnych endpointów; zwykle zachowuje źródłowy IP, ale węzeł bez lokalnego endpointu nie obsłuży tego ruchu.
+- **`internalTrafficPolicy: Cluster|Local`** — określa, czy ruch wewnętrzny może trafić do endpointów w całym klastrze, czy tylko lokalnych.
+- `externalTrafficPolicy` i `internalTrafficPolicy` są ustawieniami Service; kube-proxy typowo programuje reguły ich obsługi.
 
-#### Deployment Controller
+### Ingress, Gateway API i proxy
 
-- **Deployment Controller: kind** — `Control process` running as part of `kube-controller-manager`.
-- **Deployment Controller: location** — `kube-controller-manager` on the Control Plane.
-- **Deployment Controller: created by** — `part of Kubernetes` itself; it is not created by users.
-- **Deployment Controller: role** — `reconciles actual state` with the desired state by creating, updating, and scaling ReplicaSets.
+- **Ingress** — obiekt opisujący reguły HTTP/HTTPS (host/ścieżka) do Service. Sam nie obsługuje ruchu; wymaga **Ingress Controllera** (np. NGINX Ingress Controller, Traefik, Contour).
+- **Gateway API** — nowsze, bardziej ekspresyjne API routingu (m.in. HTTP/TCP); wymaga implementacji kontrolera.
+- Zewnętrzny load balancer przed API Serverami może rozdzielać ruch klientów między wiele replik `kube-apiserver`.
+- `kubectl proxy` tworzy lokalny proxy do API Servera. **API Server proxy** to osobna funkcja API pośrednicząca w dostępie do zasobów.
+- **Envoy** — proxy L4/L7 obsługujące m.in. HTTP, gRPC, TCP i TLS; używane samodzielnie lub w service mesh.
 
-### Jobs and CronJobs
+## 5. Przechowywanie danych
 
-- **Job** — runs a one-time task to completion.
-- **CronJob** — runs Jobs periodically on a `cron` schedule.
+- **Volume** — przestrzeń montowana w kontenerze. `emptyDir` jest tymczasowy: znika po usunięciu Poda, ale przetrwa restart kontenera w tym samym Podzie.
+- **PersistentVolume (PV)** — zasób storage w klastrze, lokalny lub zewnętrzny.
+- **PersistentVolumeClaim (PVC)** — żądanie storage; Pod korzysta z PVC, nie musi znać szczegółów providera.
+- **StorageClass** — opis provisionera i parametrów dynamicznego tworzenia storage.
+- **Dynamic provisioning** — PVC może spowodować automatyczne utworzenie PV przez sterownik.
+- **`volumeBindingMode: Immediate`** — wiązanie/provisioning bez czekania na zaplanowanie Poda.
+- **`WaitForFirstConsumer`** — odracza wiązanie/provisioning do pierwszego konsumenta, by uwzględnić topologię.
+- **Access modes** — np. `ReadWriteOnce`, `ReadOnlyMany`, `ReadWriteMany`, `ReadWriteOncePod`; opisują obsługiwany sposób montowania, nie zawsze zapewniają blokadę zapisu aplikacji.
+- **CSI** — interfejs i pluginy integrujące Kubernetes z systemami storage.
+- StatefulSet `volumeClaimTemplates` tworzy osobny PVC dla każdej repliki (np. `db-data-db-0`). PVC zwykle pozostaje po usunięciu Poda; retencja po usunięciu StatefulSet zależy od polityki.
 
-### DaemonSet
+## 6. Konfiguracja i bezpieczeństwo
 
-- **DaemonSet** — ensures that exactly one copy of a Pod runs on every (or selected) Node.
-- Examples: log collector, monitoring agent, CNI plugin.
+### Konfiguracja aplikacji
 
----
+- **ConfigMap** — niepoufna konfiguracja, wstrzykiwana jako zmienne środowiskowe lub pliki.
+- **Secret** — poufne dane, np. tokeny i hasła. Wartości są kodowane base64, co **nie jest szyfrowaniem**; domyślnie at-rest encryption w etcd może nie być włączone.
+- Zmiana wartości użytej jako zmienna środowiskowa nie zmienia działającego procesu; zwykle potrzebny jest restart. Pliki z wolumenu aktualizują się z opóźnieniem (wyjątek m.in. `subPath`).
+- Ogranicz RBAC do Secretów i skonfiguruj szyfrowanie at-rest odpowiednio do wymagań.
 
-## 4. Services and Networking
+### Selektory
 
-- **Service** — provides a stable virtual IP, DNS name, and load balancing for a set of Pods.
-- **Load Balancing** — distributing incoming network traffic across multiple Pods or Nodes to ensure high availability, scalability, and reliability. In Kubernetes this is provided by kube-proxy (Service), cloud LoadBalancers, and Ingress/Gateway controllers.
+- **Label selector** wybiera po `metadata.labels`; annotation nie może być selektorem.
+- `matchLabels` wymaga dokładnego dopasowania. `matchExpressions` obsługuje m.in. `In`, `NotIn`, `Exists`, `DoesNotExist` w obiektach, które dopuszczają wyrażenia (np. Deployment).
+- Selector Service (`spec.selector`) jest mapą klucz-wartość; nie obsługuje `matchExpressions`.
+- **Field selector** wybiera po obsługiwanych polach, np. `status.phase=Running` dla Podów.
 
-### Service Types
+### Dostęp i polityki
 
-- **ClusterIP** — `internal cluster` Service; the default type; provides a stable virtual IP and DNS name for a group of Pods, with internal load balancing.
-- **NodePort** — `external` Service; exposes a static port (30000–32767) on every Node, routing traffic to the Service and its Pods.
-- **LoadBalancer** — `external` Service; requests a cloud provider's load balancer and assigns an external IP to the Service.
-- **ExternalName** — `DNS` Service; maps the Service name to an external DNS name (`CNAME`) without using a selector or proxying traffic.
-- **Headless (`clusterIP: None`)** — `internal` Service that returns individual Pod IPs directly; used for direct Pod-to-Pod communication, most commonly with StatefulSet.
+- **Authentication** — ustala, kim jest klient. **Authorization** — czy może wykonać działanie. **Admission** — waliduje/modyfikuje żądanie przed zapisem.
+- **RBAC** — `Role`/`ClusterRole` definiują uprawnienia; `RoleBinding`/`ClusterRoleBinding` wiążą je z użytkownikiem, grupą lub ServiceAccount.
+- **ServiceAccount** — tożsamość używana przez procesy w Podach do komunikacji z API.
+- **SecurityContext** — ustawienia bezpieczeństwa Poda/kontenera, np. UID, capabilities, eskalacja uprawnień.
+- **OPA / Gatekeeper** — silnik i integracja polityk; przez admission mogą np. wymagać labeli lub dozwolonych rejestrów obrazów.
+- **ResourceQuota / LimitRange** — limity łączne dla Namespace / domyślne lub dozwolone zakresy zasobów kontenerów.
+- **PodDisruptionBudget (PDB)** — minimalna dostępność lub maksymalna liczba niedostępnych Podów podczas dobrowolnych zakłóceń respektujących eviction API (np. drain). Nie chroni przed awariami ani każdym rodzajem usunięcia.
 
-### Service Definition
-
-- API object that provides a **stable access point** to a dynamic set of Pods.
-- Works via a **label selector**; provides stable IP, DNS name, port, and load balancing.
-
-### Endpoints and EndpointSlices
-
-- **Endpoints** — object holding the list of Pod IPs and ports selected by a Service.
-- **EndpointSlices** — newer scalable version of Endpoints; splits endpoints into smaller chunks (default up to 100 addresses per slice).
-
-### Proxies
-
-- **Proxy** — an intermediary that forwards network requests between a client and a target service, hiding the target's location and/or providing load balancing, security, or caching.
-- **kube-proxy** — runs on every Node; maintains network rules (via `iptables`/`ipvs`/userspace) to forward traffic to Service endpoints.
-- **kubectl proxy** — local command that creates a secure HTTP proxy from the user's machine to the Kubernetes API Server.
-- **API Server proxy** — API Server endpoint that forwards requests directly to a Pod, Node, or Service (e.g. `/api/v1/namespaces/<ns>/pods/<pod>/proxy`).
-- **Ingress / Reverse Proxy** — L7 (HTTP/HTTPS) proxy that routes external traffic to internal Services based on host/path rules.
-- **Proxy / Load Balancer in front of API Servers** — external TCP/HTTP load balancer or reverse proxy (e.g. cloud LB, HAProxy, NGINX) that distributes `kubectl`/API traffic across multiple Control Plane nodes running `kube-apiserver` for high availability.
-- **Cloud Load Balancer** — managed load balancing service provided by a cloud provider; typically provisioned automatically by a `LoadBalancer` Service or the Cloud Controller Manager.
-
-### Networking
-- **Egress** — traffic flowing from a Pod or Service to an external destination (outside the cluster). In case of AWS it uses Amazon VPC Container Network Interface (CNI) plugin to route traffic.
-- **Ingress** — traffic flowing into the cluster from an external source (e.g. user, external service, or client) to a Service or Pod.
-
-
-### Traffic Policies
-
-#### External
-
-- **externalTrafficPolicy: `Cluster`** — external traffic can reach Pods on any Node in the cluster; kube-proxy load balances across all Nodes, but the original client IP is usually hidden by `SNAT`.
-- **externalTrafficPolicy: `Local`** — traffic reaches only Pods on the Node that received the request; preserves the original client IP, but may cause uneven distribution if not every Node runs a matching Pod.
-
-#### Internal
-
-- **internalTrafficPolicy: `Cluster`** — internal traffic can reach Pods on any Node in the cluster; this is the default and provides cluster-wide load balancing.
-- **internalTrafficPolicy: `Local`** — internal traffic is routed only to Pods running on the same Node as the client Pod; reduces cross-Node traffic and latency.
-
-### Ingress
-
-- **Ingress** — resource defining HTTP/HTTPS routing rules from outside the cluster to internal Services.
-- Requires an **Ingress Controller** (e.g. NGINX Ingress Controller, Traefik).
-
-### CNI
-
-- **CNI (Container Network Interface)** — standard specification and library for configuring network interfaces for containers; Kubernetes uses CNI plugins to assign Pods IP addresses, provide network connectivity, and enforce NetworkPolicy. Examples: **Calico**, **Cilium**, **Flannel**, **Weave Net**, **Canal** (Calico + Flannel), **AWS VPC CNI**, **Azure CNI**.
-
-### Network Policy
-
-- **NetworkPolicy** — Virtual Firewall for POD/namespaces communication.
-- Works only when the CNI plugin supports it.
-
----
-
-## 5. Storage
-
-- **PersistentVolume (PV)** — Physical or remote storage resource in the cluster.
-- **PersistentVolumeClaim (PVC)** — Storage request by a user/Pod; decouples storage configuration from the Pod.
-- **StorageClass** — Defines storage tiers (e.g. `fast-ssd`, `standard`) and enables dynamic provisioning.
-
-### StatefulSet and Storage
-
-- **volumeClaimTemplates** — creates a separate PVC for each Pod.
-- Volume is permanently bound to a specific replica (`db-0` → `pvc-db-0`).
-
----
-
-## 6. Configuration and Security
-
-### ConfigMap and Secret
-
-- **ConfigMap** — Non-confidential configuration data (key-value). Can be mounted as env vars or files.
-- **Secret** — Passwords, tokens, keys. Namespace-scoped; base64 encoded but not encrypted by default in `etcd`.
-
-### Selectors
-
-- **Label selector** — selects objects by labels.
-
-  ```yaml
-  # Pod
-  metadata:
-    labels:
-      app: nginx
-      env: prod
-  ---
-  # Service
-  spec:
-    selector:
-      app: nginx
-  ```
-
-- **Field selector** — selects by built-in object fields, e.g. `status.phase=Running`.
-
-  ```bash
-  kubectl get pods --field-selector=status.phase=Running
-  ```
-
-- **Node selector** — assigns a Pod to Nodes with specific labels.
-
-  ```yaml
-  spec:
-    nodeSelector:
-      disktype: ssd
-  ```
-
----
-
-## 7. Manifests and kubectl
-
-### Common Commands
+### Namespace i kontekst kubectl
 
 ```bash
-kubectl apply -f resources.yaml              # apply a manifest
-kubectl get pods -o wide                     # detailed Pod information
-kubectl get namespaces                       # list Namespaces
-kubectl get pods --field-selector=status.phase=Running
-kubectl logs <pod>                           # container logs
-kubectl describe <resource> <name>           # details and events
-kubectl logs -n price-surf deployment/price-surf -f --tail=50
-kubectl logs -n price-surf -l app=price-surf --tail=100
-
+kubectl get namespaces
+kubectl config set-context --current --namespace=<namespace>
 ```
 
-### YAML Manifest
+Namespace zapisany w bieżącym kontekście kubeconfig obowiązuje dla kolejnych poleceń tego kontekstu. Kubeconfig przechowuje konteksty, klastry i dane dostępu; typowa lokalizacja to `~/.kube/config`.
 
-- `---` in a single YAML file separates multiple resources.
-- Each manifest usually contains: `apiVersion`, `kind`, `metadata`, `spec`.
+## 7. Skalowanie i obserwowalność
 
-Elementy Pod manifestu:
-- metadata → nazwa, labels, annotations
-- spec.containers → obraz, porty, zasoby, probes
-- spec.volumes → dyski
-- spec.affinity / tolerations → reguły schedulingu
-- securityContext → uprawnienia
+### Skalowanie
+
+- **HPA** (*Horizontal Pod Autoscaler*) zmienia liczbę replik na podstawie CPU/pamięci lub metryk zewnętrznych; potrzebuje źródła metryk (np. Metrics Server dla typowych metryk zasobów).
+- **VPA** (*Vertical Pod Autoscaler*) rekomenduje lub dostosowuje requests/limits; zastosowanie zmian może wymagać ponownego utworzenia Poda. Zwykle jest dodatkiem.
+- **Autoscaling klastra** dodaje/usuwa węzły; to inny poziom niż HPA.
+
+### Obserwowalność
+
+- **Metrics** — wartości liczbowe w czasie. Prometheus typowo pobiera metryki modelem pull; Metrics Server udostępnia podstawowe metryki zasobów.
+- **Logs** — zdarzenia aplikacji/systemu; `kubectl logs` służy do podglądu logów kontenerów. Przykładowe narzędzia zbierające: Fluent Bit.
+- **Traces** — przepływ żądania przez wiele usług; OpenTelemetry to standardy i narzędzia, Jaeger to przykładowy backend.
+- **Alerting** — powiadomienia o warunkach wykrytych na podstawie metryk/logów.
+
+## 8. Dostarczanie aplikacji i ekosystem
+
+- **GitOps** — deklarowany stan jest przechowywany w Git; agent w klastrze porównuje go ze stanem klastra i uzgadnia różnice.
+- **Argo CD / Flux** — popularne kontrolery GitOps.
+- **Helm** — menedżer pakietów; chart zawiera szablony i wartości, z których powstają manifesty.
+- **CI/CD** — automatyzuje budowanie, testowanie i dostarczanie zmian.
+
+### Service mesh
+
+- **Service mesh** — warstwa komunikacji między usługami, np. mTLS, routing, retry, telemetria i kontrola ruchu. Przykłady: Istio, Linkerd, Consul.
+- **Sidecar pattern** — dodatkowy proxy w Podzie przechwytujący skonfigurowany ruch. Nie każdy mesh używa sidecarów; istnieją podejścia ambient/sidecarless.
+- **Istio** — współczesny control plane skupia się głównie w `istiod`, a data plane często realizuje Envoy. Dawne Pilot, Citadel i Galley opisują scalone funkcje; Mixer usunięto z nowoczesnych wersji.
+- **Cilium** — rozwiązanie sieciowe i bezpieczeństwa oparte m.in. na eBPF, może realizować część funkcji service mesh.
+- **Contour** — Ingress Controller oparty na Envoy. **MetalLB** — LoadBalancer dla bare metal. **Calico** — plugin sieciowy i egzekwowanie NetworkPolicy.
+
+### Wzorce aplikacyjne
+
+- **Circuit breaker** — po serii błędów czasowo przestaje wysyłać żądania do niedostępnej usługi, ograniczając kaskadowe awarie.
+- **Saga** — koordynuje transakcję rozproszoną przez lokalne transakcje i działania kompensujące; kompensacja nie zawsze jest pełnym rollbackiem.
+- **Event sourcing** — stan domeny odtwarzany jest z sekwencji zdarzeń.
+- **Serverless** — platforma zarządza infrastrukturą, a zasoby mogą skalować się automatycznie lub być rozliczane według użycia; serwery nadal istnieją.
+- **gVisor** — sandbox kontenerów implementujący część interfejsu syscall w userspace; przykładowy runtime: `runsc`.
+
+## 9. Manifesty i kubectl
+
+### Budowa manifestu
+
+Typowe pola obiektu to `apiVersion`, `kind`, `metadata`, `spec`; nie każdy obiekt używa identycznego `spec`. `status` jest zwykle aktualizowany przez Kubernetes. Separator `---` rozdziela obiekty w jednym YAML.
 
 ```yaml
 apiVersion: apps/v1
@@ -313,156 +251,71 @@ spec:
         app: nginx
     spec:
       containers:
-      - name: nginx
-        image: nginx:1.25
-        ports:
-        - containerPort: 80
+        - name: nginx
+          image: nginx:1.25
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
 ```
 
----
+Selektor Deploymentu musi pasować do labeli szablonu Poda. `containerPort` dokumentuje port kontenera, ale sam nie publikuje go poza Podem.
 
-## 8. Additional KCNA Concepts
+### Przydatne polecenia
 
-### GitOps and Application Delivery
+```bash
+kubectl get pods -o wide
+kubectl get deployments,services
+kubectl get namespaces
+kubectl get pods --field-selector=status.phase=Running
+kubectl get pods -l app=nginx
+kubectl describe pod <pod>
+kubectl logs <pod> -c <container>
+kubectl logs deployment/<deployment> --follow --tail=50
+kubectl apply -f resources.yaml
+kubectl delete -f resources.yaml
+kubectl config get-contexts
+kubectl config set-context --current --namespace=<namespace>
+```
 
-- **GitOps** — declarative management of infrastructure/applications from a Git repository.
-- **ArgoCD / FluxCD** — GitOps tools that sync cluster state with a repository.
-- **Helm** — package manager for Kubernetes; uses manifest templates called charts.
+- `kubectl apply -f` stosuje deklarację z pliku i jest typowym sposobem aktualizacji.
+- `kubectl describe` pokazuje szczegóły i zdarzenia pomocne w diagnostyce.
+- `kubectl logs` domyślnie pokazuje logi jednego kontenera; w Podzie wielokontenerowym użyj `-c`.
+- `kubectl proxy` tworzy lokalny proxy do API — nie mylić z `kube-proxy`.
 
-### Observability
+## 10. Szybkie porównania
 
-- **Metrics** — Prometheus, Kubernetes Metrics Server.
-- **Logs** — collected from containers (`kubectl logs`, Fluentd, Fluent Bit).
-- **Traces** — Jaeger, OpenTelemetry.
+### Deployment, ReplicaSet, StatefulSet
 
-### Service Mesh
+| Cecha               | Deployment                    | ReplicaSet                         | StatefulSet                                  |
+|---------------------|-------------------------------|------------------------------------|----------------------------------------------|
+| Rola                | Wdrożenia i aktualizacje      | Utrzymanie liczby replik           | Stabilna tożsamość/storage                   |
+| Typowa hierarchia   | Deployment → ReplicaSet → Pod | Zwykle zarządzany przez Deployment | StatefulSet → Pod                            |
+| Nazwy Podów         | Zmienne                       | Zmienne                            | Stabilne, np. `db-0`                         |
+| Storage per replika | Nie jest automatyczny         | Nie jest automatyczny              | Możliwy przez `volumeClaimTemplates`         |
+| Przykłady           | API, frontend                 | Kontroler niższego poziomu         | Baza/klaster wymagający stabilnej tożsamości |
 
-- **Service Mesh** — communication layer between microservices providing TLS, retries, circuit breakers. Examples: Envoy, Istio, Linkerd.
-- **Sidecar Pattern** — each application Pod gets an additional proxy container (sidecar, e.g. Envoy) that intercepts all inbound and outbound network traffic, enabling mesh features without changing the application code.
-- **Envoy** — może przekazywać ruch HTTP/gRPC/TCP, wykonywać load balancing, obsługiwać TLS.
+### Bezpieczeństwo i różnice
 
+- **AAA:** Authentication (uwierzytelnianie), Authorization (autoryzacja), Accounting/Auditing (rozliczanie/audyt).
+- **4C:** Cloud → Cluster → Container → Code — warstwy, na których należy rozważać bezpieczeństwo.
+- **Service vs Ingress:** Service zapewnia stabilny dostęp do backendów; Ingress opisuje routing HTTP/HTTPS i wymaga kontrolera.
+- **Affinity vs toleration:** affinity wpływa na wybór miejsca; toleration jedynie dopuszcza Pod na węźle z pasującym taintem.
+- **HPA vs VPA:** liczba Podów vs zasoby przypisane kontenerom.
+- **PDB vs probe:** dobrowolne zakłócenia vs zdrowie/gotowość kontenera.
+- **PV vs PVC vs StorageClass:** zasób storage vs żądanie vs opis/provisioner.
+- **kube-proxy vs `kubectl proxy`:** reguły Service na węzłach vs lokalny proxy do API.
 
+## 11. Pojęcia uzupełniające
 
-Kubernetes API Objects
-│
-├── Workloads
-│   ├── Pod
-│   ├── Deployment
-│   ├── ReplicaSet
-│   ├── StatefulSet
-│   ├── DaemonSet
-│   ├── Job
-│   └── CronJob
-│
-├── Networking
-│   ├── Service
-│   ├── Ingress
-│   └── NetworkPolicy
-│
-├── Configuration
-│   ├── ConfigMap
-│   └── Secret
-│
-├── Storage
-│   ├── PersistentVolume
-│   ├── PersistentVolumeClaim
-│   └── StorageClass
-│
-└── Cluster
-    ├── Namespace
-    ├── Node
-    └── ResourceQuota
+- **CNCF Project Maturity:** Sandbox, Incubating, Graduated — poziomy dojrzałości projektów CNCF, nie wersje Kubernetes.
+- **CNCF governance:** Governing Board zajmuje się sprawami organizacyjnymi/biznesowymi, Technical Oversight Committee kierunkiem technicznym. Kubernetes ma własną strukturę zarządzania, w tym Steering Committee.
+- **Kubernetes SIG** (*Special Interest Group*) — społeczność skupiona na obszarze projektu, np. SIG Node, SIG Network, SIG Storage, SIG Apps.
+- **Wiele schedulerów** może być przydatnych dla specjalnych polityk; scheduler profiles pozwalają konfigurować różne zachowania w jednej instancji.
 
+### Do sprawdzenia
 
-- **4C's** — Cloud, Cluster, Container, Code
-
-- **AAA** — Authentication, Authorization, Accounting
-
-# CBCF Governance Structure
-- **Governing Board** — marketing, business oversight. Contains: Marketing Committee
-- **Technical Oversight Committee** — defining and maintaining technical vision. Contains: Special Interest Groups (SIGs)
-- **End User Community** — providing feedback from companies and startups. Contains End User SIGs, User Groups.
-
-- **CNCF Charter** — structure, mission, membership tiers, definition of projects, gov policies, code of conduct, definitions, rules
-
-- **CNCF Values** — fast is better than slow, open, fair, strong technical identity, clear boundaries, scalable, platform agnostic
-
-- **CNCF Project Maturity Levels** — Sandbox, Incubating, Graduated
-
-- **Serverless** — dynamic allocation of resources based on workload.
-
-- **Open Policy Agent (OPA)** — general-purpose policy engine that enables policy-as-code. In Kubernetes it is commonly used (often via Gatekeeper) as a validating/mutating admission controller to enforce custom policies (e.g., required labels, image registries, resource limits).
-
-- **Why might you use multiple custom schedulers alongside default scheduler?** — To support specialized scheduling needs that the default scheduler cannot handle well (e.g., gang scheduling for AI/ML jobs)
-
-- **config file for kubectl** — kubeconfig
-
-- **Kubernetes SIG** — Special Interest Group – a community group focused on a specific area of Kubernetes (e.g., SIG Node, SIG Network, SIG Storage, SIG Apps).
-
-- **Prometheus metrics collecting model** — pull
-
-- **Static Pods vs. Pods created by DaemonSet** — Static Pods: Managed directly by the kubelet on a specific node (manifests in a local directory). Independent of the API server; mainly used for control-plane bootstrapping. DaemonSet Pods: Managed by the DaemonSet controller via the API server. Automatically ensure one Pod runs on every (or selected) node; support rolling updates, scaling, and full Kubernetes lifecycle management.
-
-- **Scheduler Profiles** — A way to configure different sets of scheduling plugins and behaviors inside a single kube-scheduler instance. Each profile has a unique name; Pods select a profile via spec.schedulerName. Allows multiple scheduling strategies without running separate scheduler processes.
-
-- **Group overseeing overall direction of the Kubernetes project** — Kubernetes Steering Committee. The governing body that provides high-level oversight of project governance, bylaws, values, structure, and non-technical direction.
-
-- **gVisor** — Open-source userspace application kernel that reimplements the Linux syscall interface (the "Sentry") and uses the OCI runtime `runsc` to sandbox containers in Docker or Kubernetes (e.g., GKE Sandbox), reducing host-kernel attack surface.
-
-- **Popular service mesh solutions** — Istio, Linkerd, Consul Connect, Cilium (eBPF-based, sidecar-less), and Kuma. They provide mTLS, traffic management, observability, and resilience for service-to-service communication.
-
-- **Czy da się przełączyć trwale na dany namespace?** — Yes — set the default namespace for the current context with `kubectl config set-context --current --namespace=<namespace>`. This is stored in kubeconfig and persists across commands; `kubens <namespace>` or editing `~/.kube/config` does the same.
-
-- **Affinity vs. Anti-Affinity** — Affinity: Binds Pods to Nodes/other Pods based on labels (nodeAffinity, podAffinity, podAntiAffinity). Anti-Affinity: Prevents Pods from being scheduled together (preferredDuringScheduling, requiredDuringScheduling). Used for spreading or co-locating workloads.
-
-W to wątpię. W pytaniu name nie mogło być użyte.
-- **Which labels can be used to match to pod?** — Any key-value labels in the Pod's `metadata.labels`; Services and controllers match Pods with `selector.matchLabels` (equality) and/or `selector.matchExpressions` (set-based). Annotations cannot be used as selectors.
-
-- **Imperative Deployment** — Specifying the exact steps required to achieve a desired state, rather than just defining the end state.
-
-
-https://www.facebook.com/reel/2222437985219825
-
-- **Declarative Deployment** — Opisujesz pożądany stan → Kubernetes sam go utrzymuje.
-
-- **StorageClass** — Szablon dynamicznego tworzenia PersistentVolume (typ dysku, provisioner, parametry).
-
-- **volumeBindingMode** — Kiedy volume jest wiązany z PVC: Immediate lub WaitForFirstConsumer.
-
-- **WaitForFirstConsumer** — Volume powstaje dopiero gdy Pod zostanie zaplanowany na node (uwzględnia topologię).
-
-- **API Server** — Główny punkt wejścia do Kubernetes API. Wszystko idzie przez niego.
-
-- **PodPriority** — Priorytet Poda przy schedulingu i eviction (im wyższy, tym ważniejszy).
-
-- **PriorityClass** — Nazwany priorytet (mapuje nazwę → wartość liczbowa).
-
-- **EncryptionConfig** — Konfiguracja szyfrowania danych w etcd (Secrets itp.).
-
-- **emptyDir** — Tymczasowy volume żyjący tylko tak długo jak Pod. Znika wraz z Podem.
-
-- **Taints + Tolerations (unikalne klucze)** — Taint odstrasza Pody. Toleration pozwala Podowi na dany taint. Unikalne klucze = precyzyjna izolacja node’ów.
-
-- **RBAC** — Kontrola dostępu: Role + RoleBinding (kto co może robić).
-
-- **Budowa manifestu** — apiVersion + kind + metadata + spec
-
-- **Saga Pattern** — Rozproszona transakcja z kompensującymi akcjami (rollback krok po kroku).
-
-- **Circuit Breaker** — Wyłącznik: po serii błędów przestaje wołać usługę (fail-fast).
-
-- **Event Sourcing** — Stan = sekwencja zdarzeń. Aktualny stan = replay eventów.
-
-- **HPA vs VPA** — HPA → więcej/mniej Podów (skalowanie poziome). VPA → więcej/mniej CPU/RAM w istniejącym Podzie (skalowanie pionowe)
-
-- **podAffinity** — „Chcę być blisko tych Podów” (ten sam node / strefa).
-
-- **Contour** — Ingress Controller oparty o Envoy.
-
-- **MetalLB** — Load Balancer dla bare-metal Kubernetes (nadaje zewnętrzne IP).
-
-- **Calico** — CNI + Network Policy (sieć i reguły ruchu między Podami).
-
-- **headless Service** — Service bez ClusterIP. Zwraca bezpośrednio IP Podów (używane ze StatefulSetami i DNS).
-
-- **Istio elements and functions** — Istio to service mesh: Pilot (zarządzanie ruchem), Citadel (security), Galley (konfiguracja), Sidecar (Envoy proxies), Mixer (monitoring, logging, quotas), Pilot (traffic management), Citadel (security), Galley (configuration), Sidecar (Envoy proxies), Mixer (monitoring, logging, quotas).
+- Zachowane pytanie: „Czy `name` mogło być użyte?” — brakuje kontekstu oryginalnego zadania, więc nie da się rozstrzygnąć, czy chodzi o nazwę obiektu, label czy selector. `metadata.name` identyfikuje obiekt, natomiast Service i kontrolery wybierają Pody przede wszystkim po labelach.
+- Materiał do ponownego przejrzenia: https://www.facebook.com/reel/2222437985219825
