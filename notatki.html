@@ -6,30 +6,30 @@
   <meta name="description" content="Notatki do egzaminu Kubernetes and Cloud Native Associate (KCNA).">
   <title>KCNA — notatki do nauki</title>
   <style>
-    :root { color-scheme: light; --ink: #203436; --paper: #fffdf8; --accent: #176b67; --line: #d8e3dc; --code: #eff4ef; }
-    * { box-sizing: border-box; }
-    body { margin: 0; padding: 2.5rem 1rem 4rem; color: var(--ink); background: radial-gradient(ellipse at 15% 0%, #dceee6 0, transparent 34rem), #f2f4ed; font: 17px/1.72 Georgia, 'Times New Roman', serif; }
-    main { max-width: 980px; margin: 0 auto; padding: clamp(1.25rem, 5vw, 4rem); background: var(--paper); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 18px 55px #253d3214; }
-    h1, h2, h3 { font-family: system-ui, sans-serif; line-height: 1.2; }
-    h1 { margin-top: 0; padding-bottom: 1rem; border-bottom: 3px solid var(--accent); font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.035em; }
-    h2 { margin: 2.6rem 0 1rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--accent); font-size: 1.6rem; }
-    h3 { margin-top: 1.8rem; font-size: 1.2rem; }
-    a { color: #075f64; text-underline-offset: .18em; }
-    li { margin: .4rem 0; }
-    table { width: 100%; border-collapse: collapse; font: .94rem/1.5 system-ui, sans-serif; }
-    th, td { padding: .65rem .75rem; border: 1px solid var(--line); text-align: left; vertical-align: top; }
-    th { background: #eaf2ec; }
-    code { padding: .12em .35em; border-radius: 4px; background: var(--code); font: .88em/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
-    pre { overflow-x: auto; padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: 10px; background: var(--code); line-height: 1.5; }
-    pre code { padding: 0; background: transparent; }
-    @media (max-width: 600px) { body { padding: .6rem; font-size: 16px; } main { padding: 1.2rem; border-radius: 12px; } table { display: block; overflow-x: auto; } }
-    @media print { body { padding: 0; background: white; } main { max-width: none; padding: 0; border: 0; box-shadow: none; } h2 { break-after: avoid; } pre, table { break-inside: avoid; } a { color: inherit; } }
-  </style>
+:root { color-scheme: light; --ink: #203436; --paper: #fffdf8; --accent: #176b67; --line: #d8e3dc; --code: #eff4ef; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 2.5rem 1rem 4rem; color: var(--ink); background: radial-gradient(ellipse at 15% 0%, #dceee6 0, transparent 34rem), #f2f4ed; font: 17px/1.72 Georgia, 'Times New Roman', serif; }
+main { max-width: 980px; margin: 0 auto; padding: clamp(1.25rem, 5vw, 4rem); background: var(--paper); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 18px 55px #253d3214; }
+h1, h2, h3 { font-family: system-ui, sans-serif; line-height: 1.2; }
+h1 { margin-top: 0; padding-bottom: 1rem; border-bottom: 3px solid var(--accent); font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.035em; }
+h2 { margin: 2.6rem 0 1rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--accent); font-size: 1.6rem; }
+h3 { margin-top: 1.8rem; font-size: 1.2rem; }
+a { color: #075f64; text-underline-offset: .18em; }
+li { margin: .4rem 0; }
+table { width: 100%; border-collapse: collapse; font: .94rem/1.5 system-ui, sans-serif; }
+th, td { padding: .65rem .75rem; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: #eaf2ec; }
+code { padding: .12em .35em; border-radius: 4px; background: var(--code); font: .88em/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+pre { overflow-x: auto; padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: 10px; background: var(--code); line-height: 1.5; }
+pre code { padding: 0; background: transparent; }
+@media (max-width: 600px) { body { padding: .6rem; font-size: 16px; } main { padding: 1.2rem; border-radius: 12px; } table { display: block; overflow-x: auto; } }
+@media print { body { padding: 0; background: white; } main { max-width: none; padding: 0; border: 0; box-shadow: none; } h2 { break-after: avoid; } pre, table { break-inside: avoid; } a { color: inherit; } }
+</style>
 </head>
 <body>
   <main>
 <h1 id="kcna--kubernetes-and-cloud-native-associate">KCNA — Kubernetes and Cloud Native Associate</h1>
-<p>Notatki dopasowane do aktualnego zakresu egzaminu KCNA. Oficjalny program dzieli egzamin na cztery domeny: Kubernetes Fundamentals (44%), Container Orchestration (28%), Cloud Native Application Delivery (16%) i Cloud Native Architecture (12%). Egzamin jest online, nadzorowany, wielokrotnego wyboru i trwa 90 minut; aktualna oferta obejmuje 12 miesięcy na podejście, jedną poprawkę, a certyfikat jest ważny 2 lata. Przed podejściem sprawdź handbook i stronę Linux Foundation.</p>
+<p>Notatki dopasowane do aktualnego zakresu egzaminu KCNA. Oficjalny program dzieli egzamin na cztery domeny: Kubernetes Fundamentals (44%), Container Orchestration (28%), Cloud Native Application Delivery (16%) i Cloud Native Architecture (12%). Egzamin jest online, nadzorowany, wielokrotnego wyboru i trwa 90 minut.</p>
 <p>Oficjalny curriculum podaje domeny i kompetencje, nie zamkniętą listę możliwych pytań. Poniższe notatki rozwijają te kompetencje w podstawowy materiał do nauki; skup się na rozumieniu pojęć, różnic i zależności, nie na zapamiętywaniu każdego szczegółu implementacji.</p>
 <h2 id="spis-treści">Spis treści</h2>
 <ol>
@@ -39,7 +39,7 @@
 <li><a href="#4-cloud-native-architecture--12">Cloud Native Architecture — 12%</a></li>
 <li><a href="#5-szybka-ściąga-kubectl">Szybka ściąga kubectl</a></li>
 </ol>
-<p>Źródła zakresu i materiałów: <a href="https://training.linuxfoundation.org/certification/kubernetes-cloud-native-associate/">KCNA — Linux Foundation</a>, <a href="https://github.com/cncf/curriculum/blob/main/KCNA_Curriculum.pdf">CNCF Curriculum</a> i <a href="https://training.linuxfoundation.org/training/kubernetes-and-cloud-native-essentials-lfs250/">kurs przygotowawczy LFS250</a>.</p>
+<p>Źródła zakresu: <a href="https://training.linuxfoundation.org/certification/kubernetes-cloud-native-associate/">KCNA — Linux Foundation</a>, <a href="https://training.linuxfoundation.org/kcna-program-changes/">zmiany w programie KCNA</a> i <a href="https://github.com/cncf/curriculum/blob/main/KCNA_Curriculum.pdf">CNCF Curriculum</a>.</p>
 <table>
 <thead>
 <tr>
@@ -75,6 +75,7 @@
 <h3 id="podstawowe-pojęcia-i-architektura">Podstawowe pojęcia i architektura</h3>
 <ul>
 <li><strong>Kubernetes</strong> — platforma orkiestracji kontenerów. Użytkownik deklaruje stan, a kontrolery próbują uzgodnić go ze stanem klastra.</li>
+<li><strong>Docker i Kubernetes</strong> nie są zamiennikami: Docker jest kojarzony z budowaniem/uruchamianiem kontenerów, Kubernetes zaś orkiestruje aplikacje kontenerowe w klastrze. Kubernetes może uruchamiać obrazy OCI bez Docker Engine.</li>
 <li><strong>Klaster</strong> składa się z control plane i węzłów roboczych. <strong>Pod</strong> jest najmniejszą jednostką uruchamianą przez Kubernetes; zwykle zawiera jeden kontener aplikacji, czasem kilka współpracujących.</li>
 <li><strong>Control plane:</strong> <code>kube-apiserver</code> udostępnia Kubernetes API i jest punktem dostępu dla komponentów; <code>etcd</code> przechowuje stan; <code>kube-scheduler</code> wybiera węzeł dla nowego Poda; <code>kube-controller-manager</code> uruchamia kontrolery, np. Deployment, ReplicaSet, Node, Job, Namespace i ServiceAccount.</li>
 <li>Kontrolery obserwują obiekty przez API Server i porównują stan zadeklarowany z rzeczywistym. Gdy są różne, podejmują działania, by je uzgodnić (pętla reconciliation).</li>
@@ -93,6 +94,7 @@
 <li><strong>ConfigMap</strong> przechowuje konfigurację, a <strong>Secret</strong> dane poufne. Zmienne środowiskowe z ConfigMap/Secret nie aktualizują się w działającym procesie bez jego restartu.</li>
 <li>Relacja typowego workloadu: <code>Deployment → ReplicaSet → Pod</code>. Zwykle zarządza się Deploymentem, a nie tworzy ReplicaSet ręcznie.</li>
 <li><strong>Init container</strong> kończy działanie przed kontenerami aplikacji. <strong>Sidecar</strong> to dodatkowy kontener Poda wspierający aplikację. Kontenery w jednym Podzie współdzielą adres IP i porty; mogą współdzielić wolumen.</li>
+<li>Kontenery w Podzie są zawsze planowane razem na jednym węźle, współdzielą przestrzeń sieciową (mogą komunikować się przez <code>localhost</code>) i mogą korzystać ze wspólnych wolumenów.</li>
 <li>Zasoby mają <code>metadata</code> (nazwa, namespace, labels), <code>spec</code> (stan żądany) i zwykle <code>status</code> (stan obserwowany). Nazwy muszą być unikalne w swoim zakresie; <code>apiVersion</code> i <code>kind</code> określają typ zasobu i wersję API.</li>
 <li>Selector Service zwykle wybiera Pody po labelach. Label nie jest tym samym co nazwa obiektu ani annotation.</li>
 </ul>
@@ -117,7 +119,6 @@
 <li>Scheduler wybiera węzeł dla Poda, który nie ma jeszcze przypisanego węzła; bierze pod uwagę dostępne zasoby i wymagania/ograniczenia Poda. <code>Pending</code> nie oznacza zawsze braku CPU/RAM — przyczyną może być też selector, taint lub PVC.</li>
 <li><code>nodeSelector</code> i node affinity wybierają węzły na podstawie labeli. Pod affinity/anti-affinity wpływa na rozmieszczenie względem innych Podów.</li>
 <li><strong>Taint</strong> odpycha Pody, a pasująca <strong>toleration</strong> pozwala Podowi działać na takim węźle; toleration sama nie wymusza wyboru węzła.</li>
-<li><strong>PriorityClass</strong> określa priorytet Poda; przy braku miejsca scheduler może użyć preemption, czyli usunąć mniej priorytetowe Pody, jeśli polityka na to pozwala.</li>
 <li><strong>Liveness probe</strong> może doprowadzić do restartu kontenera, <strong>readiness probe</strong> decyduje o przyjmowaniu ruchu, a <strong>startup probe</strong> daje aplikacji czas na start.</li>
 <li>Readiness nie restartuje kontenera. Błędnie skonfigurowana liveness może powodować niepotrzebne restarty; startup probe opóźnia wykonywanie pozostałych probes podczas startu.</li>
 </ul>
@@ -164,6 +165,7 @@ spec:
 <ul>
 <li>Każdy Pod ma własny adres IP; komunikacja Pod–Pod odbywa się bez NAT w modelu sieciowym Kubernetes (szczegóły zależą od pluginu CNI).</li>
 <li><strong>Service</strong> daje stabilny adres/nazwę zestawowi Podów wybranych labelami. Endpointy Service są reprezentowane przez EndpointSlice.</li>
+<li>Service abstrahuje zmienne adresy Podów i kieruje ruch do gotowych endpointów; typowy Service rozkłada ruch między dopasowane Pody. Stabilny adres jest wirtualnym IP dla <code>ClusterIP</code>/większości Service, a nazwa DNS zapewnia stabilne odkrywanie usługi.</li>
 <li><code>ClusterIP</code> udostępnia Service wewnątrz klastra; <code>NodePort</code> otwiera port na węzłach; <code>LoadBalancer</code> korzysta z integracji środowiska; <code>ExternalName</code> mapuje nazwę DNS na nazwę zewnętrzną. Headless Service (<code>clusterIP: None</code>) nie ma wirtualnego IP i może publikować adresy endpointów w DNS.</li>
 <li><code>port</code> jest portem Service, a <code>targetPort</code> portem kontenera, do którego Service kieruje ruch.</li>
 <li><strong>CoreDNS</strong> zapewnia DNS w klastrze, m.in. nazwy Service. <strong>Ingress</strong> opisuje routing HTTP/HTTPS i wymaga kontrolera; <strong>Gateway API</strong> jest nowszym API routingu, również wymagającym implementacji.</li>
@@ -228,9 +230,10 @@ spec:
 <h2 id="4-cloud-native-architecture--12">4. Cloud Native Architecture — 12%</h2>
 <h3 id="zasady-i-ekosystem">Zasady i ekosystem</h3>
 <ul>
-<li><strong>Cloud native</strong> oznacza projektowanie i uruchamianie aplikacji z wykorzystaniem automatyzacji, kontenerów, deklaratywnego zarządzania, odporności i elastycznego skalowania. Celem jest sprawne wdrażanie oraz utrzymanie aplikacji rozproszonych, nie samo uruchomienie ich w chmurze publicznej.</li>
-<li><strong>Cloud computing</strong> udostępnia zasoby na żądanie. Chmura może być publiczna, prywatna lub hybrydowa; <strong>IaaS</strong> udostępnia infrastrukturę, <strong>PaaS</strong> platformę uruchomieniową, a <strong>SaaS</strong> gotową aplikację.</li>
-<li><strong>Mikroserwisy</strong> to luźno powiązane usługi rozwijane i wdrażane niezależnie. Ułatwiają niezależne skalowanie, ale wprowadzają złożoność komunikacji, obserwowalności i awarii rozproszonych. Nie każda aplikacja musi być mikroserwisowa.</li>
+<li><strong>Cloud native</strong> oznacza projektowanie i uruchamianie aplikacji z wykorzystaniem automatyzacji, kontenerów, deklaratywnego zarządzania, odporności, przenośności i elastycznego skalowania. Celem jest sprawne wdrażanie oraz utrzymanie aplikacji rozproszonych, nie samo uruchomienie ich w chmurze publicznej; zależność od usług konkretnego providera może ograniczać przenośność.</li>
+<li>Aplikacje cloud native mogą działać w chmurze publicznej, prywatnej lub hybrydowej. Kontenery i otwarte interfejsy wspierają przenośność, ale zależność od usług konkretnego providera może ją ograniczać.</li>
+<li><strong>Monolit</strong> to aplikacja rozwijana i wdrażana jako jedna całość; początkowo bywa prostszy, ale jego części trudniej niezależnie skalować i wydawać. <strong>Mikroserwisy</strong> to luźno powiązane usługi rozwijane i wdrażane niezależnie; ułatwiają niezależne skalowanie, ale zwiększają złożoność komunikacji, obserwowalności i obsługi awarii. Nie każda aplikacja musi być mikroserwisowa.</li>
+<li><strong>DevOps</strong> to kultura współpracy zespołów development i operations, wspierająca automatyzację, krótkie cykle dostarczania i szybką informację zwrotną.</li>
 <li>Zasady 12-Factor App obejmują m.in. konfigurację poza kodem, bezstanowe procesy, rozdzielenie etapów build/release/run, skalowanie przez wiele procesów i traktowanie logów jako strumienia zdarzeń. To wskazówki projektowe aplikacji, nie wymagania Kubernetes.</li>
 <li><strong>Kontener</strong> pakuje aplikację i zależności; <strong>orkiestracja</strong> automatyzuje uruchamianie, skalowanie i odtwarzanie kontenerów. <strong>Serverless</strong> ukrywa zarządzanie serwerami przed użytkownikiem; infrastruktura nadal istnieje i jest zarządzana przez platformę.</li>
 <li><strong>CNCF</strong> (Cloud Native Computing Foundation) jest neutralnym domem wielu projektów cloud native, wspiera współpracę i rozwój otwartego ekosystemu. Kubernetes jest projektem CNCF, nie całością cloud native.</li>

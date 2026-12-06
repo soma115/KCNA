@@ -1,6 +1,6 @@
 # KCNA — Kubernetes and Cloud Native Associate
 
-Notatki dopasowane do aktualnego zakresu egzaminu KCNA. Oficjalny program dzieli egzamin na cztery domeny: Kubernetes Fundamentals (44%), Container Orchestration (28%), Cloud Native Application Delivery (16%) i Cloud Native Architecture (12%). Egzamin jest online, nadzorowany, wielokrotnego wyboru i trwa 90 minut; aktualna oferta obejmuje 12 miesięcy na podejście, jedną poprawkę, a certyfikat jest ważny 2 lata. Przed podejściem sprawdź handbook i stronę Linux Foundation.
+Notatki dopasowane do aktualnego zakresu egzaminu KCNA. Oficjalny program dzieli egzamin na cztery domeny: Kubernetes Fundamentals (44%), Container Orchestration (28%), Cloud Native Application Delivery (16%) i Cloud Native Architecture (12%). Egzamin jest online, nadzorowany, wielokrotnego wyboru i trwa 90 minut.
 
 Oficjalny curriculum podaje domeny i kompetencje, nie zamkniętą listę możliwych pytań. Poniższe notatki rozwijają te kompetencje w podstawowy materiał do nauki; skup się na rozumieniu pojęć, różnic i zależności, nie na zapamiętywaniu każdego szczegółu implementacji.
 
@@ -12,7 +12,7 @@ Oficjalny curriculum podaje domeny i kompetencje, nie zamkniętą listę możliw
 4. [Cloud Native Architecture — 12%](#4-cloud-native-architecture--12)
 5. [Szybka ściąga kubectl](#5-szybka-ściąga-kubectl)
 
-Źródła zakresu i materiałów: [KCNA — Linux Foundation](https://training.linuxfoundation.org/certification/kubernetes-cloud-native-associate/), [CNCF Curriculum](https://github.com/cncf/curriculum/blob/main/KCNA_Curriculum.pdf) i [kurs przygotowawczy LFS250](https://training.linuxfoundation.org/training/kubernetes-and-cloud-native-essentials-lfs250/).
+Źródła zakresu: [KCNA — Linux Foundation](https://training.linuxfoundation.org/certification/kubernetes-cloud-native-associate/), [zmiany w programie KCNA](https://training.linuxfoundation.org/kcna-program-changes/) i [CNCF Curriculum](https://github.com/cncf/curriculum/blob/main/KCNA_Curriculum.pdf).
 
 | Domena | Waga | Oficjalne kompetencje |
 |---|---:|---|
@@ -26,6 +26,7 @@ Oficjalny curriculum podaje domeny i kompetencje, nie zamkniętą listę możliw
 ### Podstawowe pojęcia i architektura
 
 - **Kubernetes** — platforma orkiestracji kontenerów. Użytkownik deklaruje stan, a kontrolery próbują uzgodnić go ze stanem klastra.
+- **Docker i Kubernetes** nie są zamiennikami: Docker jest kojarzony z budowaniem/uruchamianiem kontenerów, Kubernetes zaś orkiestruje aplikacje kontenerowe w klastrze. Kubernetes może uruchamiać obrazy OCI bez Docker Engine.
 - **Klaster** składa się z control plane i węzłów roboczych. **Pod** jest najmniejszą jednostką uruchamianą przez Kubernetes; zwykle zawiera jeden kontener aplikacji, czasem kilka współpracujących.
 - **Control plane:** `kube-apiserver` udostępnia Kubernetes API i jest punktem dostępu dla komponentów; `etcd` przechowuje stan; `kube-scheduler` wybiera węzeł dla nowego Poda; `kube-controller-manager` uruchamia kontrolery, np. Deployment, ReplicaSet, Node, Job, Namespace i ServiceAccount.
 - Kontrolery obserwują obiekty przez API Server i porównują stan zadeklarowany z rzeczywistym. Gdy są różne, podejmują działania, by je uzgodnić (pętla reconciliation).
@@ -44,6 +45,7 @@ Oficjalny curriculum podaje domeny i kompetencje, nie zamkniętą listę możliw
 - **ConfigMap** przechowuje konfigurację, a **Secret** dane poufne. Zmienne środowiskowe z ConfigMap/Secret nie aktualizują się w działającym procesie bez jego restartu.
 - Relacja typowego workloadu: `Deployment → ReplicaSet → Pod`. Zwykle zarządza się Deploymentem, a nie tworzy ReplicaSet ręcznie.
 - **Init container** kończy działanie przed kontenerami aplikacji. **Sidecar** to dodatkowy kontener Poda wspierający aplikację. Kontenery w jednym Podzie współdzielą adres IP i porty; mogą współdzielić wolumen.
+- Kontenery w Podzie są zawsze planowane razem na jednym węźle, współdzielą przestrzeń sieciową (mogą komunikować się przez `localhost`) i mogą korzystać ze wspólnych wolumenów.
 - Zasoby mają `metadata` (nazwa, namespace, labels), `spec` (stan żądany) i zwykle `status` (stan obserwowany). Nazwy muszą być unikalne w swoim zakresie; `apiVersion` i `kind` określają typ zasobu i wersję API.
 - Selector Service zwykle wybiera Pody po labelach. Label nie jest tym samym co nazwa obiektu ani annotation.
 
@@ -68,7 +70,6 @@ Oficjalny curriculum podaje domeny i kompetencje, nie zamkniętą listę możliw
 - Scheduler wybiera węzeł dla Poda, który nie ma jeszcze przypisanego węzła; bierze pod uwagę dostępne zasoby i wymagania/ograniczenia Poda. `Pending` nie oznacza zawsze braku CPU/RAM — przyczyną może być też selector, taint lub PVC.
 - `nodeSelector` i node affinity wybierają węzły na podstawie labeli. Pod affinity/anti-affinity wpływa na rozmieszczenie względem innych Podów.
 - **Taint** odpycha Pody, a pasująca **toleration** pozwala Podowi działać na takim węźle; toleration sama nie wymusza wyboru węzła.
-- **PriorityClass** określa priorytet Poda; przy braku miejsca scheduler może użyć preemption, czyli usunąć mniej priorytetowe Pody, jeśli polityka na to pozwala.
 - **Liveness probe** może doprowadzić do restartu kontenera, **readiness probe** decyduje o przyjmowaniu ruchu, a **startup probe** daje aplikacji czas na start.
 - Readiness nie restartuje kontenera. Błędnie skonfigurowana liveness może powodować niepotrzebne restarty; startup probe opóźnia wykonywanie pozostałych probes podczas startu.
 
@@ -119,6 +120,7 @@ spec:
 
 - Każdy Pod ma własny adres IP; komunikacja Pod–Pod odbywa się bez NAT w modelu sieciowym Kubernetes (szczegóły zależą od pluginu CNI).
 - **Service** daje stabilny adres/nazwę zestawowi Podów wybranych labelami. Endpointy Service są reprezentowane przez EndpointSlice.
+- Service abstrahuje zmienne adresy Podów i kieruje ruch do gotowych endpointów; typowy Service rozkłada ruch między dopasowane Pody. Stabilny adres jest wirtualnym IP dla `ClusterIP`/większości Service, a nazwa DNS zapewnia stabilne odkrywanie usługi.
 - `ClusterIP` udostępnia Service wewnątrz klastra; `NodePort` otwiera port na węzłach; `LoadBalancer` korzysta z integracji środowiska; `ExternalName` mapuje nazwę DNS na nazwę zewnętrzną. Headless Service (`clusterIP: None`) nie ma wirtualnego IP i może publikować adresy endpointów w DNS.
 - `port` jest portem Service, a `targetPort` portem kontenera, do którego Service kieruje ruch.
 - **CoreDNS** zapewnia DNS w klastrze, m.in. nazwy Service. **Ingress** opisuje routing HTTP/HTTPS i wymaga kontrolera; **Gateway API** jest nowszym API routingu, również wymagającym implementacji.
@@ -184,9 +186,10 @@ spec:
 
 ### Zasady i ekosystem
 
-- **Cloud native** oznacza projektowanie i uruchamianie aplikacji z wykorzystaniem automatyzacji, kontenerów, deklaratywnego zarządzania, odporności i elastycznego skalowania. Celem jest sprawne wdrażanie oraz utrzymanie aplikacji rozproszonych, nie samo uruchomienie ich w chmurze publicznej.
-- **Cloud computing** udostępnia zasoby na żądanie. Chmura może być publiczna, prywatna lub hybrydowa; **IaaS** udostępnia infrastrukturę, **PaaS** platformę uruchomieniową, a **SaaS** gotową aplikację.
-- **Mikroserwisy** to luźno powiązane usługi rozwijane i wdrażane niezależnie. Ułatwiają niezależne skalowanie, ale wprowadzają złożoność komunikacji, obserwowalności i awarii rozproszonych. Nie każda aplikacja musi być mikroserwisowa.
+- **Cloud native** oznacza projektowanie i uruchamianie aplikacji z wykorzystaniem automatyzacji, kontenerów, deklaratywnego zarządzania, odporności, przenośności i elastycznego skalowania. Celem jest sprawne wdrażanie oraz utrzymanie aplikacji rozproszonych, nie samo uruchomienie ich w chmurze publicznej; zależność od usług konkretnego providera może ograniczać przenośność.
+- Aplikacje cloud native mogą działać w chmurze publicznej, prywatnej lub hybrydowej. Kontenery i otwarte interfejsy wspierają przenośność, ale zależność od usług konkretnego providera może ją ograniczać.
+- **Monolit** to aplikacja rozwijana i wdrażana jako jedna całość; początkowo bywa prostszy, ale jego części trudniej niezależnie skalować i wydawać. **Mikroserwisy** to luźno powiązane usługi rozwijane i wdrażane niezależnie; ułatwiają niezależne skalowanie, ale zwiększają złożoność komunikacji, obserwowalności i obsługi awarii. Nie każda aplikacja musi być mikroserwisowa.
+- **DevOps** to kultura współpracy zespołów development i operations, wspierająca automatyzację, krótkie cykle dostarczania i szybką informację zwrotną.
 - Zasady 12-Factor App obejmują m.in. konfigurację poza kodem, bezstanowe procesy, rozdzielenie etapów build/release/run, skalowanie przez wiele procesów i traktowanie logów jako strumienia zdarzeń. To wskazówki projektowe aplikacji, nie wymagania Kubernetes.
 - **Kontener** pakuje aplikację i zależności; **orkiestracja** automatyzuje uruchamianie, skalowanie i odtwarzanie kontenerów. **Serverless** ukrywa zarządzanie serwerami przed użytkownikiem; infrastruktura nadal istnieje i jest zarządzana przez platformę.
 - **CNCF** (Cloud Native Computing Foundation) jest neutralnym domem wielu projektów cloud native, wspiera współpracę i rozwój otwartego ekosystemu. Kubernetes jest projektem CNCF, nie całością cloud native.
