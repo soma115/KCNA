@@ -48,7 +48,14 @@ Klaster składa się z **control plane** (zarządzanie stanem) i **węzłów rob
 - **kube-apiserver** — punkt wejścia do Kubernetes API; realizuje uwierzytelnianie, autoryzację i admission. Pozostałe komponenty odczytują/zapisują stan za pośrednictwem API Servera.
 - **etcd** — spójny, rozproszony magazyn klucz-wartość przechowujący stan klastra. Dostęp do niego należy chronić; szyfrowanie at-rest wymaga konfiguracji.
 - **kube-scheduler** — wybiera węzeł dla nieprzypisanego Poda, uwzględniając m.in. zasoby, affinity, selektory i taints. Nie przenosi działających Podów.
-- **kube-controller-manager** — uruchamia kontrolery uzgadniające stan, np. Deployment/ReplicaSet, Node i Job.
+- **kube-controller-manager (Controller Manager)** — uruchamia wiele kontrolerów control plane, które obserwują zasoby przez API Server i uzgadniają stan rzeczywisty z deklarowanym. Należą do nich m.in.:
+  - kontrolery **Deployment**, **ReplicaSet**, **ReplicationController**, **StatefulSet** i **DaemonSet** — zarządzają replikami oraz Podami;
+  - kontrolery **Job** i **CronJob** — nadzorują zadania jednorazowe i cykliczne;
+  - **Node controller** — monitoruje stan węzłów i reaguje na ich niedostępność;
+  - kontrolery **Namespace**, **ServiceAccount** i **EndpointSlice** — obsługują przestrzenie nazw, konta usług oraz endpointy Service;
+  - kontrolery **PersistentVolume** (wiążący PV i PVC), **ResourceQuota**, **garbage collection** i **TTL** — obsługują storage, limity oraz sprzątanie zasobów;
+  - kontroler **HorizontalPodAutoscaler** — dostosowuje liczbę replik do skonfigurowanych metryk.
+  Zestaw kontrolerów zależy od wersji i konfiguracji klastra; integracje z chmurą, np. load balancery, mogą być obsługiwane przez `cloud-controller-manager`.
 - **cloud-controller-manager** — opcjonalna integracja z chmurą, np. cykl życia węzłów, trasy czy load balancery. Storage obsługują zwykle sterowniki CSI.
 - **CoreDNS** — częsty dodatek klastra do rozwiązywania nazw Service i, zależnie od konfiguracji, Podów.
 
