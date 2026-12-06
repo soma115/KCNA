@@ -212,6 +212,8 @@ spec:
 ```bash
 kubectl config get-contexts
 kubectl config set-context --current --namespace=<namespace>
+kubectl api-versions
+kubectl api-resources
 kubectl create deployment web --image=nginx
 kubectl expose deployment web --port=80 --target-port=80
 kubectl get nodes
@@ -232,6 +234,7 @@ kubectl delete -f manifest.yaml
 ```
 
 - Użyj `-n <namespace>` do wskazania namespace; `-A` wyświetla zasoby ze wszystkich namespace.
+- `kubectl api-versions` wyświetla wersje grup API obsługiwane przez klaster; `kubectl api-resources` pokazuje typy zasobów, ich grupy, aliasy i informację, czy są namespaced.
 - `kubectl top nodes` i `kubectl top pods` wymagają źródła metryk, zwykle Metrics Server.
 - `kubectl apply -f` stosuje deklarację z manifestu. `kubectl describe`, Events i logs to podstawowe narzędzia diagnostyczne.
 - `kubectl create deployment` tworzy Deployment, `expose` tworzy Service, a `scale` zmienia liczbę replik. Te same zasoby można opisać deklaratywnie w YAML.
