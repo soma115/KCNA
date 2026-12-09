@@ -22,17 +22,24 @@ a { color: #075f64; text-underline-offset: .18em; } li { margin: .4rem 0; }
 #contents + ol > li > ul > li { margin: .18rem 0; }
 #contents + ol ul a { text-decoration: none; }
 #contents + ol a:hover { text-decoration: underline; }
+.back-to-contents { margin: 1.25rem 0 0; text-align: right; font: 500 .9rem/1.4 system-ui, sans-serif; }
+.back-to-contents a { text-decoration: none; }
+.back-to-contents a:hover { text-decoration: underline; }
+.contents-float { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 100; padding: .7rem 1rem; border: 1px solid #ffffff55; border-radius: 999px; color: #fff; background: var(--accent); box-shadow: 0 6px 18px #20343636; font: 600 .9rem/1.2 system-ui, sans-serif; text-decoration: none; transition: transform .16s ease, background-color .16s ease; }
+.contents-float:hover { color: #fff; background: #105753; transform: translateY(-2px); }
+.contents-float:focus-visible { outline: 3px solid #d08b35; outline-offset: 3px; }
 table { width: 100%; border-collapse: collapse; font: .94rem/1.5 system-ui, sans-serif; }
 th, td { padding: .65rem .75rem; border: 1px solid var(--line); text-align: left; vertical-align: top; } th { background: #eaf2ec; }
 code { padding: .12em .35em; border-radius: 4px; background: var(--code); font: .88em/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
 pre { overflow-x: auto; padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: 10px; background: var(--code); line-height: 1.5; } pre code { padding: 0; background: transparent; }
 @media (max-width: 600px) { body { padding: .6rem; font-size: 16px; } main { padding: 1.2rem; border-radius: 12px; } table { display: block; overflow-x: auto; } }
-@media print { body { padding: 0; background: white; } main { max-width: none; padding: 0; border: 0; box-shadow: none; } h2 { break-after: avoid; } pre, table { break-inside: avoid; } a { color: inherit; } }
+@media print { body { padding: 0; background: white; } main { max-width: none; padding: 0; border: 0; box-shadow: none; } h2 { break-after: avoid; } pre, table { break-inside: avoid; } a { color: inherit; } .contents-float { display: none; } }
 </style>
 </head>
 <body>
   <main>
 <h1 id="kcna--kubernetes-and-cloud-native-associate">KCNA — Kubernetes and Cloud Native Associate</h1>
+<p><a class="contents-float" href="#contents" aria-label="Jump to contents">Contents ↑</a></p>
 <p>These notes follow the current KCNA exam blueprint: Kubernetes Fundamentals (44%), Container Orchestration (28%), Cloud Native Application Delivery (16%), and Cloud Native Architecture (12%). The exam is online, proctored, multiple choice, and 90 minutes long.</p>
 <p>The official curriculum lists domains and competencies rather than a closed list of questions. Use these notes to learn the core concepts, differences, and relationships; focus on choosing the component or resource that fits a scenario.</p>
 <h2 id="contents">Contents</h2>
@@ -176,6 +183,8 @@ spec:
 <ul>
 <li><code>containerPort</code> documents a port in the container; it does not publish the port outside the Pod. A Service provides stable access.</li>
 </ul>
+<p class="back-to-contents"><a href="#contents">Back to contents ↑</a></p>
+
 <h2 id="2-container-orchestration--28">2. Container Orchestration — 28%</h2>
 <h3 id="networking">Networking</h3>
 <ul>
@@ -267,6 +276,8 @@ spec:
 </table>
 <p>Pod <strong>phases</strong> are <code>Pending</code>, <code>Running</code>, <code>Succeeded</code>, <code>Failed</code>, and <code>Unknown</code>. <code>Ready</code> is a condition, not a phase. Container states are <code>Waiting</code>, <code>Running</code>, and <code>Terminated</code>. <code>CrashLoopBackOff</code> and <code>ImagePullBackOff</code> are waiting reasons, not Pod phases.</p>
 <p>Use the <a href="#5-kubectl-quick-reference">kubectl Quick Reference</a> for common <code>get</code>, <code>describe</code>, Events, logs, and <code>exec</code> commands. <code>kubectl logs --previous</code> shows the previous terminated container instance. <code>kubectl exec</code> requires a running container and the requested executable to exist in its image. <code>kubectl top</code> requires a metrics source, commonly Metrics Server. <code>kubectl auth can-i</code> checks the caller's authorization; it does not test network access or application health.</p>
+<p class="back-to-contents"><a href="#contents">Back to contents ↑</a></p>
+
 <h3 id="storage">Storage</h3>
 <ul>
 <li>A <strong>Volume</strong> is mounted into containers. <code>emptyDir</code> is temporary and is removed with the Pod; containers in that Pod can share it. ConfigMaps and Secrets can also be mounted as files.</li>
@@ -276,6 +287,8 @@ spec:
 <li>A PV reclaim policy controls what happens to storage after its claim is released. Deleting a Pod normally does not delete its PVC.</li>
 <li><strong>CSI</strong> is the Container Storage Interface. A StatefulSet can create a separate PVC for each replica with <code>volumeClaimTemplates</code>.</li>
 </ul>
+<p class="back-to-contents"><a href="#contents">Back to contents ↑</a></p>
+
 <h2 id="3-cloud-native-application-delivery--16">3. Cloud Native Application Delivery — 16%</h2>
 <ul>
 <li><strong>CI (Continuous Integration)</strong> automates integration, testing, and often building an artifact/image. <strong>CD (Continuous Delivery/Deployment)</strong> automates preparing or deploying changes.</li>
@@ -293,6 +306,8 @@ spec:
 <li>If the rollout succeeds but the application is wrong, inspect the running image/version, ConfigMaps/Secrets, Pod logs, Service endpoints, DNS/network path, and application health.</li>
 <li>Debugging is evidence-driven: distinguish a pipeline failure from a Kubernetes control-plane failure and from an application defect.</li>
 </ul>
+<p class="back-to-contents"><a href="#contents">Back to contents ↑</a></p>
+
 <h2 id="4-cloud-native-architecture--12">4. Cloud Native Architecture — 12%</h2>
 <h3 id="principles-ecosystem-and-community">Principles, ecosystem, and community</h3>
 <ul>
@@ -314,6 +329,8 @@ spec:
 <li><strong>HPA</strong> scales replica count from metrics. <strong>VPA</strong> recommends or adjusts container resource requests; <strong>Cluster Autoscaler</strong> adjusts node count. These operate at different layers and may be optional add-ons.</li>
 <li>Observability is the ability to infer system health from telemetry; monitoring and alerts help detect issues but do not replace investigation.</li>
 </ul>
+<p class="back-to-contents"><a href="#contents">Back to contents ↑</a></p>
+
 <h2 id="5-kubectl-quick-reference">5. kubectl Quick Reference</h2>
 <pre><code class="language-bash">kubectl config get-contexts
 kubectl config set-context --current --namespace=&lt;namespace&gt;

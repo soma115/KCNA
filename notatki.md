@@ -1,5 +1,7 @@
 # KCNA — Kubernetes and Cloud Native Associate
 
+<a class="contents-float" href="#contents" aria-label="Jump to contents">Contents ↑</a>
+
 These notes follow the current KCNA exam blueprint: Kubernetes Fundamentals (44%), Container Orchestration (28%), Cloud Native Application Delivery (16%), and Cloud Native Architecture (12%). The exam is online, proctored, multiple choice, and 90 minutes long.
 
 The official curriculum lists domains and competencies rather than a closed list of questions. Use these notes to learn the core concepts, differences, and relationships; focus on choosing the component or resource that fits a scenario.
@@ -118,6 +120,8 @@ spec:
 
 - `containerPort` documents a port in the container; it does not publish the port outside the Pod. A Service provides stable access.
 
+<p class="back-to-contents"><a href="#contents">Back to contents ↑</a></p>
+
 ## 2. Container Orchestration — 28%
 
 ### Networking
@@ -170,6 +174,8 @@ Pod **phases** are `Pending`, `Running`, `Succeeded`, `Failed`, and `Unknown`. `
 
 Use the [kubectl Quick Reference](#5-kubectl-quick-reference) for common `get`, `describe`, Events, logs, and `exec` commands. `kubectl logs --previous` shows the previous terminated container instance. `kubectl exec` requires a running container and the requested executable to exist in its image. `kubectl top` requires a metrics source, commonly Metrics Server. `kubectl auth can-i` checks the caller's authorization; it does not test network access or application health.
 
+<p class="back-to-contents"><a href="#contents">Back to contents ↑</a></p>
+
 ### Storage
 
 - A **Volume** is mounted into containers. `emptyDir` is temporary and is removed with the Pod; containers in that Pod can share it. ConfigMaps and Secrets can also be mounted as files.
@@ -178,6 +184,8 @@ Use the [kubectl Quick Reference](#5-kubectl-quick-reference) for common `get`, 
 - Common access modes include `ReadWriteOnce`, `ReadOnlyMany`, and `ReadWriteMany`; support depends on the storage driver. They are not application-level write locks.
 - A PV reclaim policy controls what happens to storage after its claim is released. Deleting a Pod normally does not delete its PVC.
 - **CSI** is the Container Storage Interface. A StatefulSet can create a separate PVC for each replica with `volumeClaimTemplates`.
+
+<p class="back-to-contents"><a href="#contents">Back to contents ↑</a></p>
 
 ## 3. Cloud Native Application Delivery — 16%
 
@@ -195,6 +203,8 @@ Use the [kubectl Quick Reference](#5-kubectl-quick-reference) for common `get`, 
 - For a failed rollout, inspect rollout status, Deployment/ReplicaSet conditions, Events, available replicas, image, selector, configuration, and readiness probes.
 - If the rollout succeeds but the application is wrong, inspect the running image/version, ConfigMaps/Secrets, Pod logs, Service endpoints, DNS/network path, and application health.
 - Debugging is evidence-driven: distinguish a pipeline failure from a Kubernetes control-plane failure and from an application defect.
+
+<p class="back-to-contents"><a href="#contents">Back to contents ↑</a></p>
 
 ## 4. Cloud Native Architecture — 12%
 
@@ -217,6 +227,8 @@ Use the [kubectl Quick Reference](#5-kubectl-quick-reference) for common `get`, 
 - **Metrics Server** exposes basic Kubernetes resource metrics such as CPU/memory for HPA; it is not a historical metrics platform like Prometheus.
 - **HPA** scales replica count from metrics. **VPA** recommends or adjusts container resource requests; **Cluster Autoscaler** adjusts node count. These operate at different layers and may be optional add-ons.
 - Observability is the ability to infer system health from telemetry; monitoring and alerts help detect issues but do not replace investigation.
+
+<p class="back-to-contents"><a href="#contents">Back to contents ↑</a></p>
 
 ## 5. kubectl Quick Reference
 
