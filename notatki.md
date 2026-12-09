@@ -38,15 +38,15 @@ Current scope: [Linux Foundation KCNA](https://training.linuxfoundation.org/cert
 ### Core concepts and architecture
 
 - **Kubernetes** orchestrates containerized applications. You declare the desired state; controllers continuously try to make the actual state match it.
-- **Docker and Kubernetes are not alternatives at the same layer.** Docker tooling can build and run containers; Kubernetes orchestrates containerized workloads across a cluster. Kubernetes can use OCI images without Docker Engine on its nodes.
-- A **cluster** contains a control plane and worker nodes. A **Pod** is the smallest deployable and schedulable Kubernetes unit; it usually contains one application container, but may contain closely coupled containers.
+- **Docker and Kubernetes are not alternatives at the same layer.** Docker tooling can build and run containers; Kubernetes orchestrates containerized workloads across a cluster.
+- A **cluster** contains a control plane and worker nodes. A **Pod** is the smallest deployable and schedulable Kubernetes unit; it usually contains one application container, but may contain closely coupled containers. Pods are scheduled as a unit.
 - **Control plane:** `kube-apiserver` exposes the Kubernetes API; `etcd` stores cluster API data; `kube-scheduler` selects a node for an unassigned Pod; `kube-controller-manager` runs reconciliation controllers such as Deployment, ReplicaSet, Node, Job, Namespace, and ServiceAccount controllers.
 - Controllers watch resources through the API server and act when declared and observed state differ. For example, a Deployment controller creates/updates a ReplicaSet, which maintains the requested number of Pods. The API server does not start containers itself.
 - **Worker node:** `kubelet` watches Pods assigned to the node and ensures their containers run; the container runtime (e.g. `containerd` or `CRI-O`) runs them through the Container Runtime Interface (**CRI**). `kube-proxy`, or an equivalent implementation, typically handles Service traffic forwarding.
 - **`cloud-controller-manager`** contains cloud-provider-specific control loops, such as node lifecycle, routes, or load balancers. It may be absent in local or bare-metal clusters.
 - **CoreDNS** is a common cluster add-on for DNS-based Service discovery, not a core control-plane component.
 - Components communicate through the Kubernetes API. The scheduler places unassigned Pods; it does not move already-running Pods. The kubelet runs assigned Pods; it does not choose their nodes.
-- API requests pass through authentication, authorization, and applicable admission/validation. Accepted state changes are persisted through the API server to etcd; users and ordinary components do not write directly to etcd.
+- Accepted state changes are persisted through the API server to etcd; users and ordinary components do not write directly to etcd.
 
 ### Objects and workloads
 
@@ -56,12 +56,12 @@ Current scope: [Linux Foundation KCNA](https://training.linuxfoundation.org/cert
 - **Deployment** manages ReplicaSets and rollout of interchangeable replicas. **ReplicaSet** maintains a target Pod count. **StatefulSet** provides stable identity and can create a PVC per replica. **DaemonSet** runs Pods on selected nodes. **Job** runs work to completion; **CronJob** creates Jobs on a schedule.
 - **ConfigMap** stores non-sensitive configuration; **Secret** stores sensitive values. Environment variables sourced from either are not refreshed inside a running process; restart the process/Pod to pick up changed values.
 - Typical ownership: `Deployment → ReplicaSet → Pod`. Usually manage the Deployment rather than creating its ReplicaSet directly.
-- **Init container** runs to completion before application containers. A **sidecar** is an additional container that supports the main application. Containers in one Pod share a network identity/port space and can share volumes; they can communicate over `localhost`.
+- An **init container** runs to completion before application containers. A **sidecar** is an additional container that supports the main application. Containers in a Pod can share volumes.
 
 ### Containerization and images
 
 - An **image** is an immutable template; a **container** is a running instance of an image. Images are stored in registries. A tag can be moved; a digest identifies image content.
-- Images use layers. A typical delivery flow builds an image, tags it, pushes it to a registry, and lets a node pull it.
+- Images use reusable layers, which can reduce storage and transfer.
 - `imagePullPolicy` controls when Kubernetes asks the runtime to pull an image. `imagePullSecrets` can provide credentials for private registries. A wrong tag, missing image, or denied access can cause `ErrImagePull` / `ImagePullBackOff`.
 - **OCI** defines open container image and runtime standards. **CRI** is the Kubernetes-to-runtime interface; Docker Engine is not required on Kubernetes nodes (the in-tree dockershim was removed).
 - Containers share the host kernel while using operating-system isolation; a virtual machine runs a separate guest operating system. A container is not a full VM.
@@ -70,7 +70,7 @@ Current scope: [Linux Foundation KCNA](https://training.linuxfoundation.org/cert
 
 - `kubectl` uses the current **kubeconfig context**, which selects a cluster, user, and optionally a default namespace. Check the context before making changes.
 - **Declarative** workflow: describe the desired objects in manifests and use `kubectl apply`. **Imperative** workflow: issue a direct command such as `kubectl create`. Manifests are repeatable and can be version-controlled.
-- Common manifest fields: `apiVersion`, `kind`, `metadata`, and `spec`. Use `kubectl explain` for field documentation; `kubectl diff -f` previews changes.
+- See [Objects and workloads](#objects-and-workloads) for standard manifest fields. Use `kubectl explain` for field documentation; `kubectl diff -f` previews changes.
 - **Requests** reserve the resources used for scheduling decisions. **Limits** cap runtime use. CPU use above a limit is throttled; exceeding a memory limit can result in `OOMKilled`.
 - The scheduler filters out nodes that cannot satisfy Pod requirements, then scores feasible nodes. No feasible node leaves the Pod unscheduled, usually `Pending`.
 - `nodeSelector` and node affinity select nodes by labels; Pod affinity/anti-affinity positions Pods relative to other Pods. A **taint** repels Pods; a matching **toleration** permits scheduling but does not attract a Pod by itself.
@@ -117,13 +117,12 @@ spec:
 ```
 
 - `containerPort` documents a port in the container; it does not publish the port outside the Pod. A Service provides stable access.
-- Deployment `spec.selector.matchLabels` must match `spec.template.metadata.labels`.
 
 ## 2. Container Orchestration — 28%
 
 ### Networking
 
-- Each Pod has a cluster IP. Containers in a Pod share the network namespace; Pod-to-Pod connectivity is provided by the network implementation. **CNI** is the Container Network Interface used by network plugins.
+- Each Pod has a cluster IP and a network namespace shared by its containers, so they can communicate over `localhost`. The **CNI** (Container Network Interface) plugin provides Pod-to-Pod connectivity, including across nodes.
 - A **Service** provides stable discovery/access to a changing set of Pods selected by labels. Matching backends are represented by **EndpointSlices**; unready Pods are normally excluded from Service traffic.
 - Service `port` is where clients connect; `targetPort` is the backend application port.
 - `ClusterIP` is the default internal Service type; `NodePort` exposes a port on nodes; `LoadBalancer` requests an environment-provided load balancer; `ExternalName` maps a Service name to an external DNS name. A headless Service (`clusterIP: None`) has no virtual IP and can return endpoint addresses through DNS.
@@ -169,22 +168,7 @@ Troubleshooting means finding the first failed handoff, then checking evidence f
 
 Pod **phases** are `Pending`, `Running`, `Succeeded`, `Failed`, and `Unknown`. `Ready` is a condition, not a phase. Container states are `Waiting`, `Running`, and `Terminated`. `CrashLoopBackOff` and `ImagePullBackOff` are waiting reasons, not Pod phases.
 
-Useful diagnostic commands:
-
-```bash
-kubectl get pods -A -o wide
-kubectl describe pod <pod> -n <namespace>
-kubectl get events -n <namespace> --sort-by=.metadata.creationTimestamp
-kubectl logs <pod> -c <container> -n <namespace>
-kubectl logs <pod> -c <container> --previous -n <namespace>
-kubectl exec -it <pod> -c <container> -n <namespace> -- sh
-kubectl get services,endpointslices -n <namespace>
-kubectl describe node <node>
-kubectl top pods -n <namespace>
-kubectl auth can-i <verb> <resource> -n <namespace>
-```
-
-`kubectl logs --previous` shows the previous terminated container instance. `kubectl exec` requires a running container and the requested executable to exist in its image. `kubectl top` requires a metrics source, commonly Metrics Server. `kubectl auth can-i` checks the caller's authorization; it does not test network access or application health.
+Use the [kubectl Quick Reference](#5-kubectl-quick-reference) for common `get`, `describe`, Events, logs, and `exec` commands. `kubectl logs --previous` shows the previous terminated container instance. `kubectl exec` requires a running container and the requested executable to exist in its image. `kubectl top` requires a metrics source, commonly Metrics Server. `kubectl auth can-i` checks the caller's authorization; it does not test network access or application health.
 
 ### Storage
 
@@ -248,10 +232,14 @@ kubectl get pods -A -o wide
 kubectl get deployments,services
 kubectl get events -A --sort-by=.metadata.creationTimestamp
 kubectl describe pod <pod>
+kubectl describe node <node>
 kubectl logs <pod> -c <container>
 kubectl logs <pod> -c <container> --previous
 kubectl exec -it <pod> -c <container> -- sh
 kubectl get services,endpointslices
+kubectl top nodes
+kubectl top pods
+kubectl auth can-i <verb> <resource> -n <namespace>
 kubectl scale deployment/web --replicas=3
 kubectl rollout status deployment/<name>
 kubectl rollout history deployment/<name>

@@ -99,15 +99,15 @@ pre { overflow-x: auto; padding: 1rem 1.2rem; border: 1px solid var(--line); bor
 <h3 id="core-concepts-and-architecture">Core concepts and architecture</h3>
 <ul>
 <li><strong>Kubernetes</strong> orchestrates containerized applications. You declare the desired state; controllers continuously try to make the actual state match it.</li>
-<li><strong>Docker and Kubernetes are not alternatives at the same layer.</strong> Docker tooling can build and run containers; Kubernetes orchestrates containerized workloads across a cluster. Kubernetes can use OCI images without Docker Engine on its nodes.</li>
-<li>A <strong>cluster</strong> contains a control plane and worker nodes. A <strong>Pod</strong> is the smallest deployable and schedulable Kubernetes unit; it usually contains one application container, but may contain closely coupled containers.</li>
+<li><strong>Docker and Kubernetes are not alternatives at the same layer.</strong> Docker tooling can build and run containers; Kubernetes orchestrates containerized workloads across a cluster.</li>
+<li>A <strong>cluster</strong> contains a control plane and worker nodes. A <strong>Pod</strong> is the smallest deployable and schedulable Kubernetes unit; it usually contains one application container, but may contain closely coupled containers. Pods are scheduled as a unit.</li>
 <li><strong>Control plane:</strong> <code>kube-apiserver</code> exposes the Kubernetes API; <code>etcd</code> stores cluster API data; <code>kube-scheduler</code> selects a node for an unassigned Pod; <code>kube-controller-manager</code> runs reconciliation controllers such as Deployment, ReplicaSet, Node, Job, Namespace, and ServiceAccount controllers.</li>
 <li>Controllers watch resources through the API server and act when declared and observed state differ. For example, a Deployment controller creates/updates a ReplicaSet, which maintains the requested number of Pods. The API server does not start containers itself.</li>
 <li><strong>Worker node:</strong> <code>kubelet</code> watches Pods assigned to the node and ensures their containers run; the container runtime (e.g. <code>containerd</code> or <code>CRI-O</code>) runs them through the Container Runtime Interface (<strong>CRI</strong>). <code>kube-proxy</code>, or an equivalent implementation, typically handles Service traffic forwarding.</li>
 <li><strong><code>cloud-controller-manager</code></strong> contains cloud-provider-specific control loops, such as node lifecycle, routes, or load balancers. It may be absent in local or bare-metal clusters.</li>
 <li><strong>CoreDNS</strong> is a common cluster add-on for DNS-based Service discovery, not a core control-plane component.</li>
 <li>Components communicate through the Kubernetes API. The scheduler places unassigned Pods; it does not move already-running Pods. The kubelet runs assigned Pods; it does not choose their nodes.</li>
-<li>API requests pass through authentication, authorization, and applicable admission/validation. Accepted state changes are persisted through the API server to etcd; users and ordinary components do not write directly to etcd.</li>
+<li>Accepted state changes are persisted through the API server to etcd; users and ordinary components do not write directly to etcd.</li>
 </ul>
 <h3 id="objects-and-workloads">Objects and workloads</h3>
 <ul>
@@ -117,12 +117,12 @@ pre { overflow-x: auto; padding: 1rem 1.2rem; border: 1px solid var(--line); bor
 <li><strong>Deployment</strong> manages ReplicaSets and rollout of interchangeable replicas. <strong>ReplicaSet</strong> maintains a target Pod count. <strong>StatefulSet</strong> provides stable identity and can create a PVC per replica. <strong>DaemonSet</strong> runs Pods on selected nodes. <strong>Job</strong> runs work to completion; <strong>CronJob</strong> creates Jobs on a schedule.</li>
 <li><strong>ConfigMap</strong> stores non-sensitive configuration; <strong>Secret</strong> stores sensitive values. Environment variables sourced from either are not refreshed inside a running process; restart the process/Pod to pick up changed values.</li>
 <li>Typical ownership: <code>Deployment → ReplicaSet → Pod</code>. Usually manage the Deployment rather than creating its ReplicaSet directly.</li>
-<li><strong>Init container</strong> runs to completion before application containers. A <strong>sidecar</strong> is an additional container that supports the main application. Containers in one Pod share a network identity/port space and can share volumes; they can communicate over <code>localhost</code>.</li>
+<li>An <strong>init container</strong> runs to completion before application containers. A <strong>sidecar</strong> is an additional container that supports the main application. Containers in a Pod can share volumes.</li>
 </ul>
 <h3 id="containerization-and-images">Containerization and images</h3>
 <ul>
 <li>An <strong>image</strong> is an immutable template; a <strong>container</strong> is a running instance of an image. Images are stored in registries. A tag can be moved; a digest identifies image content.</li>
-<li>Images use layers. A typical delivery flow builds an image, tags it, pushes it to a registry, and lets a node pull it.</li>
+<li>Images use reusable layers, which can reduce storage and transfer.</li>
 <li><code>imagePullPolicy</code> controls when Kubernetes asks the runtime to pull an image. <code>imagePullSecrets</code> can provide credentials for private registries. A wrong tag, missing image, or denied access can cause <code>ErrImagePull</code> / <code>ImagePullBackOff</code>.</li>
 <li><strong>OCI</strong> defines open container image and runtime standards. <strong>CRI</strong> is the Kubernetes-to-runtime interface; Docker Engine is not required on Kubernetes nodes (the in-tree dockershim was removed).</li>
 <li>Containers share the host kernel while using operating-system isolation; a virtual machine runs a separate guest operating system. A container is not a full VM.</li>
@@ -131,7 +131,7 @@ pre { overflow-x: auto; padding: 1rem 1.2rem; border: 1px solid var(--line); bor
 <ul>
 <li><code>kubectl</code> uses the current <strong>kubeconfig context</strong>, which selects a cluster, user, and optionally a default namespace. Check the context before making changes.</li>
 <li><strong>Declarative</strong> workflow: describe the desired objects in manifests and use <code>kubectl apply</code>. <strong>Imperative</strong> workflow: issue a direct command such as <code>kubectl create</code>. Manifests are repeatable and can be version-controlled.</li>
-<li>Common manifest fields: <code>apiVersion</code>, <code>kind</code>, <code>metadata</code>, and <code>spec</code>. Use <code>kubectl explain</code> for field documentation; <code>kubectl diff -f</code> previews changes.</li>
+<li>See <a href="#objects-and-workloads">Objects and workloads</a> for standard manifest fields. Use <code>kubectl explain</code> for field documentation; <code>kubectl diff -f</code> previews changes.</li>
 <li><strong>Requests</strong> reserve the resources used for scheduling decisions. <strong>Limits</strong> cap runtime use. CPU use above a limit is throttled; exceeding a memory limit can result in <code>OOMKilled</code>.</li>
 <li>The scheduler filters out nodes that cannot satisfy Pod requirements, then scores feasible nodes. No feasible node leaves the Pod unscheduled, usually <code>Pending</code>.</li>
 <li><code>nodeSelector</code> and node affinity select nodes by labels; Pod affinity/anti-affinity positions Pods relative to other Pods. A <strong>taint</strong> repels Pods; a matching <strong>toleration</strong> permits scheduling but does not attract a Pod by itself.</li>
@@ -175,12 +175,11 @@ spec:
 </code></pre>
 <ul>
 <li><code>containerPort</code> documents a port in the container; it does not publish the port outside the Pod. A Service provides stable access.</li>
-<li>Deployment <code>spec.selector.matchLabels</code> must match <code>spec.template.metadata.labels</code>.</li>
 </ul>
 <h2 id="2-container-orchestration--28">2. Container Orchestration — 28%</h2>
 <h3 id="networking">Networking</h3>
 <ul>
-<li>Each Pod has a cluster IP. Containers in a Pod share the network namespace; Pod-to-Pod connectivity is provided by the network implementation. <strong>CNI</strong> is the Container Network Interface used by network plugins.</li>
+<li>Each Pod has a cluster IP and a network namespace shared by its containers, so they can communicate over <code>localhost</code>. The <strong>CNI</strong> (Container Network Interface) plugin provides Pod-to-Pod connectivity, including across nodes.</li>
 <li>A <strong>Service</strong> provides stable discovery/access to a changing set of Pods selected by labels. Matching backends are represented by <strong>EndpointSlices</strong>; unready Pods are normally excluded from Service traffic.</li>
 <li>Service <code>port</code> is where clients connect; <code>targetPort</code> is the backend application port.</li>
 <li><code>ClusterIP</code> is the default internal Service type; <code>NodePort</code> exposes a port on nodes; <code>LoadBalancer</code> requests an environment-provided load balancer; <code>ExternalName</code> maps a Service name to an external DNS name. A headless Service (<code>clusterIP: None</code>) has no virtual IP and can return endpoint addresses through DNS.</li>
@@ -267,19 +266,7 @@ spec:
 </tbody>
 </table>
 <p>Pod <strong>phases</strong> are <code>Pending</code>, <code>Running</code>, <code>Succeeded</code>, <code>Failed</code>, and <code>Unknown</code>. <code>Ready</code> is a condition, not a phase. Container states are <code>Waiting</code>, <code>Running</code>, and <code>Terminated</code>. <code>CrashLoopBackOff</code> and <code>ImagePullBackOff</code> are waiting reasons, not Pod phases.</p>
-<p>Useful diagnostic commands:</p>
-<pre><code class="language-bash">kubectl get pods -A -o wide
-kubectl describe pod &lt;pod&gt; -n &lt;namespace&gt;
-kubectl get events -n &lt;namespace&gt; --sort-by=.metadata.creationTimestamp
-kubectl logs &lt;pod&gt; -c &lt;container&gt; -n &lt;namespace&gt;
-kubectl logs &lt;pod&gt; -c &lt;container&gt; --previous -n &lt;namespace&gt;
-kubectl exec -it &lt;pod&gt; -c &lt;container&gt; -n &lt;namespace&gt; -- sh
-kubectl get services,endpointslices -n &lt;namespace&gt;
-kubectl describe node &lt;node&gt;
-kubectl top pods -n &lt;namespace&gt;
-kubectl auth can-i &lt;verb&gt; &lt;resource&gt; -n &lt;namespace&gt;
-</code></pre>
-<p><code>kubectl logs --previous</code> shows the previous terminated container instance. <code>kubectl exec</code> requires a running container and the requested executable to exist in its image. <code>kubectl top</code> requires a metrics source, commonly Metrics Server. <code>kubectl auth can-i</code> checks the caller's authorization; it does not test network access or application health.</p>
+<p>Use the <a href="#5-kubectl-quick-reference">kubectl Quick Reference</a> for common <code>get</code>, <code>describe</code>, Events, logs, and <code>exec</code> commands. <code>kubectl logs --previous</code> shows the previous terminated container instance. <code>kubectl exec</code> requires a running container and the requested executable to exist in its image. <code>kubectl top</code> requires a metrics source, commonly Metrics Server. <code>kubectl auth can-i</code> checks the caller's authorization; it does not test network access or application health.</p>
 <h3 id="storage">Storage</h3>
 <ul>
 <li>A <strong>Volume</strong> is mounted into containers. <code>emptyDir</code> is temporary and is removed with the Pod; containers in that Pod can share it. ConfigMaps and Secrets can also be mounted as files.</li>
@@ -339,10 +326,14 @@ kubectl get pods -A -o wide
 kubectl get deployments,services
 kubectl get events -A --sort-by=.metadata.creationTimestamp
 kubectl describe pod &lt;pod&gt;
+kubectl describe node &lt;node&gt;
 kubectl logs &lt;pod&gt; -c &lt;container&gt;
 kubectl logs &lt;pod&gt; -c &lt;container&gt; --previous
 kubectl exec -it &lt;pod&gt; -c &lt;container&gt; -- sh
 kubectl get services,endpointslices
+kubectl top nodes
+kubectl top pods
+kubectl auth can-i &lt;verb&gt; &lt;resource&gt; -n &lt;namespace&gt;
 kubectl scale deployment/web --replicas=3
 kubectl rollout status deployment/&lt;name&gt;
 kubectl rollout history deployment/&lt;name&gt;
