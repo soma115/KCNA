@@ -25,6 +25,7 @@ The official curriculum lists domains and competencies rather than a closed list
     - [Principles, ecosystem, and community](#principles-ecosystem-and-community)
     - [Observability](#observability)
 5. [kubectl Quick Reference](#5-kubectl-quick-reference)
+6. [KCNA Exam Signals](#6-kcna-exam-signals)
 
 Current scope: [Linux Foundation KCNA](https://training.linuxfoundation.org/certification/kubernetes-cloud-native-associate/), [KCNA program changes](https://training.linuxfoundation.org/kcna-program-changes/), and the [CNCF Curriculum](https://github.com/cncf/curriculum/blob/main/KCNA_Curriculum.pdf).
 
@@ -49,6 +50,7 @@ Current scope: [Linux Foundation KCNA](https://training.linuxfoundation.org/cert
 - **CoreDNS** is a common cluster add-on for DNS-based Service discovery, not a core control-plane component.
 - Components communicate through the Kubernetes API. The scheduler places unassigned Pods; it does not move already-running Pods. The kubelet runs assigned Pods; it does not choose their nodes.
 - Accepted state changes are persisted through the API server to etcd; users and ordinary components do not write directly to etcd.
+- **Static Pods** are managed directly by a kubelet from local manifest files, not through the usual API-driven controllers; they are different from DaemonSet Pods, which are managed by the DaemonSet controller.
 
 ### Objects and workloads
 
@@ -59,6 +61,7 @@ Current scope: [Linux Foundation KCNA](https://training.linuxfoundation.org/cert
 - **ConfigMap** stores non-sensitive configuration; **Secret** stores sensitive values. Environment variables sourced from either are not refreshed inside a running process; restart the process/Pod to pick up changed values.
 - Typical ownership: `Deployment → ReplicaSet → Pod`. Usually manage the Deployment rather than creating its ReplicaSet directly.
 - An **init container** runs to completion before application containers. A **sidecar** is an additional container that supports the main application. Containers in a Pod can share volumes.
+- StatefulSet, DaemonSet, Job, and CronJob are **not** Deployments: they are distinct workload controllers with different rollout, identity, scheduling, or completion semantics.
 
 ### Containerization and images
 
@@ -70,10 +73,11 @@ Current scope: [Linux Foundation KCNA](https://training.linuxfoundation.org/cert
 
 ### Administration and scheduling
 
-- `kubectl` uses the current **kubeconfig context**, which selects a cluster, user, and optionally a default namespace. Check the context before making changes.
+- `kubectl` reads configuration from a **kubeconfig** file; the current **context** selects a cluster, user, and optionally a default namespace. `kubectl config set-context` edits a context entry. Check the context before making changes.
 - **Declarative** workflow: describe the desired objects in manifests and use `kubectl apply`. **Imperative** workflow: issue a direct command such as `kubectl create`. Manifests are repeatable and can be version-controlled.
 - See [Objects and workloads](#objects-and-workloads) for standard manifest fields. Use `kubectl explain` for field documentation; `kubectl diff -f` previews changes.
-- **Requests** reserve the resources used for scheduling decisions. **Limits** cap runtime use. CPU use above a limit is throttled; exceeding a memory limit can result in `OOMKilled`.
+- **Requests** are used primarily by the scheduler when choosing a node. **Limits** cap actual runtime use: CPU use above a limit is throttled, and exceeding a memory limit can result in `OOMKilled`.
+- CPU is measured in cores: `requests.cpu: "5"` means 5 CPUs (physical or virtual cores); `"500m"` means half a CPU.
 - The scheduler filters out nodes that cannot satisfy Pod requirements, then scores feasible nodes. No feasible node leaves the Pod unscheduled, usually `Pending`.
 - `nodeSelector` and node affinity select nodes by labels; Pod affinity/anti-affinity positions Pods relative to other Pods. A **taint** repels Pods; a matching **toleration** permits scheduling but does not attract a Pod by itself.
 - **Liveness probe** failure can restart a container. **Readiness probe** controls whether it receives Service traffic; it does not restart the container. **Startup probe** delays liveness/readiness checks while a slow-starting container initializes.
@@ -140,9 +144,11 @@ spec:
 - **Authentication** identifies a client; **authorization** checks whether it may perform an action; **admission** can validate or mutate a request before it is stored.
 - **RBAC:** `Role` / `ClusterRole` define permissions; `RoleBinding` / `ClusterRoleBinding` grant them to users, groups, or ServiceAccounts. `Role` and `RoleBinding` are namespace-scoped; cluster roles/bindings can grant cluster-wide permissions. A role alone grants nothing without a binding.
 - Use least privilege. A **ServiceAccount** is an identity used by a Pod to access the API.
+- Built-in subjects: `system:authenticated` matches every authenticated user, `system:unauthenticated` matches anonymous users, and `system:masters` is a highly privileged group that bypasses ordinary RBAC checks. `system:serviceaccount:<namespace>:<name>` identifies a particular ServiceAccount.
 - **SecurityContext** controls settings such as UID, Linux capabilities, privilege escalation, and a read-only root filesystem. Prefer non-root and avoid privileged containers unless needed.
-- A **Secret** is not encrypted just because its value is Base64-encoded. Restrict access with RBAC; encryption at rest in etcd depends on cluster configuration.
-- **Pod Security Standards** define `Privileged`, `Baseline`, and `Restricted` profiles, from least to most restrictive.
+- A **Secret** is not encrypted just because its value is Base64-encoded. Restrict access with RBAC; encryption at rest in etcd depends on the cluster's `EncryptionConfiguration` and is not enabled by default.
+- **Pod Security Admission** enforces the Pod Security Standards profiles `Privileged`, `Baseline`, and `Restricted` (from least to most restrictive).
+- **Admission policy engines** such as OPA/Gatekeeper or Kyverno can enforce custom policies at admission time, for example requiring specific fields in manifests.
 - Supply-chain hygiene includes using trusted images and scanning/verifying them. Do not bake secrets into images or commit them as plaintext manifests.
 - **ResourceQuota** and **LimitRange** manage resource consumption; they do not grant or restrict API permissions.
 
@@ -181,6 +187,7 @@ Use the [kubectl Quick Reference](#5-kubectl-quick-reference) for common `get`, 
 - A **Volume** is mounted into containers. `emptyDir` is temporary and is removed with the Pod; containers in that Pod can share it. ConfigMaps and Secrets can also be mounted as files.
 - **PersistentVolume (PV)** is a storage resource; **PersistentVolumeClaim (PVC)** is a request used by a Pod; **StorageClass** describes dynamic provisioning.
 - A PVC binds to a suitable PV or triggers provisioning through its StorageClass. Pods reference PVCs rather than provider-specific storage directly.
+- `volumeBindingMode: WaitForFirstConsumer` delays PV provisioning/binding until a Pod using the PVC is scheduled. A common cause of a PVC stuck in `Pending` is a missing StorageClass or provisioner.
 - Common access modes include `ReadWriteOnce`, `ReadOnlyMany`, and `ReadWriteMany`; support depends on the storage driver. They are not application-level write locks.
 - A PV reclaim policy controls what happens to storage after its claim is released. Deleting a Pod normally does not delete its PVC.
 - **CSI** is the Container Storage Interface. A StatefulSet can create a separate PVC for each replica with `volumeClaimTemplates`.
@@ -194,8 +201,8 @@ Use the [kubectl Quick Reference](#5-kubectl-quick-reference) for common `get`, 
 - **GitOps** stores desired state in Git. A controller such as Argo CD or Flux compares the repository with cluster state and reconciles differences. CI commonly builds/tests; the GitOps controller deploys the declared state.
 - **Helm** packages Kubernetes resources in charts (templates, values, and metadata); an installed chart instance is a release.
 - **Kustomize** customizes base manifests using overlays without a templating language; it can be used with `kubectl apply -k`.
-- **RollingUpdate** gradually replaces Pods; **Recreate** removes old replicas before creating new ones. **Blue/green** switches between two environments; **canary** sends a portion of traffic to a new version before full rollout.
-- Deployments keep rollout revisions. `kubectl rollout status` follows progress; `history` shows revisions; `undo` rolls back.
+- **RollingUpdate** gradually replaces Pods; **Recreate** kills the old Pods **before** creating new ones, so it causes downtime even if the new version is faulty. **Blue/green** switches between two environments; **canary** sends a portion of traffic to a new version before full rollout.
+- Deployments keep rollout revisions. `kubectl rollout status` follows progress; `history` shows revisions; `undo` performs a **rollback** to an earlier revision.
 
 ### Debugging delivery and applications
 
@@ -217,13 +224,16 @@ Use the [kubectl Quick Reference](#5-kubectl-quick-reference) for common `get`, 
 - Containers package an application and its dependencies; orchestration automates running, scaling, and replacing containers. **Serverless** abstracts server management from users; servers still exist underneath.
 - **CNCF** (Cloud Native Computing Foundation) provides a neutral home for many open-source cloud native projects. Kubernetes is one part of the ecosystem.
 - Recognize project categories and examples: orchestration (Kubernetes), runtimes (`containerd`, `CRI-O`), networking (CNI, Calico/Cilium), storage (CSI), metrics (Prometheus), logs (Fluentd/Fluent Bit), telemetry (OpenTelemetry), proxy/service mesh (Envoy, Istio/Linkerd), GitOps (Argo CD/Flux), and RPC (gRPC).
-- A **service mesh** manages service-to-service communication, e.g. routing, mTLS, retries, and telemetry. Its control plane configures policy; its data plane forwards traffic, often through proxies.
-- CNCF project maturity levels are Sandbox, Incubating, and Graduated; these are not Kubernetes versions or security ratings. **SIGs** (Special Interest Groups) organize Kubernetes community work by area. Open-source communities collaborate through usage, issue reporting, review, documentation, and contributions.
+- A **service mesh** manages service-to-service communication — e.g. mTLS encryption, retries, traffic routing, and telemetry — typically without changing application code, using proxies injected into or alongside Pods. Its control plane configures policy; its data plane forwards traffic.
+- **Envoy** is a CNCF proxy used both as an edge/API proxy and as the data-plane proxy in meshes such as Istio. **Istio** is a feature-rich service mesh that uses Envoy. **Linkerd** is a lighter, simpler service mesh with its own purpose-built proxy (it does not use Envoy).
+- CNCF project maturity levels are Sandbox, Incubating, and Graduated; these are not Kubernetes versions or security ratings. **SIGs** (Special Interest Groups) organize Kubernetes community work by area; the **Steering Committee** oversees the overall project direction. Open-source communities collaborate through usage, issue reporting, review, documentation, and contributions.
+- **Serverless platforms** such as Knative or OpenFaaS run functions on top of Kubernetes without users managing the underlying servers.
 
 ### Observability
 
 - **Metrics** are numeric measurements over time; **logs** record events; **traces** follow a request across services. **Alerting** notifies when a condition is met. The signals complement each other.
-- **Prometheus** collects/stores metrics; **Grafana** visualizes data; **Fluentd/Fluent Bit** can collect logs; **OpenTelemetry** provides telemetry standards/tools; **Jaeger** is an example tracing backend.
+- **Prometheus** collects/stores metrics using a **pull model** (it scrapes targets); **Grafana** visualizes data; **Fluentd/Fluent Bit** can collect logs; **OpenTelemetry** provides telemetry standards/tools covering metrics, logs, and traces; **Jaeger** is an example distributed-tracing backend.
+- The **golden signals** of monitoring are latency, traffic, errors, and saturation — useful for understanding service health.
 - **Metrics Server** exposes basic Kubernetes resource metrics such as CPU/memory for HPA; it is not a historical metrics platform like Prometheus.
 - **HPA** scales replica count from metrics. **VPA** recommends or adjusts container resource requests; **Cluster Autoscaler** adjusts node count. These operate at different layers and may be optional add-ons.
 - Observability is the ability to infer system health from telemetry; monitoring and alerts help detect issues but do not replace investigation.
@@ -264,3 +274,98 @@ kubectl delete -f manifest.yaml
 - `kubectl api-versions` lists API group versions served by the cluster. `kubectl api-resources` lists resource types, API groups, short names, and whether each is namespaced.
 - `kubectl create deployment` creates a Deployment, `expose` creates a Service, and `scale` changes replica count. The same resources can be declared in YAML.
 - `kubectl apply -f` applies a manifest. `get`, `describe`, Events, logs, and rollout status are core inspection/debugging tools.
+
+<p class="back-to-contents"><a href="#contents">Back to contents ↑</a></p>
+
+## 6. KCNA Exam Signals
+
+### Kubernetes Fundamentals (control plane + podstawy)
+- „Mózg klastra, przyjmuje wszystkie żądania API” → **kube-apiserver**
+- „Przechowuje stan klastra” → **etcd**
+- „Przypisuje Pody do node’ów” → **kube-scheduler**
+- „Pilnuje, żeby rzeczywistość = desired state” → **controller manager**
+- „Agent na node, uruchamia Pody” → **kubelet**
+- „Sieć na node (iptables/ipvs)” → **kube-proxy**
+- „Jak runtime komunikuje się z kubeletem?” → **CRI** (containerd / CRI-O)
+- „Jak wybrać node na podstawie zasobów + taintów?” → **Scheduler**
+- „Etykiety do grupowania i selekcji” → **Labels + Selectors**
+- „Logiczna izolacja zasobów” → **Namespace**
+
+### kubectl & konfiguracja
+- Plik konfiguracyjny kubectl → **kubeconfig** (nie „config”)
+- `kubectl config set-context` → ustawia kontekst (cluster + user + namespace)
+
+### Workloads & Controllers
+- Deployment **zarządza** ReplicaSetami (nie jest z nimi zamienny)
+- StatefulSet, DaemonSet, Job, CronJob **nie są** Deploymentami
+- `strategy: Recreate` → stary Pod jest zabijany **przed** utworzeniem nowego (nawet jeśli nowy ma błędy)
+- Static Pods vs DaemonSet → **Static Pods** są zarządzane bezpośrednio przez kubelet (z lokalnych manifestów), bez kontrolera
+
+### Resources & Scheduling
+- `requests.cpu: "5"` → 5 jednostek CPU (1 jednostka = 1 rdzeń fizyczny lub wirtualny)
+- Request służy głównie do **schedulingu** (wyboru node’a)
+- Limit ogranicza faktyczne zużycie
+
+### Networking & DNS
+- „Jak Pody znajdują się po nazwie?” / „service discovery w klastrze” → **CoreDNS**
+- Format `<service>.<namespace>.svc.cluster.local` → **CoreDNS**
+- „Edge / service proxy” → **Envoy**
+
+### Service Mesh
+- „Sidecar + mTLS między serwisami bez zmian w kodzie” → **Service mesh** (Linkerd / Istio)
+- „mTLS + golden signals + retries bez zmian w aplikacji” → **Service mesh**
+- „Data plane service mesha” → najczęściej **Envoy** (w Istio), ale Linkerd ma własne proxy
+- Lekki / prosty service mesh → **Linkerd**
+- Cięższy, bardziej rozbudowany → **Istio**
+- Linkerd **nie używa** Envoy
+
+### Security
+- „Kto z kim może gadać na poziomie sieci?” → **NetworkPolicy**
+- „Ograniczenia bezpieczeństwa Podów” → **Pod Security Admission** (Privileged / Baseline / Restricted)
+- „Czułe dane (hasła, tokeny)” → **Secret** (domyślnie niezaszyfrowane w etcd!)
+- „Szyfrowanie Secretów w etcd” → **EncryptionConfiguration**
+- „Tożsamość Poda” → **ServiceAccount**
+- „Polityki na poziomie admission” → **OPA / Gatekeeper / Kyverno**
+
+### RBAC & Tożsamość
+- `system:authenticated` → każdy zalogowany
+- `system:unauthenticated` → anonimowi
+- `system:masters` → grupa super-administratorów (domyślnie ma powiązanie z `cluster-admin`)
+- `system:discovery` → ClusterRole do odczytu discovery API
+- `system:serviceaccount:ns:name` → konkretny ServiceAccount
+
+### Storage
+- „Chcę trwałe dane niezależne od życia Poda” → **PersistentVolume (PV)**
+- „Żądanie storage przez użytkownika” → **PersistentVolumeClaim (PVC)**
+- „Jak dynamicznie tworzyć PV?” → **StorageClass** + provisioner
+- „Standard interfejsu storage” → **CSI**
+- `volumeBindingMode: WaitForFirstConsumer` → PV tworzony dopiero po zaplanowaniu Poda
+- „Tymczasowy dysk w Podzie” → **emptyDir**
+
+### Troubleshooting (sygnały)
+- „Pod nie startuje” → `kubectl describe` + Events + Logs
+- „Service nie działa” → sprawdź Endpoints + Selectors + NetworkPolicy + CoreDNS
+- „PVC w Pending” → brak StorageClass / brak provisionera / WaitForFirstConsumer
+
+### Application Delivery
+- „Pakowanie aplikacji Kubernetes” → **Helm**
+- „Nakładki na YAML-e bez szablonów” → **Kustomize**
+- „Desired state w Git + automatyczny sync” → **GitOps** (Argo CD / Flux)
+- „Stopniowe wdrażanie nowej wersji” → **RollingUpdate** / Canary / Blue-Green
+- „Jak cofnąć nieudany deployment?” → **rollback**
+
+### Observability
+- „Zbieranie metryk (pull model)” → **Prometheus**
+- „Distributed tracing” → **Jaeger**
+- „Standard telemetryczny (metryki + logi + trace)” → **OpenTelemetry**
+- „Golden signals (latency, traffic, errors, saturation)” → observability / service mesh / Prometheus
+
+### Cloud Native Architecture & CNCF
+- „Skalowanie liczby Podów” → **HPA** (Horizontal Pod Autoscaler)
+- „Skalowanie zasobów Poda” → **VPA** (Vertical Pod Autoscaler)
+- „Funkcje bez zarządzania serwerami” → **Serverless** (Knative / OpenFaaS)
+- Poziomy dojrzałości projektów CNCF → **Sandbox → Incubating → Graduated**
+- „Kto nadzoruje kierunek Kubernetes?” → **Steering Committee**
+- „Grupy tematyczne w Kubernetes” → **SIG** (Special Interest Group)
+
+<p class="back-to-contents"><a href="#contents">Back to contents ↑</a></p>

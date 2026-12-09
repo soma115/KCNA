@@ -69,6 +69,7 @@ pre { overflow-x: auto; padding: 1rem 1.2rem; border: 1px solid var(--line); bor
 </ul>
 </li>
 <li><a href="#5-kubectl-quick-reference">kubectl Quick Reference</a></li>
+<li><a href="#6-kcna-exam-signals">KCNA Exam Signals</a></li>
 </ol>
 <p>Current scope: <a href="https://training.linuxfoundation.org/certification/kubernetes-cloud-native-associate/">Linux Foundation KCNA</a>, <a href="https://training.linuxfoundation.org/kcna-program-changes/">KCNA program changes</a>, and the <a href="https://github.com/cncf/curriculum/blob/main/KCNA_Curriculum.pdf">CNCF Curriculum</a>.</p>
 <table>
@@ -115,6 +116,7 @@ pre { overflow-x: auto; padding: 1rem 1.2rem; border: 1px solid var(--line); bor
 <li><strong>CoreDNS</strong> is a common cluster add-on for DNS-based Service discovery, not a core control-plane component.</li>
 <li>Components communicate through the Kubernetes API. The scheduler places unassigned Pods; it does not move already-running Pods. The kubelet runs assigned Pods; it does not choose their nodes.</li>
 <li>Accepted state changes are persisted through the API server to etcd; users and ordinary components do not write directly to etcd.</li>
+<li><strong>Static Pods</strong> are managed directly by a kubelet from local manifest files, not through the usual API-driven controllers; they are different from DaemonSet Pods, which are managed by the DaemonSet controller.</li>
 </ul>
 <h3 id="objects-and-workloads">Objects and workloads</h3>
 <ul>
@@ -125,6 +127,7 @@ pre { overflow-x: auto; padding: 1rem 1.2rem; border: 1px solid var(--line); bor
 <li><strong>ConfigMap</strong> stores non-sensitive configuration; <strong>Secret</strong> stores sensitive values. Environment variables sourced from either are not refreshed inside a running process; restart the process/Pod to pick up changed values.</li>
 <li>Typical ownership: <code>Deployment → ReplicaSet → Pod</code>. Usually manage the Deployment rather than creating its ReplicaSet directly.</li>
 <li>An <strong>init container</strong> runs to completion before application containers. A <strong>sidecar</strong> is an additional container that supports the main application. Containers in a Pod can share volumes.</li>
+<li>StatefulSet, DaemonSet, Job, and CronJob are <strong>not</strong> Deployments: they are distinct workload controllers with different rollout, identity, scheduling, or completion semantics.</li>
 </ul>
 <h3 id="containerization-and-images">Containerization and images</h3>
 <ul>
@@ -136,10 +139,11 @@ pre { overflow-x: auto; padding: 1rem 1.2rem; border: 1px solid var(--line); bor
 </ul>
 <h3 id="administration-and-scheduling">Administration and scheduling</h3>
 <ul>
-<li><code>kubectl</code> uses the current <strong>kubeconfig context</strong>, which selects a cluster, user, and optionally a default namespace. Check the context before making changes.</li>
+<li><code>kubectl</code> reads configuration from a <strong>kubeconfig</strong> file; the current <strong>context</strong> selects a cluster, user, and optionally a default namespace. <code>kubectl config set-context</code> edits a context entry. Check the context before making changes.</li>
 <li><strong>Declarative</strong> workflow: describe the desired objects in manifests and use <code>kubectl apply</code>. <strong>Imperative</strong> workflow: issue a direct command such as <code>kubectl create</code>. Manifests are repeatable and can be version-controlled.</li>
 <li>See <a href="#objects-and-workloads">Objects and workloads</a> for standard manifest fields. Use <code>kubectl explain</code> for field documentation; <code>kubectl diff -f</code> previews changes.</li>
-<li><strong>Requests</strong> reserve the resources used for scheduling decisions. <strong>Limits</strong> cap runtime use. CPU use above a limit is throttled; exceeding a memory limit can result in <code>OOMKilled</code>.</li>
+<li><strong>Requests</strong> are used primarily by the scheduler when choosing a node. <strong>Limits</strong> cap actual runtime use: CPU use above a limit is throttled, and exceeding a memory limit can result in <code>OOMKilled</code>.</li>
+<li>CPU is measured in cores: <code>requests.cpu: "5"</code> means 5 CPUs (physical or virtual cores); <code>"500m"</code> means half a CPU.</li>
 <li>The scheduler filters out nodes that cannot satisfy Pod requirements, then scores feasible nodes. No feasible node leaves the Pod unscheduled, usually <code>Pending</code>.</li>
 <li><code>nodeSelector</code> and node affinity select nodes by labels; Pod affinity/anti-affinity positions Pods relative to other Pods. A <strong>taint</strong> repels Pods; a matching <strong>toleration</strong> permits scheduling but does not attract a Pod by itself.</li>
 <li><strong>Liveness probe</strong> failure can restart a container. <strong>Readiness probe</strong> controls whether it receives Service traffic; it does not restart the container. <strong>Startup probe</strong> delays liveness/readiness checks while a slow-starting container initializes.</li>
@@ -202,9 +206,11 @@ spec:
 <li><strong>Authentication</strong> identifies a client; <strong>authorization</strong> checks whether it may perform an action; <strong>admission</strong> can validate or mutate a request before it is stored.</li>
 <li><strong>RBAC:</strong> <code>Role</code> / <code>ClusterRole</code> define permissions; <code>RoleBinding</code> / <code>ClusterRoleBinding</code> grant them to users, groups, or ServiceAccounts. <code>Role</code> and <code>RoleBinding</code> are namespace-scoped; cluster roles/bindings can grant cluster-wide permissions. A role alone grants nothing without a binding.</li>
 <li>Use least privilege. A <strong>ServiceAccount</strong> is an identity used by a Pod to access the API.</li>
+<li>Built-in subjects: <code>system:authenticated</code> matches every authenticated user, <code>system:unauthenticated</code> matches anonymous users, and <code>system:masters</code> is a highly privileged group that bypasses ordinary RBAC checks. <code>system:serviceaccount:&lt;namespace&gt;:&lt;name&gt;</code> identifies a particular ServiceAccount.</li>
 <li><strong>SecurityContext</strong> controls settings such as UID, Linux capabilities, privilege escalation, and a read-only root filesystem. Prefer non-root and avoid privileged containers unless needed.</li>
-<li>A <strong>Secret</strong> is not encrypted just because its value is Base64-encoded. Restrict access with RBAC; encryption at rest in etcd depends on cluster configuration.</li>
-<li><strong>Pod Security Standards</strong> define <code>Privileged</code>, <code>Baseline</code>, and <code>Restricted</code> profiles, from least to most restrictive.</li>
+<li>A <strong>Secret</strong> is not encrypted just because its value is Base64-encoded. Restrict access with RBAC; encryption at rest in etcd depends on the cluster's <code>EncryptionConfiguration</code> and is not enabled by default.</li>
+<li><strong>Pod Security Admission</strong> enforces the Pod Security Standards profiles <code>Privileged</code>, <code>Baseline</code>, and <code>Restricted</code> (from least to most restrictive).</li>
+<li><strong>Admission policy engines</strong> such as OPA/Gatekeeper or Kyverno can enforce custom policies at admission time, for example requiring specific fields in manifests.</li>
 <li>Supply-chain hygiene includes using trusted images and scanning/verifying them. Do not bake secrets into images or commit them as plaintext manifests.</li>
 <li><strong>ResourceQuota</strong> and <strong>LimitRange</strong> manage resource consumption; they do not grant or restrict API permissions.</li>
 </ul>
@@ -283,6 +289,7 @@ spec:
 <li>A <strong>Volume</strong> is mounted into containers. <code>emptyDir</code> is temporary and is removed with the Pod; containers in that Pod can share it. ConfigMaps and Secrets can also be mounted as files.</li>
 <li><strong>PersistentVolume (PV)</strong> is a storage resource; <strong>PersistentVolumeClaim (PVC)</strong> is a request used by a Pod; <strong>StorageClass</strong> describes dynamic provisioning.</li>
 <li>A PVC binds to a suitable PV or triggers provisioning through its StorageClass. Pods reference PVCs rather than provider-specific storage directly.</li>
+<li><code>volumeBindingMode: WaitForFirstConsumer</code> delays PV provisioning/binding until a Pod using the PVC is scheduled. A common cause of a PVC stuck in <code>Pending</code> is a missing StorageClass or provisioner.</li>
 <li>Common access modes include <code>ReadWriteOnce</code>, <code>ReadOnlyMany</code>, and <code>ReadWriteMany</code>; support depends on the storage driver. They are not application-level write locks.</li>
 <li>A PV reclaim policy controls what happens to storage after its claim is released. Deleting a Pod normally does not delete its PVC.</li>
 <li><strong>CSI</strong> is the Container Storage Interface. A StatefulSet can create a separate PVC for each replica with <code>volumeClaimTemplates</code>.</li>
@@ -296,8 +303,8 @@ spec:
 <li><strong>GitOps</strong> stores desired state in Git. A controller such as Argo CD or Flux compares the repository with cluster state and reconciles differences. CI commonly builds/tests; the GitOps controller deploys the declared state.</li>
 <li><strong>Helm</strong> packages Kubernetes resources in charts (templates, values, and metadata); an installed chart instance is a release.</li>
 <li><strong>Kustomize</strong> customizes base manifests using overlays without a templating language; it can be used with <code>kubectl apply -k</code>.</li>
-<li><strong>RollingUpdate</strong> gradually replaces Pods; <strong>Recreate</strong> removes old replicas before creating new ones. <strong>Blue/green</strong> switches between two environments; <strong>canary</strong> sends a portion of traffic to a new version before full rollout.</li>
-<li>Deployments keep rollout revisions. <code>kubectl rollout status</code> follows progress; <code>history</code> shows revisions; <code>undo</code> rolls back.</li>
+<li><strong>RollingUpdate</strong> gradually replaces Pods; <strong>Recreate</strong> kills the old Pods <strong>before</strong> creating new ones, so it causes downtime even if the new version is faulty. <strong>Blue/green</strong> switches between two environments; <strong>canary</strong> sends a portion of traffic to a new version before full rollout.</li>
+<li>Deployments keep rollout revisions. <code>kubectl rollout status</code> follows progress; <code>history</code> shows revisions; <code>undo</code> performs a <strong>rollback</strong> to an earlier revision.</li>
 </ul>
 <h3 id="debugging-delivery-and-applications">Debugging delivery and applications</h3>
 <ul>
@@ -318,13 +325,16 @@ spec:
 <li>Containers package an application and its dependencies; orchestration automates running, scaling, and replacing containers. <strong>Serverless</strong> abstracts server management from users; servers still exist underneath.</li>
 <li><strong>CNCF</strong> (Cloud Native Computing Foundation) provides a neutral home for many open-source cloud native projects. Kubernetes is one part of the ecosystem.</li>
 <li>Recognize project categories and examples: orchestration (Kubernetes), runtimes (<code>containerd</code>, <code>CRI-O</code>), networking (CNI, Calico/Cilium), storage (CSI), metrics (Prometheus), logs (Fluentd/Fluent Bit), telemetry (OpenTelemetry), proxy/service mesh (Envoy, Istio/Linkerd), GitOps (Argo CD/Flux), and RPC (gRPC).</li>
-<li>A <strong>service mesh</strong> manages service-to-service communication, e.g. routing, mTLS, retries, and telemetry. Its control plane configures policy; its data plane forwards traffic, often through proxies.</li>
-<li>CNCF project maturity levels are Sandbox, Incubating, and Graduated; these are not Kubernetes versions or security ratings. <strong>SIGs</strong> (Special Interest Groups) organize Kubernetes community work by area. Open-source communities collaborate through usage, issue reporting, review, documentation, and contributions.</li>
+<li>A <strong>service mesh</strong> manages service-to-service communication — e.g. mTLS encryption, retries, traffic routing, and telemetry — typically without changing application code, using proxies injected into or alongside Pods. Its control plane configures policy; its data plane forwards traffic.</li>
+<li><strong>Envoy</strong> is a CNCF proxy used both as an edge/API proxy and as the data-plane proxy in meshes such as Istio. <strong>Istio</strong> is a feature-rich service mesh that uses Envoy. <strong>Linkerd</strong> is a lighter, simpler service mesh with its own purpose-built proxy (it does not use Envoy).</li>
+<li>CNCF project maturity levels are Sandbox, Incubating, and Graduated; these are not Kubernetes versions or security ratings. <strong>SIGs</strong> (Special Interest Groups) organize Kubernetes community work by area; the <strong>Steering Committee</strong> oversees the overall project direction. Open-source communities collaborate through usage, issue reporting, review, documentation, and contributions.</li>
+<li><strong>Serverless platforms</strong> such as Knative or OpenFaaS run functions on top of Kubernetes without users managing the underlying servers.</li>
 </ul>
 <h3 id="observability">Observability</h3>
 <ul>
 <li><strong>Metrics</strong> are numeric measurements over time; <strong>logs</strong> record events; <strong>traces</strong> follow a request across services. <strong>Alerting</strong> notifies when a condition is met. The signals complement each other.</li>
-<li><strong>Prometheus</strong> collects/stores metrics; <strong>Grafana</strong> visualizes data; <strong>Fluentd/Fluent Bit</strong> can collect logs; <strong>OpenTelemetry</strong> provides telemetry standards/tools; <strong>Jaeger</strong> is an example tracing backend.</li>
+<li><strong>Prometheus</strong> collects/stores metrics using a <strong>pull model</strong> (it scrapes targets); <strong>Grafana</strong> visualizes data; <strong>Fluentd/Fluent Bit</strong> can collect logs; <strong>OpenTelemetry</strong> provides telemetry standards/tools covering metrics, logs, and traces; <strong>Jaeger</strong> is an example distributed-tracing backend.</li>
+<li>The <strong>golden signals</strong> of monitoring are latency, traffic, errors, and saturation — useful for understanding service health.</li>
 <li><strong>Metrics Server</strong> exposes basic Kubernetes resource metrics such as CPU/memory for HPA; it is not a historical metrics platform like Prometheus.</li>
 <li><strong>HPA</strong> scales replica count from metrics. <strong>VPA</strong> recommends or adjusts container resource requests; <strong>Cluster Autoscaler</strong> adjusts node count. These operate at different layers and may be optional add-ons.</li>
 <li>Observability is the ability to infer system health from telemetry; monitoring and alerts help detect issues but do not replace investigation.</li>
@@ -364,6 +374,112 @@ kubectl delete -f manifest.yaml
 <li><code>kubectl create deployment</code> creates a Deployment, <code>expose</code> creates a Service, and <code>scale</code> changes replica count. The same resources can be declared in YAML.</li>
 <li><code>kubectl apply -f</code> applies a manifest. <code>get</code>, <code>describe</code>, Events, logs, and rollout status are core inspection/debugging tools.</li>
 </ul>
+<p class="back-to-contents"><a href="#contents">Back to contents ↑</a></p>
+
+<h2 id="6-kcna-exam-signals">6. KCNA Exam Signals</h2>
+<h3 id="kubernetes-fundamentals-control-plane--podstawy">Kubernetes Fundamentals (control plane + podstawy)</h3>
+<ul>
+<li>„Mózg klastra, przyjmuje wszystkie żądania API” → <strong>kube-apiserver</strong></li>
+<li>„Przechowuje stan klastra” → <strong>etcd</strong></li>
+<li>„Przypisuje Pody do node’ów” → <strong>kube-scheduler</strong></li>
+<li>„Pilnuje, żeby rzeczywistość = desired state” → <strong>controller manager</strong></li>
+<li>„Agent na node, uruchamia Pody” → <strong>kubelet</strong></li>
+<li>„Sieć na node (iptables/ipvs)” → <strong>kube-proxy</strong></li>
+<li>„Jak runtime komunikuje się z kubeletem?” → <strong>CRI</strong> (containerd / CRI-O)</li>
+<li>„Jak wybrać node na podstawie zasobów + taintów?” → <strong>Scheduler</strong></li>
+<li>„Etykiety do grupowania i selekcji” → <strong>Labels + Selectors</strong></li>
+<li>„Logiczna izolacja zasobów” → <strong>Namespace</strong></li>
+</ul>
+<h3 id="kubectl--konfiguracja">kubectl &amp; konfiguracja</h3>
+<ul>
+<li>Plik konfiguracyjny kubectl → <strong>kubeconfig</strong> (nie „config”)</li>
+<li><code>kubectl config set-context</code> → ustawia kontekst (cluster + user + namespace)</li>
+</ul>
+<h3 id="workloads--controllers">Workloads &amp; Controllers</h3>
+<ul>
+<li>Deployment <strong>zarządza</strong> ReplicaSetami (nie jest z nimi zamienny)</li>
+<li>StatefulSet, DaemonSet, Job, CronJob <strong>nie są</strong> Deploymentami</li>
+<li><code>strategy: Recreate</code> → stary Pod jest zabijany <strong>przed</strong> utworzeniem nowego (nawet jeśli nowy ma błędy)</li>
+<li>Static Pods vs DaemonSet → <strong>Static Pods</strong> są zarządzane bezpośrednio przez kubelet (z lokalnych manifestów), bez kontrolera</li>
+</ul>
+<h3 id="resources--scheduling">Resources &amp; Scheduling</h3>
+<ul>
+<li><code>requests.cpu: "5"</code> → 5 jednostek CPU (1 jednostka = 1 rdzeń fizyczny lub wirtualny)</li>
+<li>Request służy głównie do <strong>schedulingu</strong> (wyboru node’a)</li>
+<li>Limit ogranicza faktyczne zużycie</li>
+</ul>
+<h3 id="networking--dns">Networking &amp; DNS</h3>
+<ul>
+<li>„Jak Pody znajdują się po nazwie?” / „service discovery w klastrze” → <strong>CoreDNS</strong></li>
+<li>Format <code>&lt;service&gt;.&lt;namespace&gt;.svc.cluster.local</code> → <strong>CoreDNS</strong></li>
+<li>„Edge / service proxy” → <strong>Envoy</strong></li>
+</ul>
+<h3 id="service-mesh">Service Mesh</h3>
+<ul>
+<li>„Sidecar + mTLS między serwisami bez zmian w kodzie” → <strong>Service mesh</strong> (Linkerd / Istio)</li>
+<li>„mTLS + golden signals + retries bez zmian w aplikacji” → <strong>Service mesh</strong></li>
+<li>„Data plane service mesha” → najczęściej <strong>Envoy</strong> (w Istio), ale Linkerd ma własne proxy</li>
+<li>Lekki / prosty service mesh → <strong>Linkerd</strong></li>
+<li>Cięższy, bardziej rozbudowany → <strong>Istio</strong></li>
+<li>Linkerd <strong>nie używa</strong> Envoy</li>
+</ul>
+<h3 id="security_1">Security</h3>
+<ul>
+<li>„Kto z kim może gadać na poziomie sieci?” → <strong>NetworkPolicy</strong></li>
+<li>„Ograniczenia bezpieczeństwa Podów” → <strong>Pod Security Admission</strong> (Privileged / Baseline / Restricted)</li>
+<li>„Czułe dane (hasła, tokeny)” → <strong>Secret</strong> (domyślnie niezaszyfrowane w etcd!)</li>
+<li>„Szyfrowanie Secretów w etcd” → <strong>EncryptionConfiguration</strong></li>
+<li>„Tożsamość Poda” → <strong>ServiceAccount</strong></li>
+<li>„Polityki na poziomie admission” → <strong>OPA / Gatekeeper / Kyverno</strong></li>
+</ul>
+<h3 id="rbac--tożsamość">RBAC &amp; Tożsamość</h3>
+<ul>
+<li><code>system:authenticated</code> → każdy zalogowany</li>
+<li><code>system:unauthenticated</code> → anonimowi</li>
+<li><code>system:masters</code> → grupa super-administratorów (domyślnie ma powiązanie z <code>cluster-admin</code>)</li>
+<li><code>system:discovery</code> → ClusterRole do odczytu discovery API</li>
+<li><code>system:serviceaccount:ns:name</code> → konkretny ServiceAccount</li>
+</ul>
+<h3 id="storage_1">Storage</h3>
+<ul>
+<li>„Chcę trwałe dane niezależne od życia Poda” → <strong>PersistentVolume (PV)</strong></li>
+<li>„Żądanie storage przez użytkownika” → <strong>PersistentVolumeClaim (PVC)</strong></li>
+<li>„Jak dynamicznie tworzyć PV?” → <strong>StorageClass</strong> + provisioner</li>
+<li>„Standard interfejsu storage” → <strong>CSI</strong></li>
+<li><code>volumeBindingMode: WaitForFirstConsumer</code> → PV tworzony dopiero po zaplanowaniu Poda</li>
+<li>„Tymczasowy dysk w Podzie” → <strong>emptyDir</strong></li>
+</ul>
+<h3 id="troubleshooting-sygnały">Troubleshooting (sygnały)</h3>
+<ul>
+<li>„Pod nie startuje” → <code>kubectl describe</code> + Events + Logs</li>
+<li>„Service nie działa” → sprawdź Endpoints + Selectors + NetworkPolicy + CoreDNS</li>
+<li>„PVC w Pending” → brak StorageClass / brak provisionera / WaitForFirstConsumer</li>
+</ul>
+<h3 id="application-delivery">Application Delivery</h3>
+<ul>
+<li>„Pakowanie aplikacji Kubernetes” → <strong>Helm</strong></li>
+<li>„Nakładki na YAML-e bez szablonów” → <strong>Kustomize</strong></li>
+<li>„Desired state w Git + automatyczny sync” → <strong>GitOps</strong> (Argo CD / Flux)</li>
+<li>„Stopniowe wdrażanie nowej wersji” → <strong>RollingUpdate</strong> / Canary / Blue-Green</li>
+<li>„Jak cofnąć nieudany deployment?” → <strong>rollback</strong></li>
+</ul>
+<h3 id="observability_1">Observability</h3>
+<ul>
+<li>„Zbieranie metryk (pull model)” → <strong>Prometheus</strong></li>
+<li>„Distributed tracing” → <strong>Jaeger</strong></li>
+<li>„Standard telemetryczny (metryki + logi + trace)” → <strong>OpenTelemetry</strong></li>
+<li>„Golden signals (latency, traffic, errors, saturation)” → observability / service mesh / Prometheus</li>
+</ul>
+<h3 id="cloud-native-architecture--cncf">Cloud Native Architecture &amp; CNCF</h3>
+<ul>
+<li>„Skalowanie liczby Podów” → <strong>HPA</strong> (Horizontal Pod Autoscaler)</li>
+<li>„Skalowanie zasobów Poda” → <strong>VPA</strong> (Vertical Pod Autoscaler)</li>
+<li>„Funkcje bez zarządzania serwerami” → <strong>Serverless</strong> (Knative / OpenFaaS)</li>
+<li>Poziomy dojrzałości projektów CNCF → <strong>Sandbox → Incubating → Graduated</strong></li>
+<li>„Kto nadzoruje kierunek Kubernetes?” → <strong>Steering Committee</strong></li>
+<li>„Grupy tematyczne w Kubernetes” → <strong>SIG</strong> (Special Interest Group)</li>
+</ul>
+<p class="back-to-contents"><a href="#contents">Back to contents ↑</a></p>
   </main>
 </body>
 </html>

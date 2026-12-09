@@ -1,0 +1,96 @@
+Oto lista **KCNA signal** z całej naszej dotychczasowej rozmowy (kluczowe skojarzenia, które pomagają na egzaminie):
+
+### Networking & DNS
+- „Jak Pody znajdują się po nazwie?” / „service discovery w klastrze” → **CoreDNS**
+- Format `<service>.<namespace>.svc.cluster.local` → **CoreDNS**
+- „Edge / service proxy” → **Envoy**
+- „Sidecar + mTLS między serwisami bez zmian w kodzie” → **Service mesh** (Linkerd / Istio)
+- „Data plane service mesha” → najczęściej **Envoy** (w Istio), ale Linkerd ma własne proxy
+
+### Service Mesh
+- „mTLS + golden metrics + retries bez zmian w aplikacji” → **Service mesh**
+- Lekki / prosty service mesh → **Linkerd**
+- Cięższy, bardziej rozbudowany → **Istio**
+- Linkerd **nie używa** Envoy
+
+### Workloads & Controllers
+- Deployment **zarządza** ReplicaSetami (nie jest z nimi zamienny)
+- StatefulSet, DaemonSet, Job, CronJob **nie są** Deploymentami
+- `strategy: Recreate` → stary Pod jest zabijany **przed** utworzeniem nowego (nawet jeśli nowy ma błędy)
+
+### Resources & Scheduling
+- `requests.cpu: "5"` → 5 jednostek CPU (1 jednostka = 1 rdzeń fizyczny lub wirtualny)
+- Request służy głównie do **schedulingu** (wyboru node’a)
+- Limit ogranicza faktyczne zużycie
+
+### RBAC & Tożsamość
+- `system:authenticated` → każdy zalogowany
+- `system:unauthenticated` → anonimowi
+- `system:masters` → super-admin (omija normalny RBAC)
+- `system:discovery` → ClusterRole do odczytu discovery API
+- `system:serviceaccount:ns:name` → konkretny ServiceAccount
+
+### kubectl & konfiguracja
+- Plik konfiguracyjny kubectl → **kubeconfig** (nie „config”)
+- `kubectl config set-context` → ustawia kontekst (cluster + user + namespace)
+
+### Inne
+- OPA / Gatekeeper → polityki (może wymuszać obecność ustawień w manifeście)
+- Prometheus → model pull (zbiera metryki)
+- Static Pods vs DaemonSet → Static Pods są zarządzane bezpośrednio przez kubelet
+- Kubernetes SIG → Special Interest Group
+- Grupa nadzorująca kierunek projektu → **Steering Committee**
+
+### Kubernetes Fundamentals (control plane + podstawy)
+- „Mózg klastra, przyjmuje wszystkie żądania API” → **kube-apiserver**
+- „Przechowuje stan klastra” → **etcd**
+- „Przypisuje Pody do node’ów” → **kube-scheduler**
+- „Pilnuje, żeby rzeczywistość = desired state” → **controller manager**
+- „Agent na node, uruchamia Pody” → **kubelet**
+- „Sieć na node (iptables/ipvs)” → **kube-proxy**
+- „Jak runtime komunikuje się z kubeletem?” → **CRI** (containerd / CRI-O)
+- „Jak wybrać node na podstawie zasobów + taintów?” → **Scheduler**
+- „Etykiety do grupowania i selekcji” → **Labels + Selectors**
+- „Logiczna izolacja zasobów” → **Namespace**
+
+### Storage
+- „Chcę trwałe dane niezależne od życia Poda” → **PersistentVolume (PV)**
+- „Żądanie storage przez użytkownika” → **PersistentVolumeClaim (PVC)**
+- „Jak dynamicznie tworzyć PV?” → **StorageClass** + provisioner
+- „Standard interfejsu storage” → **CSI**
+- `volumeBindingMode: WaitForFirstConsumer` → PV tworzony dopiero po zaplanowaniu Poda
+- „Tymczasowy dysk w Podzie” → **emptyDir**
+
+### Security
+- „Kto z kim może gadać na poziomie sieci?” → **NetworkPolicy**
+- „Ograniczenia bezpieczeństwa Podów” → **Pod Security Admission** (Restricted / Baseline / Privileged)
+- „Czułe dane (hasła, tokeny)” → **Secret** (domyślnie niezaszyfrowane w etcd!)
+- „Szyfrowanie Secretów w etcd” → **EncryptionConfiguration**
+- „Tożsamość Poda” → **ServiceAccount**
+- „Polityki na poziomie admission” → **OPA / Gatekeeper / Kyverno**
+
+### Observability
+- „Zbieranie metryk (pull model)” → **Prometheus**
+- „Distributed tracing” → **Jaeger**
+- „Standard telemetryczny (metryki + logi + trace)” → **OpenTelemetry**
+- „Golden signals (latency, traffic, errors, saturation)” → observability / service mesh / Prometheus
+
+### Application Delivery
+- „Pakowanie aplikacji Kubernetes” → **Helm**
+- „Nakładki na YAML-e bez szablonów” → **Kustomize**
+- „Desired state w Git + automatyczny sync” → **GitOps** (Argo CD / Flux)
+- „Stopniowe wdrażanie nowej wersji” → **RollingUpdate** / Canary / Blue-Green
+- „Jak cofnąć nieudany deployment?” → **rollback**
+
+### Cloud Native Architecture & CNCF
+- „Skalowanie liczby Podów” → **HPA** (Horizontal Pod Autoscaler)
+- „Skalowanie zasobów Poda” → **VPA** (Vertical Pod Autoscaler)
+- „Funkcje bez zarządzania serwerami” → **Serverless** (Knative / OpenFaaS)
+- Poziomy dojrzałości projektów CNCF → **Sandbox → Incubating → Graduated**
+- „Kto nadzoruje kierunek Kubernetes?” → **Steering Committee**
+- „Grupy tematyczne w Kubernetes” → **SIG** (Special Interest Group)
+
+### Troubleshooting (sygnały)
+- „Pod nie startuje” → `kubectl describe` + Events + Logs
+- „Service nie działa” → sprawdź Endpoints + Selectors + NetworkPolicy + CoreDNS
+- „PVC w Pending” → brak StorageClass / brak provisionera / WaitForFirstConsumer
