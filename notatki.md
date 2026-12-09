@@ -7,9 +7,21 @@ The official curriculum lists domains and competencies rather than a closed list
 ## Contents
 
 1. [Kubernetes Fundamentals — 44%](#1-kubernetes-fundamentals--44)
+   - [Core concepts and architecture](#core-concepts-and-architecture)
+   - [Objects and workloads](#objects-and-workloads)
+   - [Containerization and images](#containerization-and-images)
+   - [Administration and scheduling](#administration-and-scheduling)
+   - [Minimal Deployment and Service](#minimal-deployment-and-service)
 2. [Container Orchestration — 28%](#2-container-orchestration--28)
+   - [Networking](#networking)
+   - [Security](#security)
+   - [Troubleshooting](#troubleshooting)
+   - [Storage](#storage)
 3. [Cloud Native Application Delivery — 16%](#3-cloud-native-application-delivery--16)
+   - [Debugging delivery and applications](#debugging-delivery-and-applications)
 4. [Cloud Native Architecture — 12%](#4-cloud-native-architecture--12)
+   - [Principles, ecosystem, and community](#principles-ecosystem-and-community)
+   - [Observability](#observability)
 5. [kubectl Quick Reference](#5-kubectl-quick-reference)
 
 Current scope: [Linux Foundation KCNA](https://training.linuxfoundation.org/certification/kubernetes-cloud-native-associate/), [KCNA program changes](https://training.linuxfoundation.org/kcna-program-changes/), and the [CNCF Curriculum](https://github.com/cncf/curriculum/blob/main/KCNA_Curriculum.pdf).
