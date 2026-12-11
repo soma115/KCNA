@@ -57,7 +57,9 @@ Current scope: [Linux Foundation KCNA](https://training.linuxfoundation.org/cert
 - A typical object has `apiVersion`, `kind`, `metadata`, and `spec`; `status` reports observed state. YAML documents can contain multiple objects separated by `---`.
 - **Namespace** groups namespaced resources but is not, by itself, a security boundary. `Node`, `Namespace`, and `PersistentVolume` are cluster-scoped; `Pod`, `Service`, and `Deployment` are namespaced.
 - **Labels** identify/select objects; **selectors** match labels. **Annotations** hold descriptive metadata and are not used for selection.
-- **Deployment** manages ReplicaSets and rollout of interchangeable replicas. **ReplicaSet** maintains a target Pod count. **StatefulSet** provides stable identity and can create a PVC per replica. **DaemonSet** runs Pods on selected nodes. **Job** runs work to completion; **CronJob** creates Jobs on a schedule.
+- **Deployment** manages ReplicaSets and rollout of interchangeable replicas. **ReplicaSet** maintains a target Pod count. **StatefulSet** provides stable identity and can create a PVC per replica. **CronJob** creates Jobs on a schedule.
+- **DaemonSet** maintains one Pod on each node that matches its node selectors/affinity and tolerations; it automatically adds a Pod when a new eligible node joins. It is commonly used for per-node agents such as log collectors, monitoring agents, or network components—not for a fixed replica count.
+- **Job** runs finite work until the required number of successful completions is reached. `completions` sets the number of successful Pods, `parallelism` sets the maximum concurrent Pods, and `backoffLimit` caps retries after failures. Job Pods use `restartPolicy: Never` or `OnFailure`. A **CronJob** creates Jobs on a schedule.
 - **ConfigMap** stores non-sensitive configuration; **Secret** stores sensitive values. Environment variables sourced from either are not refreshed inside a running process; restart the process/Pod to pick up changed values.
 - Typical ownership: `Deployment → ReplicaSet → Pod`. Usually manage the Deployment rather than creating its ReplicaSet directly.
 - An **init container** runs to completion before application containers. A **sidecar** is an additional container that supports the main application. Containers in a Pod can share volumes.
@@ -133,7 +135,12 @@ spec:
 - Each Pod has a cluster IP and a network namespace shared by its containers, so they can communicate over `localhost`. The **CNI** (Container Network Interface) plugin provides Pod-to-Pod connectivity, including across nodes.
 - A **Service** provides stable discovery/access to a changing set of Pods selected by labels. Matching backends are represented by **EndpointSlices**; unready Pods are normally excluded from Service traffic.
 - Service `port` is where clients connect; `targetPort` is the backend application port.
-- `ClusterIP` is the default internal Service type; `NodePort` exposes a port on nodes; `LoadBalancer` requests an environment-provided load balancer; `ExternalName` maps a Service name to an external DNS name. A headless Service (`clusterIP: None`) has no virtual IP and can return endpoint addresses through DNS.
+- **Service types:**
+  - `ClusterIP` (default) gives the Service a stable virtual IP and DNS name reachable inside the cluster.
+  - `NodePort` exposes the same port on each node IP (by default from `30000`–`32767`) and forwards traffic to the Service; external reachability still depends on routing/firewall rules.
+  - `LoadBalancer` asks an integrated provider/controller to provision an external load balancer. Availability and implementation depend on the environment.
+  - `ExternalName` creates a DNS CNAME to an external name; it does not proxy traffic and has no selector or EndpointSlices.
+- A **headless Service** is not a separate `type`: set `clusterIP: None` to omit the virtual IP. DNS returns endpoint addresses directly, often for StatefulSet discovery.
 - CoreDNS provides cluster DNS. A Service name is commonly `<service>.<namespace>.svc.cluster.local`; a client in the same namespace can often use just `<service>`.
 - **Ingress** describes HTTP/HTTPS routing rules to Services and requires an Ingress Controller to implement them. **Gateway API** is a newer, more expressive routing API and also requires a controller/implementation.
 - **NetworkPolicy** defines allowed ingress and/or egress traffic for selected Pods. Enforcement depends on the CNI plugin.
@@ -235,7 +242,9 @@ Use the [kubectl Quick Reference](#5-kubectl-quick-reference) for common `get`, 
 - **Prometheus** collects/stores metrics using a **pull model** (it scrapes targets); **Grafana** visualizes data; **Fluentd/Fluent Bit** can collect logs; **OpenTelemetry** provides telemetry standards/tools covering metrics, logs, and traces; **Jaeger** is an example distributed-tracing backend.
 - The **golden signals** of monitoring are latency, traffic, errors, and saturation — useful for understanding service health.
 - **Metrics Server** exposes basic Kubernetes resource metrics such as CPU/memory for HPA; it is not a historical metrics platform like Prometheus.
-- **HPA** scales replica count from metrics. **VPA** recommends or adjusts container resource requests; **Cluster Autoscaler** adjusts node count. These operate at different layers and may be optional add-ons.
+- **HPA (Horizontal Pod Autoscaler)** adjusts the replica count of a scalable target (commonly a Deployment) to bring observed metrics toward configured targets. It can use CPU, memory, custom, or external metrics; resource metrics commonly come from Metrics Server.
+- HPA configuration sets a target (`scaleTargetRef`), `minReplicas`, `maxReplicas`, and one or more metric targets. CPU/memory utilization percentages are measured relative to resource requests, so missing requests can prevent utilization from being calculated. HPA cannot scale a DaemonSet.
+- Example: `kubectl autoscale deployment web --cpu-percent=50 --min=1 --max=10`. **VPA** recommends or adjusts container resource requests; **Cluster Autoscaler** adjusts node count. These operate at different layers and may be optional add-ons.
 - Observability is the ability to infer system health from telemetry; monitoring and alerts help detect issues but do not replace investigation.
 
 <p class="back-to-contents"><a href="#contents">Back to contents ↑</a></p>
@@ -297,6 +306,7 @@ kubectl delete -f manifest.yaml
 
 ### Workloads & Controllers
 - Deployment **zarządza** ReplicaSetami (nie jest z nimi zamienny)
+- DaemonSet → jeden Pod na każdym pasującym node; Job → skończone zadanie z wymaganymi sukcesami; CronJob → tworzy Joby według harmonogramu
 - StatefulSet, DaemonSet, Job, CronJob **nie są** Deploymentami
 - `strategy: Recreate` → stary Pod jest zabijany **przed** utworzeniem nowego (nawet jeśli nowy ma błędy)
 - Static Pods vs DaemonSet → **Static Pods** są zarządzane bezpośrednio przez kubelet (z lokalnych manifestów), bez kontrolera
@@ -309,6 +319,7 @@ kubectl delete -f manifest.yaml
 ### Networking & DNS
 - „Jak Pody znajdują się po nazwie?” / „service discovery w klastrze” → **CoreDNS**
 - Format `<service>.<namespace>.svc.cluster.local` → **CoreDNS**
+- Service Types: `ClusterIP` (default/internal), `NodePort` (node IP + port), `LoadBalancer` (external LB), `ExternalName` (DNS CNAME); `clusterIP: None` oznacza headless Service
 - „Edge / service proxy” → **Envoy**
 
 ### Service Mesh
@@ -356,13 +367,13 @@ kubectl delete -f manifest.yaml
 
 ### Observability
 - „Zbieranie metryk (pull model)” → **Prometheus**
+- „Skalowanie liczby replik Poda na podstawie metryk” → **HPA**; wymaga dostępnych metryk i celu min/max replik
+- „Skalowanie zasobów Poda” → **VPA** (Vertical Pod Autoscaler)
 - „Distributed tracing” → **Jaeger**
 - „Standard telemetryczny (metryki + logi + trace)” → **OpenTelemetry**
 - „Golden signals (latency, traffic, errors, saturation)” → observability / service mesh / Prometheus
 
 ### Cloud Native Architecture & CNCF
-- „Skalowanie liczby Podów” → **HPA** (Horizontal Pod Autoscaler)
-- „Skalowanie zasobów Poda” → **VPA** (Vertical Pod Autoscaler)
 - „Funkcje bez zarządzania serwerami” → **Serverless** (Knative / OpenFaaS)
 - Poziomy dojrzałości projektów CNCF → **Sandbox → Incubating → Graduated**
 - „Kto nadzoruje kierunek Kubernetes?” → **Steering Committee**

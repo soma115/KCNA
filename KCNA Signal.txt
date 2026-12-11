@@ -94,3 +94,13 @@ Oto lista **KCNA signal** z całej naszej dotychczasowej rozmowy (kluczowe skoja
 - „Pod nie startuje” → `kubectl describe` + Events + Logs
 - „Service nie działa” → sprawdź Endpoints + Selectors + NetworkPolicy + CoreDNS
 - „PVC w Pending” → brak StorageClass / brak provisionera / WaitForFirstConsumer
+
+
+
+
+
+2 3 4 5 6 7 8 9 10 replicas
+ 0  1  2  3  4  5  %cpu
+
+2  3  4  5  6 7 8 9 10 replicas
+0 1 2 3 4 5 6 7 8 9 10 %cpu
