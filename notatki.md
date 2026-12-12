@@ -57,9 +57,11 @@ Current scope: [Linux Foundation KCNA](https://training.linuxfoundation.org/cert
 - A typical object has `apiVersion`, `kind`, `metadata`, and `spec`; `status` reports observed state. YAML documents can contain multiple objects separated by `---`.
 - **Namespace** groups namespaced resources but is not, by itself, a security boundary. `Node`, `Namespace`, and `PersistentVolume` are cluster-scoped; `Pod`, `Service`, and `Deployment` are namespaced.
 - **Labels** identify/select objects; **selectors** match labels. **Annotations** hold descriptive metadata and are not used for selection.
-- **Deployment** manages ReplicaSets and rollout of interchangeable replicas. **ReplicaSet** maintains a target Pod count. **StatefulSet** provides stable identity and can create a PVC per replica. **CronJob** creates Jobs on a schedule.
+- **Deployment** manages ReplicaSets and rolls out interchangeable replicas. **ReplicaSet** maintains a target Pod count. **StatefulSet** provides stable identity and can create a PVC per replica.
 - **DaemonSet** maintains one Pod on each node that matches its node selectors/affinity and tolerations; it automatically adds a Pod when a new eligible node joins. It is commonly used for per-node agents such as log collectors, monitoring agents, or network components—not for a fixed replica count.
-- **Job** runs finite work until the required number of successful completions is reached. `completions` sets the number of successful Pods, `parallelism` sets the maximum concurrent Pods, and `backoffLimit` caps retries after failures. Job Pods use `restartPolicy: Never` or `OnFailure`. A **CronJob** creates Jobs on a schedule.
+- A **Job controller** creates and monitors Pods until the requested work completes successfully. By default, a Job needs one successful completion and runs one Pod at a time. `completions` sets the required number of successful Pods; `parallelism` sets the maximum number running at once.
+- When a Job Pod fails, `restartPolicy: OnFailure` restarts its container in that Pod, while `Never` lets the Job create a replacement Pod. `backoffLimit` (default `6`) limits retries; once the limit is exceeded, the Job becomes `Failed`. After all requested completions succeed, it becomes `Complete`. A Job is finite work, unlike a Deployment, which keeps a desired number of application replicas running.
+- A **CronJob** uses a cron-formatted schedule to create Jobs; it creates Jobs, not Pods directly (`CronJob → Job → Pod(s)`). Its `concurrencyPolicy` applies to Jobs from that CronJob: `Allow` permits overlap (default), `Forbid` skips a run if the previous Job is still active, and `Replace` replaces the active Job. `suspend: true` pauses future Job creation. Since schedule reconciliation can occasionally produce missed or duplicate runs, make scheduled tasks safe to retry (idempotent).
 - **ConfigMap** stores non-sensitive configuration; **Secret** stores sensitive values. Environment variables sourced from either are not refreshed inside a running process; restart the process/Pod to pick up changed values.
 - Typical ownership: `Deployment → ReplicaSet → Pod`. Usually manage the Deployment rather than creating its ReplicaSet directly.
 - An **init container** runs to completion before application containers. A **sidecar** is an additional container that supports the main application. Containers in a Pod can share volumes.
@@ -72,6 +74,10 @@ Current scope: [Linux Foundation KCNA](https://training.linuxfoundation.org/cert
 - `imagePullPolicy` controls when Kubernetes asks the runtime to pull an image. `imagePullSecrets` can provide credentials for private registries. A wrong tag, missing image, or denied access can cause `ErrImagePull` / `ImagePullBackOff`.
 - **OCI** defines open container image and runtime standards. **CRI** is the Kubernetes-to-runtime interface; Docker Engine is not required on Kubernetes nodes (the in-tree dockershim was removed).
 - Containers share the host kernel while using operating-system isolation; a virtual machine runs a separate guest operating system. A container is not a full VM.
+- `runc` is the standard low-level OCI runtime used underneath containerd/CRI-O; it runs containers directly on the host kernel. **Sandboxed runtimes** add stronger isolation for untrusted or sensitive workloads at some performance/compatibility cost:
+  - **runsc** (gVisor) intercepts system calls in a userspace application kernel instead of letting the container talk to the host kernel directly.
+  - **Kata Containers** runs each container inside a lightweight virtual machine, giving a hardware-virtualization boundary closer to a VM.
+- Kubernetes selects such runtimes through a **RuntimeClass** referenced by `runtimeClassName` in the Pod spec; the container runtime must support it.
 
 ### Administration and scheduling
 
@@ -142,6 +148,8 @@ spec:
   - `ExternalName` creates a DNS CNAME to an external name; it does not proxy traffic and has no selector or EndpointSlices.
 - A **headless Service** is not a separate `type`: set `clusterIP: None` to omit the virtual IP. DNS returns endpoint addresses directly, often for StatefulSet discovery.
 - CoreDNS provides cluster DNS. A Service name is commonly `<service>.<namespace>.svc.cluster.local`; a client in the same namespace can often use just `<service>`.
+- **`kube-proxy`** maintains per-node forwarding rules so traffic sent to a Service virtual IP (ClusterIP) or node port reaches a ready backend Pod. It watches the API server for Service and EndpointSlice changes and programs rules in iptables or IPVS — despite its name, modern kube-proxy forwards through kernel rules rather than proxying each connection in user space.
+- kube-proxy typically runs as a DaemonSet on every node. It does not provide Pod-to-Pod connectivity (that is the CNI plugin's job) nor DNS (CoreDNS); its role is Service traffic forwarding. Some network implementations (e.g. eBPF-based) can replace kube-proxy entirely.
 - **Ingress** describes HTTP/HTTPS routing rules to Services and requires an Ingress Controller to implement them. **Gateway API** is a newer, more expressive routing API and also requires a controller/implementation.
 - **NetworkPolicy** defines allowed ingress and/or egress traffic for selected Pods. Enforcement depends on the CNI plugin.
 - Keep the plugin interfaces distinct: **CNI** = networking, **CRI** = container runtime, **CSI** = storage.
@@ -233,6 +241,7 @@ Use the [kubectl Quick Reference](#5-kubectl-quick-reference) for common `get`, 
 - Recognize project categories and examples: orchestration (Kubernetes), runtimes (`containerd`, `CRI-O`), networking (CNI, Calico/Cilium), storage (CSI), metrics (Prometheus), logs (Fluentd/Fluent Bit), telemetry (OpenTelemetry), proxy/service mesh (Envoy, Istio/Linkerd), GitOps (Argo CD/Flux), and RPC (gRPC).
 - A **service mesh** manages service-to-service communication — e.g. mTLS encryption, retries, traffic routing, and telemetry — typically without changing application code, using proxies injected into or alongside Pods. Its control plane configures policy; its data plane forwards traffic.
 - **Envoy** is a CNCF proxy used both as an edge/API proxy and as the data-plane proxy in meshes such as Istio. **Istio** is a feature-rich service mesh that uses Envoy. **Linkerd** is a lighter, simpler service mesh with its own purpose-built proxy (it does not use Envoy).
+- **SMI (Service Mesh Interface)** was a specification of standard Kubernetes APIs for common mesh features — traffic splitting (useful for canary releases), access control, and traffic metrics — so that tooling could work across mesh implementations. It was a spec, not a mesh itself. The CNCF archived the project in 2023; its use cases moved into the **GAMMA initiative**, which develops service-mesh capabilities within the Gateway API.
 - CNCF project maturity levels are Sandbox, Incubating, and Graduated; these are not Kubernetes versions or security ratings. **SIGs** (Special Interest Groups) organize Kubernetes community work by area; the **Steering Committee** oversees the overall project direction. Open-source communities collaborate through usage, issue reporting, review, documentation, and contributions.
 - **Serverless platforms** such as Knative or OpenFaaS run functions on top of Kubernetes without users managing the underlying servers.
 

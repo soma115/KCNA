@@ -28,6 +28,11 @@ a { color: #075f64; text-underline-offset: .18em; } li { margin: .4rem 0; }
 .contents-float { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 100; padding: .7rem 1rem; border: 1px solid #ffffff55; border-radius: 999px; color: #fff; background: var(--accent); box-shadow: 0 6px 18px #20343636; font: 600 .9rem/1.2 system-ui, sans-serif; text-decoration: none; transition: transform .16s ease, background-color .16s ease; }
 .contents-float:hover { color: #fff; background: #105753; transform: translateY(-2px); }
 .contents-float:focus-visible { outline: 3px solid #d08b35; outline-offset: 3px; }
+.concept-checkbox { width: 1rem; height: 1rem; margin: 0 .55em 0 0; accent-color: var(--accent); vertical-align: -.12em; cursor: pointer; }
+li.study-item, td.study-item { scroll-margin-top: 1rem; }
+.study-item.is-known { color: #68766e; }
+.checklist-hint { margin: .8rem 0 1.25rem; padding: .65rem .85rem; border-left: 3px solid var(--accent); background: #f4f7f1; color: #52655d; font: .9rem/1.5 system-ui, sans-serif; }
+
 table { width: 100%; border-collapse: collapse; font: .94rem/1.5 system-ui, sans-serif; }
 th, td { padding: .65rem .75rem; border: 1px solid var(--line); text-align: left; vertical-align: top; } th { background: #eaf2ec; }
 code { padding: .12em .35em; border-radius: 4px; background: var(--code); font: .88em/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
@@ -123,9 +128,11 @@ pre { overflow-x: auto; padding: 1rem 1.2rem; border: 1px solid var(--line); bor
 <li>A typical object has <code>apiVersion</code>, <code>kind</code>, <code>metadata</code>, and <code>spec</code>; <code>status</code> reports observed state. YAML documents can contain multiple objects separated by <code>---</code>.</li>
 <li><strong>Namespace</strong> groups namespaced resources but is not, by itself, a security boundary. <code>Node</code>, <code>Namespace</code>, and <code>PersistentVolume</code> are cluster-scoped; <code>Pod</code>, <code>Service</code>, and <code>Deployment</code> are namespaced.</li>
 <li><strong>Labels</strong> identify/select objects; <strong>selectors</strong> match labels. <strong>Annotations</strong> hold descriptive metadata and are not used for selection.</li>
-<li><strong>Deployment</strong> manages ReplicaSets and rollout of interchangeable replicas. <strong>ReplicaSet</strong> maintains a target Pod count. <strong>StatefulSet</strong> provides stable identity and can create a PVC per replica. <strong>CronJob</strong> creates Jobs on a schedule.</li>
+<li><strong>Deployment</strong> manages ReplicaSets and rolls out interchangeable replicas. <strong>ReplicaSet</strong> maintains a target Pod count. <strong>StatefulSet</strong> provides stable identity and can create a PVC per replica.</li>
 <li><strong>DaemonSet</strong> maintains one Pod on each node that matches its node selectors/affinity and tolerations; it automatically adds a Pod when a new eligible node joins. It is commonly used for per-node agents such as log collectors, monitoring agents, or network components—not for a fixed replica count.</li>
-<li><strong>Job</strong> runs finite work until the required number of successful completions is reached. <code>completions</code> sets the number of successful Pods, <code>parallelism</code> sets the maximum concurrent Pods, and <code>backoffLimit</code> caps retries after failures. Job Pods use <code>restartPolicy: Never</code> or <code>OnFailure</code>. A <strong>CronJob</strong> creates Jobs on a schedule.</li>
+<li>A <strong>Job controller</strong> creates and monitors Pods until the requested work completes successfully. By default, a Job needs one successful completion and runs one Pod at a time. <code>completions</code> sets the required number of successful Pods; <code>parallelism</code> sets the maximum number running at once.</li>
+<li>When a Job Pod fails, <code>restartPolicy: OnFailure</code> restarts its container in that Pod, while <code>Never</code> lets the Job create a replacement Pod. <code>backoffLimit</code> (default <code>6</code>) limits retries; once the limit is exceeded, the Job becomes <code>Failed</code>. After all requested completions succeed, it becomes <code>Complete</code>. A Job is finite work, unlike a Deployment, which keeps a desired number of application replicas running.</li>
+<li>A <strong>CronJob</strong> uses a cron-formatted schedule to create Jobs; it creates Jobs, not Pods directly (<code>CronJob → Job → Pod(s)</code>). Its <code>concurrencyPolicy</code> applies to Jobs from that CronJob: <code>Allow</code> permits overlap (default), <code>Forbid</code> skips a run if the previous Job is still active, and <code>Replace</code> replaces the active Job. <code>suspend: true</code> pauses future Job creation. Since schedule reconciliation can occasionally produce missed or duplicate runs, make scheduled tasks safe to retry (idempotent).</li>
 <li><strong>ConfigMap</strong> stores non-sensitive configuration; <strong>Secret</strong> stores sensitive values. Environment variables sourced from either are not refreshed inside a running process; restart the process/Pod to pick up changed values.</li>
 <li>Typical ownership: <code>Deployment → ReplicaSet → Pod</code>. Usually manage the Deployment rather than creating its ReplicaSet directly.</li>
 <li>An <strong>init container</strong> runs to completion before application containers. A <strong>sidecar</strong> is an additional container that supports the main application. Containers in a Pod can share volumes.</li>
@@ -138,6 +145,10 @@ pre { overflow-x: auto; padding: 1rem 1.2rem; border: 1px solid var(--line); bor
 <li><code>imagePullPolicy</code> controls when Kubernetes asks the runtime to pull an image. <code>imagePullSecrets</code> can provide credentials for private registries. A wrong tag, missing image, or denied access can cause <code>ErrImagePull</code> / <code>ImagePullBackOff</code>.</li>
 <li><strong>OCI</strong> defines open container image and runtime standards. <strong>CRI</strong> is the Kubernetes-to-runtime interface; Docker Engine is not required on Kubernetes nodes (the in-tree dockershim was removed).</li>
 <li>Containers share the host kernel while using operating-system isolation; a virtual machine runs a separate guest operating system. A container is not a full VM.</li>
+<li><code>runc</code> is the standard low-level OCI runtime used underneath containerd/CRI-O; it runs containers directly on the host kernel. <strong>Sandboxed runtimes</strong> add stronger isolation for untrusted or sensitive workloads at some performance/compatibility cost:</li>
+<li><strong>runsc</strong> (gVisor) intercepts system calls in a userspace application kernel instead of letting the container talk to the host kernel directly.</li>
+<li><strong>Kata Containers</strong> runs each container inside a lightweight virtual machine, giving a hardware-virtualization boundary closer to a VM.</li>
+<li>Kubernetes selects such runtimes through a <strong>RuntimeClass</strong> referenced by <code>runtimeClassName</code> in the Pod spec; the container runtime must support it.</li>
 </ul>
 <h3 id="administration-and-scheduling">Administration and scheduling</h3>
 <ul>
@@ -204,6 +215,8 @@ spec:
 <li><code>ExternalName</code> creates a DNS CNAME to an external name; it does not proxy traffic and has no selector or EndpointSlices.</li>
 <li>A <strong>headless Service</strong> is not a separate <code>type</code>: set <code>clusterIP: None</code> to omit the virtual IP. DNS returns endpoint addresses directly, often for StatefulSet discovery.</li>
 <li>CoreDNS provides cluster DNS. A Service name is commonly <code>&lt;service&gt;.&lt;namespace&gt;.svc.cluster.local</code>; a client in the same namespace can often use just <code>&lt;service&gt;</code>.</li>
+<li><strong><code>kube-proxy</code></strong> maintains per-node forwarding rules so traffic sent to a Service virtual IP (ClusterIP) or node port reaches a ready backend Pod. It watches the API server for Service and EndpointSlice changes and programs rules in iptables or IPVS — despite its name, modern kube-proxy forwards through kernel rules rather than proxying each connection in user space.</li>
+<li>kube-proxy typically runs as a DaemonSet on every node. It does not provide Pod-to-Pod connectivity (that is the CNI plugin's job) nor DNS (CoreDNS); its role is Service traffic forwarding. Some network implementations (e.g. eBPF-based) can replace kube-proxy entirely.</li>
 <li><strong>Ingress</strong> describes HTTP/HTTPS routing rules to Services and requires an Ingress Controller to implement them. <strong>Gateway API</strong> is a newer, more expressive routing API and also requires a controller/implementation.</li>
 <li><strong>NetworkPolicy</strong> defines allowed ingress and/or egress traffic for selected Pods. Enforcement depends on the CNI plugin.</li>
 <li>Keep the plugin interfaces distinct: <strong>CNI</strong> = networking, <strong>CRI</strong> = container runtime, <strong>CSI</strong> = storage.</li>
@@ -334,6 +347,7 @@ spec:
 <li>Recognize project categories and examples: orchestration (Kubernetes), runtimes (<code>containerd</code>, <code>CRI-O</code>), networking (CNI, Calico/Cilium), storage (CSI), metrics (Prometheus), logs (Fluentd/Fluent Bit), telemetry (OpenTelemetry), proxy/service mesh (Envoy, Istio/Linkerd), GitOps (Argo CD/Flux), and RPC (gRPC).</li>
 <li>A <strong>service mesh</strong> manages service-to-service communication — e.g. mTLS encryption, retries, traffic routing, and telemetry — typically without changing application code, using proxies injected into or alongside Pods. Its control plane configures policy; its data plane forwards traffic.</li>
 <li><strong>Envoy</strong> is a CNCF proxy used both as an edge/API proxy and as the data-plane proxy in meshes such as Istio. <strong>Istio</strong> is a feature-rich service mesh that uses Envoy. <strong>Linkerd</strong> is a lighter, simpler service mesh with its own purpose-built proxy (it does not use Envoy).</li>
+<li><strong>SMI (Service Mesh Interface)</strong> was a specification of standard Kubernetes APIs for common mesh features — traffic splitting (useful for canary releases), access control, and traffic metrics — so that tooling could work across mesh implementations. It was a spec, not a mesh itself. The CNCF archived the project in 2023; its use cases moved into the <strong>GAMMA initiative</strong>, which develops service-mesh capabilities within the Gateway API.</li>
 <li>CNCF project maturity levels are Sandbox, Incubating, and Graduated; these are not Kubernetes versions or security ratings. <strong>SIGs</strong> (Special Interest Groups) organize Kubernetes community work by area; the <strong>Steering Committee</strong> oversees the overall project direction. Open-source communities collaborate through usage, issue reporting, review, documentation, and contributions.</li>
 <li><strong>Serverless platforms</strong> such as Knative or OpenFaaS run functions on top of Kubernetes without users managing the underlying servers.</li>
 </ul>
@@ -492,5 +506,85 @@ kubectl delete -f manifest.yaml
 </ul>
 <p class="back-to-contents"><a href="#contents">Back to contents ↑</a></p>
   </main>
+<script id="kcna-progress-checklist">
+(() => {
+  const main = document.querySelector('main');
+  if (!main) return;
+
+  const headingNodes = [...main.querySelectorAll('h2, h3, h4')];
+  const entries = [];
+  const cleanText = (value) => value.replace(/\s+/g, ' ').trim();
+
+  for (const item of main.querySelectorAll('li')) {
+    if (item.closest('#contents + ol')) continue;
+    const clone = item.cloneNode(true);
+    clone.querySelectorAll('ul, ol, .concept-checkbox').forEach((node) => node.remove());
+    const label = cleanText(clone.textContent);
+    if (label) entries.push({ item, target: item, label });
+  }
+
+  for (const row of main.querySelectorAll('table tbody tr')) {
+    const label = cleanText(row.textContent);
+    if (label && row.cells.length) entries.push({ item: row, target: row.cells[0], label });
+  }
+
+  const headingPath = (item) => {
+    let h2 = '';
+    let h3 = '';
+    for (const heading of headingNodes) {
+      if (heading.compareDocumentPosition(item) & Node.DOCUMENT_POSITION_FOLLOWING) {
+        if (heading.tagName === 'H2') { h2 = heading.id || cleanText(heading.textContent); h3 = ''; }
+        else if (heading.tagName === 'H3') h3 = heading.id || cleanText(heading.textContent);
+      }
+    }
+    return `${h2}/${h3}`;
+  };
+
+  const hash = (value) => {
+    let a = 0x811c9dc5;
+    let b = 0x9e3779b9;
+    for (let i = 0; i < value.length; i++) {
+      const code = value.charCodeAt(i);
+      a = Math.imul(a ^ code, 0x01000193);
+      b = Math.imul(b ^ code, 0x85ebca6b);
+    }
+    return `${(a >>> 0).toString(36)}${(b >>> 0).toString(36)}`;
+  };
+  const occurrences = new Map();
+
+  for (const { item, target, label } of entries) {
+    const base = `kcna-study-v1:${hash(`${headingPath(item)}|${label}`)}`;
+    const occurrence = occurrences.get(base) || 0;
+    occurrences.set(base, occurrence + 1);
+    const key = `${base}:${occurrence}`;
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.className = 'concept-checkbox';
+    checkbox.setAttribute('aria-label', `I know: ${label}`);
+    checkbox.title = `Mark as known: ${label}`;
+    checkbox.dataset.progressKey = key;
+
+    try { checkbox.checked = localStorage.getItem(key) === '1'; } catch (_) {}
+    item.classList.add('study-item');
+    item.classList.toggle('is-known', checkbox.checked);
+    checkbox.addEventListener('change', () => {
+      item.classList.toggle('is-known', checkbox.checked);
+      try {
+        if (checkbox.checked) localStorage.setItem(key, '1');
+        else localStorage.removeItem(key);
+      } catch (_) {}
+    });
+    target.insertBefore(checkbox, target.firstChild);
+  }
+
+  const toc = main.querySelector('#contents + ol');
+  if (toc) {
+    const hint = document.createElement('p');
+    hint.className = 'checklist-hint';
+    hint.textContent = 'Tick a checkbox when you know the item. Progress is saved in this browser.';
+    toc.insertAdjacentElement('afterend', hint);
+  }
+})();
+</script>
 </body>
 </html>
