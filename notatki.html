@@ -140,7 +140,7 @@ pre { overflow-x: auto; padding: 1rem 1.2rem; border: 1px solid var(--line); bor
 </ul>
 <h3 id="containerization-and-images">Containerization and images</h3>
 <ul>
-<li>An <strong>image</strong> is an immutable template; a <strong>container</strong> is a running instance of an image. Images are stored in registries. A tag can be moved; a digest identifies image content.</li>
+<li>An <strong>image</strong> is an immutable template; a <strong>container</strong> is a running instance of an image. Images are stored in registries such as Docker Hub or Harbor. A tag can be moved; a digest identifies image content.</li>
 <li>Images use reusable layers, which can reduce storage and transfer.</li>
 <li><code>imagePullPolicy</code> controls when Kubernetes asks the runtime to pull an image. <code>imagePullSecrets</code> can provide credentials for private registries. A wrong tag, missing image, or denied access can cause <code>ErrImagePull</code> / <code>ImagePullBackOff</code>.</li>
 <li><strong>OCI</strong> defines open container image and runtime standards. <strong>CRI</strong> is the Kubernetes-to-runtime interface; Docker Engine is not required on Kubernetes nodes (the in-tree dockershim was removed).</li>
@@ -217,7 +217,8 @@ spec:
 <li>CoreDNS provides cluster DNS. A Service name is commonly <code>&lt;service&gt;.&lt;namespace&gt;.svc.cluster.local</code>; a client in the same namespace can often use just <code>&lt;service&gt;</code>.</li>
 <li><strong><code>kube-proxy</code></strong> maintains per-node forwarding rules so traffic sent to a Service virtual IP (ClusterIP) or node port reaches a ready backend Pod. It watches the API server for Service and EndpointSlice changes and programs rules in iptables or IPVS — despite its name, modern kube-proxy forwards through kernel rules rather than proxying each connection in user space.</li>
 <li>kube-proxy typically runs as a DaemonSet on every node. It does not provide Pod-to-Pod connectivity (that is the CNI plugin's job) nor DNS (CoreDNS); its role is Service traffic forwarding. Some network implementations (e.g. eBPF-based) can replace kube-proxy entirely.</li>
-<li><strong>Ingress</strong> describes HTTP/HTTPS routing rules to Services and requires an Ingress Controller to implement them. <strong>Gateway API</strong> is a newer, more expressive routing API and also requires a controller/implementation.</li>
+<li><strong>Ingress</strong> describes HTTP/HTTPS routing rules to Services and requires an Ingress Controller to implement them. <strong>Gateway API</strong> is a newer, more expressive, role-oriented successor and also requires a controller/implementation.</li>
+<li>Unlike those routing layers, <strong>CoreDNS</strong> only resolves names to addresses — it does not route application traffic.</li>
 <li><strong>NetworkPolicy</strong> defines allowed ingress and/or egress traffic for selected Pods. Enforcement depends on the CNI plugin.</li>
 <li>Keep the plugin interfaces distinct: <strong>CNI</strong> = networking, <strong>CRI</strong> = container runtime, <strong>CSI</strong> = storage.</li>
 </ul>
@@ -301,7 +302,7 @@ spec:
 </tbody>
 </table>
 <p>Pod <strong>phases</strong> are <code>Pending</code>, <code>Running</code>, <code>Succeeded</code>, <code>Failed</code>, and <code>Unknown</code>. <code>Ready</code> is a condition, not a phase. Container states are <code>Waiting</code>, <code>Running</code>, and <code>Terminated</code>. <code>CrashLoopBackOff</code> and <code>ImagePullBackOff</code> are waiting reasons, not Pod phases.</p>
-<p>Use the <a href="#5-kubectl-quick-reference">kubectl Quick Reference</a> for common <code>get</code>, <code>describe</code>, Events, logs, and <code>exec</code> commands. <code>kubectl logs --previous</code> shows the previous terminated container instance. <code>kubectl exec</code> requires a running container and the requested executable to exist in its image. <code>kubectl top</code> requires a metrics source, commonly Metrics Server. <code>kubectl auth can-i</code> checks the caller's authorization; it does not test network access or application health.</p>
+<p>Use the <a href="#5-kubectl-quick-reference">kubectl Quick Reference</a> for common <code>get</code>, <code>describe</code>, Events, logs, and <code>exec</code> commands. <code>kubectl logs --previous</code> shows the previous terminated container instance. <code>kubectl exec</code> requires a running container and the requested executable to exist in its image. <code>kubectl top</code> requires a metrics source, commonly Metrics Server. <code>kubectl auth can-i</code> checks the caller's authorization; it does not test network access or application health. <code>kubectl debug</code> can add an <strong>ephemeral container</strong> to a running Pod (or create a debug copy of it) — useful when the application image has no shell or troubleshooting tools.</p>
 <p class="back-to-contents"><a href="#contents">Back to contents ↑</a></p>
 
 <h3 id="storage">Storage</h3>
@@ -342,14 +343,16 @@ spec:
 <li><strong>Monoliths</strong> are deployed as one unit and can be simpler initially; their components are harder to scale/release independently. <strong>Microservices</strong> are loosely coupled services deployed independently; they enable independent scaling but add network, observability, and distributed-failure complexity.</li>
 <li><strong>DevOps</strong> is a culture of collaboration between development and operations that supports automation, shorter delivery cycles, and feedback.</li>
 <li><strong>12-Factor App</strong> principles include externalized configuration, stateless processes, separation of build/release/run, and treating logs as event streams. They are design guidance, not Kubernetes resources.</li>
-<li>Containers package an application and its dependencies; orchestration automates running, scaling, and replacing containers. <strong>Serverless</strong> abstracts server management from users; servers still exist underneath.</li>
+<li><strong>Infrastructure as Code (IaC)</strong> manages infrastructure through declarative, version-controlled definitions instead of manual changes; GitOps applies the same idea to cluster state.</li>
+<li>Containers package an application and its dependencies; orchestration automates running, scaling, and replacing containers. <strong>Serverless</strong> abstracts server management from users (servers still exist underneath); platforms such as <strong>Knative</strong> or <strong>OpenFaaS</strong> run functions on top of Kubernetes.</li>
 <li><strong>CNCF</strong> (Cloud Native Computing Foundation) provides a neutral home for many open-source cloud native projects. Kubernetes is one part of the ecosystem.</li>
 <li>Recognize project categories and examples: orchestration (Kubernetes), runtimes (<code>containerd</code>, <code>CRI-O</code>), networking (CNI, Calico/Cilium), storage (CSI), metrics (Prometheus), logs (Fluentd/Fluent Bit), telemetry (OpenTelemetry), proxy/service mesh (Envoy, Istio/Linkerd), GitOps (Argo CD/Flux), and RPC (gRPC).</li>
 <li>A <strong>service mesh</strong> manages service-to-service communication — e.g. mTLS encryption, retries, traffic routing, and telemetry — typically without changing application code, using proxies injected into or alongside Pods. Its control plane configures policy; its data plane forwards traffic.</li>
 <li><strong>Envoy</strong> is a CNCF proxy used both as an edge/API proxy and as the data-plane proxy in meshes such as Istio. <strong>Istio</strong> is a feature-rich service mesh that uses Envoy. <strong>Linkerd</strong> is a lighter, simpler service mesh with its own purpose-built proxy (it does not use Envoy).</li>
 <li><strong>SMI (Service Mesh Interface)</strong> was a specification of standard Kubernetes APIs for common mesh features — traffic splitting (useful for canary releases), access control, and traffic metrics — so that tooling could work across mesh implementations. It was a spec, not a mesh itself. The CNCF archived the project in 2023; its use cases moved into the <strong>GAMMA initiative</strong>, which develops service-mesh capabilities within the Gateway API.</li>
 <li>CNCF project maturity levels are Sandbox, Incubating, and Graduated; these are not Kubernetes versions or security ratings. <strong>SIGs</strong> (Special Interest Groups) organize Kubernetes community work by area; the <strong>Steering Committee</strong> oversees the overall project direction. Open-source communities collaborate through usage, issue reporting, review, documentation, and contributions.</li>
-<li><strong>Serverless platforms</strong> such as Knative or OpenFaaS run functions on top of Kubernetes without users managing the underlying servers.</li>
+<li>Community collaboration also happens at events: CNCF runs <strong>KubeCon/CloudNativeCon</strong>, and local communities organize <strong>Kubernetes Community Days (KCD)</strong>.</li>
+<li><strong>Platform engineering</strong> builds internal platforms that let developers self-serve infrastructure; typical cloud native roles or personas include developers, operators, and platform engineers.</li>
 </ul>
 <h3 id="observability">Observability</h3>
 <ul>
@@ -373,6 +376,7 @@ kubectl create deployment web --image=nginx
 kubectl expose deployment web --port=80 --target-port=80
 kubectl get nodes
 kubectl get pods -A -o wide
+kubectl get pods -A --field-selector spec.nodeName=&lt;node&gt;
 kubectl get deployments,services
 kubectl get events -A --sort-by=.metadata.creationTimestamp
 kubectl describe pod &lt;pod&gt;
@@ -380,6 +384,7 @@ kubectl describe node &lt;node&gt;
 kubectl logs &lt;pod&gt; -c &lt;container&gt;
 kubectl logs &lt;pod&gt; -c &lt;container&gt; --previous
 kubectl exec -it &lt;pod&gt; -c &lt;container&gt; -- sh
+kubectl debug -it &lt;pod&gt; --image=busybox
 kubectl get services,endpointslices
 kubectl top nodes
 kubectl top pods
@@ -396,6 +401,7 @@ kubectl delete -f manifest.yaml
 <li><code>kubectl api-versions</code> lists API group versions served by the cluster. <code>kubectl api-resources</code> lists resource types, API groups, short names, and whether each is namespaced.</li>
 <li><code>kubectl create deployment</code> creates a Deployment, <code>expose</code> creates a Service, and <code>scale</code> changes replica count. The same resources can be declared in YAML.</li>
 <li><code>kubectl apply -f</code> applies a manifest. <code>get</code>, <code>describe</code>, Events, logs, and rollout status are core inspection/debugging tools.</li>
+<li><code>kubectl get pods -o wide</code> shows the node in the NODE column; <code>--field-selector spec.nodeName=&lt;node&gt;</code> lists Pods assigned to one node.</li>
 </ul>
 <p class="back-to-contents"><a href="#contents">Back to contents ↑</a></p>
 
@@ -417,6 +423,8 @@ kubectl delete -f manifest.yaml
 <ul>
 <li>Plik konfiguracyjny kubectl → <strong>kubeconfig</strong> (nie „config”)</li>
 <li><code>kubectl config set-context</code> → ustawia kontekst (cluster + user + namespace)</li>
+<li>„Deklaratywne vs imperatywne” → <strong>kubectl apply</strong> vs <strong>kubectl create/run</strong></li>
+<li>„Które Pody są na danym node?” → <code>kubectl get pods -A -o wide</code> lub <code>--field-selector spec.nodeName=&lt;node&gt;</code></li>
 </ul>
 <h3 id="workloads--controllers">Workloads &amp; Controllers</h3>
 <ul>
@@ -425,18 +433,39 @@ kubectl delete -f manifest.yaml
 <li>StatefulSet, DaemonSet, Job, CronJob <strong>nie są</strong> Deploymentami</li>
 <li><code>strategy: Recreate</code> → stary Pod jest zabijany <strong>przed</strong> utworzeniem nowego (nawet jeśli nowy ma błędy)</li>
 <li>Static Pods vs DaemonSet → <strong>Static Pods</strong> są zarządzane bezpośrednio przez kubelet (z lokalnych manifestów), bez kontrolera</li>
+<li>„Inicjalizacja przed startem głównego kontenera” → <strong>init container</strong></li>
+<li>„Dodatkowy kontener w tym samym Podzie” → <strong>sidecar</strong></li>
 </ul>
 <h3 id="resources--scheduling">Resources &amp; Scheduling</h3>
 <ul>
 <li><code>requests.cpu: "5"</code> → 5 jednostek CPU (1 jednostka = 1 rdzeń fizyczny lub wirtualny)</li>
 <li>Request służy głównie do <strong>schedulingu</strong> (wyboru node’a)</li>
 <li>Limit ogranicza faktyczne zużycie</li>
+<li>„Limit zasobów na namespace” → <strong>ResourceQuota</strong></li>
+<li>„Domyślne limity dla Podów” → <strong>LimitRange</strong></li>
+</ul>
+<h3 id="containerization">Containerization</h3>
+<ul>
+<li>„Standard obrazów i runtime’ów” → <strong>OCI</strong></li>
+<li>„Runtime używany przez kubelet” → <strong>containerd lub CRI-O</strong> (przez CRI)</li>
+<li>„Gdzie przechowywane są obrazy?” → <strong>registry</strong> (np. Docker Hub, Harbor)</li>
+<li>„Mocniejsza izolacja kontenera” → sandboxed runtime (<strong>gVisor/runsc</strong>, <strong>Kata Containers</strong>) wybierany przez RuntimeClass</li>
+</ul>
+<h3 id="configuration--health">Configuration &amp; Health</h3>
+<ul>
+<li>„Sprawdzanie, czy kontener żyje” → <strong>livenessProbe</strong></li>
+<li>„Czy kontener jest gotowy na ruch” → <strong>readinessProbe</strong></li>
+<li>„Konfiguracja nieczuła” → <strong>ConfigMap</strong></li>
+<li>„Konfiguracja czuła” → <strong>Secret</strong></li>
 </ul>
 <h3 id="networking--dns">Networking &amp; DNS</h3>
 <ul>
 <li>„Jak Pody znajdują się po nazwie?” / „service discovery w klastrze” → <strong>CoreDNS</strong></li>
 <li>Format <code>&lt;service&gt;.&lt;namespace&gt;.svc.cluster.local</code> → <strong>CoreDNS</strong></li>
 <li>Service Types: <code>ClusterIP</code> (default/internal), <code>NodePort</code> (node IP + port), <code>LoadBalancer</code> (external LB), <code>ExternalName</code> (DNS CNAME); <code>clusterIP: None</code> oznacza headless Service</li>
+<li>„Plugin sieciowy klastra” → <strong>CNI</strong> (Container Network Interface)</li>
+<li>„Ruch z zewnątrz na podstawie hosta/ścieżki” → <strong>Ingress</strong> (wymaga kontrolera)</li>
+<li>„Nowszy standard routingu wejściowego” → <strong>Gateway API</strong></li>
 <li>„Edge / service proxy” → <strong>Envoy</strong></li>
 </ul>
 <h3 id="service-mesh">Service Mesh</h3>
@@ -479,6 +508,7 @@ kubectl delete -f manifest.yaml
 <li>„Pod nie startuje” → <code>kubectl describe</code> + Events + Logs</li>
 <li>„Service nie działa” → sprawdź Endpoints + Selectors + NetworkPolicy + CoreDNS</li>
 <li>„PVC w Pending” → brak StorageClass / brak provisionera / WaitForFirstConsumer</li>
+<li>„Tymczasowy kontener do debugowania w działającym Podzie” → <strong>ephemeral container</strong> (<code>kubectl debug</code>)</li>
 </ul>
 <h3 id="application-delivery">Application Delivery</h3>
 <ul>
@@ -503,6 +533,11 @@ kubectl delete -f manifest.yaml
 <li>Poziomy dojrzałości projektów CNCF → <strong>Sandbox → Incubating → Graduated</strong></li>
 <li>„Kto nadzoruje kierunek Kubernetes?” → <strong>Steering Committee</strong></li>
 <li>„Grupy tematyczne w Kubernetes” → <strong>SIG</strong> (Special Interest Group)</li>
+<li>„Zasady budowania aplikacji chmurowych” → <strong>12-Factor App</strong></li>
+<li>„Architektura rozproszona” → <strong>microservices</strong></li>
+<li>„Infrastruktura jako kod” → <strong>Infrastructure as Code (IaC)</strong></li>
+<li>„Role w ekosystemie” → <strong>personas</strong> (developer, operator, platform engineer)</li>
+<li>„Lokalne wydarzenia społeczności” → <strong>Kubernetes Community Days (KCD)</strong>; główne konferencje → <strong>KubeCon/CloudNativeCon</strong></li>
 </ul>
 <p class="back-to-contents"><a href="#contents">Back to contents ↑</a></p>
   </main>
